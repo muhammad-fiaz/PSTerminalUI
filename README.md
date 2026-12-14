@@ -1,5 +1,7 @@
 <div align="center">
 
+<img width="800" height="450" alt="PSTUI" src="https://github.com/user-attachments/assets/70fb4c56-fbdd-409d-a9e2-26a960092a79" />
+
 # PSTUI
 
 <a href="https://muhammad-fiaz.github.io/PSTUI/"><img src="https://img.shields.io/badge/Docs-muhammad--fiaz.github.io%2FPSTUI-0ea5e9?style=flat-square&logo=vitepress&logoColor=white" alt="Documentation"></a>
