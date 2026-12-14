@@ -271,4 +271,4 @@ Contributions, bug reports, feature suggestions, and documentation improvements 
 
 ## License
 
-Copyright (c) 2026 [Muhammad Fiaz](mailto:contact@muhammadfiaz.com). Released under the [MIT License](./LICENSE).
+Copyright (c) 2026 [Muhammad Fiaz](https://github.com/muhammad-fiaz). Released under the [MIT License](./LICENSE).
