@@ -12,6 +12,7 @@ docs/node_modules/
 # OS & editor files
 .DS_Store
 Thumbs.db
-.vscode/
 .idea/
 *.swp
+config.bat
+node_modules

@@ -135,7 +135,7 @@ jobs:
 
       - name: Publish PSTerminalUI to PowerShell Gallery
         env:
-          RELEASE_NOTES: ${{ github.event.release.body }}
+          RELEASE_URL: ${{ github.event.release.html_url }}
         run: |
           $ErrorActionPreference = 'Stop'
           Set-StrictMode -Version Latest
@@ -160,8 +160,8 @@ jobs:
           Copy-Item -LiteralPath './src' -Destination (Join-Path $publishPath 'src') -Recurse -Force
 
           $stagedManifest = Join-Path $publishPath 'PSTerminalUI.psd1'
-          if (-not [string]::IsNullOrWhiteSpace($env:RELEASE_NOTES)) {
-            Update-ModuleManifest -Path $stagedManifest -ReleaseNotes $env:RELEASE_NOTES.Trim()
+          if (-not [string]::IsNullOrWhiteSpace($env:RELEASE_URL)) {
+            Update-ModuleManifest -Path $stagedManifest -ReleaseNotes "Release notes: $($env:RELEASE_URL)"
           }
 
           Write-Host "Publishing PSTerminalUI v$targetVersion from staged module directory: $publishPath"
