@@ -107,7 +107,7 @@ Illustrative terminal screen on an 80x10 window:
 │> Overview           │ │ SECTION  Overview                                    │
 │  Architecture       │ │                                                      │
 │  Shortcuts          │ │Selected: Overview                                    │
-│                     │ │PSTerminalUI divides terminal windows cleanly without math.  │
+│                     │ │PSTerminalUI divides terminal windows cleanly.       │
 ╰─────────────────────╯ ╰──────────────────────────────────────────────────────╯
 Active: Overview                                    Up/Down: Navigate | q: Exit
 ```

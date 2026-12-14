@@ -99,7 +99,7 @@ pwsh -NoProfile -File .\system-dashboard.ps1
 Illustrative screen preview (84x14 terminal):
 
 ```text
-╭─────────────────────── PSTerminalUI System & Runtime Dashboard ─────────────────────────╮
+╭──────────────────── PSTerminalUI System & Runtime Dashboard ─────────────────────╮
 │             PowerShell 7.7.1 | OS: Windows | Logical CPUs: 16                    │
 ╰──────────────────────────────────────────────────────────────────────────────────╯
 ╭Process Memory (Live)───────────────╮ ╭Throughput History (Simulated)─────────────╮
