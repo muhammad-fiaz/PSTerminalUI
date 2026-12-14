@@ -76,9 +76,9 @@ Start-PSTerminalUIApplication -Application $app
 Illustrative terminal output on a 46x7 viewport:
 
 ```text
-╭────────────────── PSTerminalUI ───────────────────╮
+╭─────────────── PSTerminalUI ───────────────╮
 │                                            │
-│              Hello from PSTerminalUI!             │
+│          Hello from PSTerminalUI!          │
 │              Viewport: 46x7                │
 │                                            │
 │                                            │
