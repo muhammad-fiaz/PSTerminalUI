@@ -92,7 +92,7 @@ Describe 'Categorized PSTUI Examples Smoke Suite' {
         foreach ($f in $all) {
             $errs = $null
             $null = [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$errs)
-            ($errs | Where-Object { $_.ErrorId -ne 'TypeNotFound' }).Count | Should -Be 0
+            @($errs | Where-Object { $_.ErrorId -ne 'TypeNotFound' }).Count | Should -Be 0
         }
     }
 }
