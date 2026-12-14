@@ -1,6 +1,7 @@
 ---
 layout: home
-title: PSTUI - Native PowerShell Terminal UI Framework
+title: Native PowerShell Terminal UI Framework
+titleTemplate: PSTUI - :title
 description: Build beautiful, interactive terminal applications natively in PowerShell across Windows, Linux, and macOS with responsive layouts, modular widgets, and differential rendering.
 keywords:
   - PSTUI
