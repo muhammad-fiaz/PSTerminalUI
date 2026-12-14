@@ -14,7 +14,7 @@ keywords:
 
 | Requirement | Supported Version / Target |
 | --- | --- |
-| **PowerShell** | PowerShell **7.4 or later** *(developed & verified on PowerShell **7.7.1**)* |
+| **PowerShell** | PowerShell **7.4 or later** |
 | **Operating Systems** | Windows, Linux, macOS |
 | **External Runtime Dependencies** | None (pure PowerShell 7+ & .NET BCL) |
 
@@ -24,9 +24,18 @@ Check your installed PowerShell runtime with:
 $PSVersionTable.PSVersion
 ```
 
-## Importing from a Source Checkout
+## Method 1: PowerShell Gallery (Recommended)
 
-Clone the repository and import the module manifest directly:
+Install the stable release directly from the [PowerShell Gallery](https://www.powershellgallery.com/packages/PSTerminalUI):
+
+```powershell
+Install-Module -Name PSTerminalUI -Scope CurrentUser
+Import-Module PSTerminalUI
+```
+
+## Method 2: Latest Development / Beta Build (GitHub)
+
+Clone the `main` branch and import the module manifest directly:
 
 ```powershell
 git clone https://github.com/muhammad-fiaz/PSTerminalUI.git
