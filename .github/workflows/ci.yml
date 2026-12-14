@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: PowerShell (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, windows-latest, macos-latest ]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Display PowerShell version
+        shell: pwsh
+        run: |
+          $PSVersionTable
+
+      - name: Install Pester and PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          if (-not (Get-Module -ListAvailable -Name Pester | Where-Object { $_.Version -ge [version]'5.5.0' })) {
+            Install-Module -Name Pester -MinimumVersion 5.5.0 -Scope CurrentUser -Force -SkipPublisherCheck
+          }
+          if (-not (Get-Module -ListAvailable -Name PSScriptAnalyzer)) {
+            Install-Module -Name PSScriptAnalyzer -Scope CurrentUser -Force
+          }
+
+      - name: Validate manifest, import, and public command discovery
+        shell: pwsh
+        run: |
+          $manifest = Test-ModuleManifest -Path ./PSTUI.psd1 -ErrorAction Stop
+          Import-Module ./PSTUI.psd1 -Force -ErrorAction Stop
+          $commands = Get-Command -Module PSTUI
+          Write-Host "Loaded $($manifest.Name) v$($manifest.Version) with $($commands.Count) commands on $($PSVersionTable.OS)"
+          if ($commands.Count -lt 70) {
+            throw "Expected at least 70 exported commands, found $($commands.Count)"
+          }
+
+      - name: Run PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          $issues = @()
+          foreach ($target in @('./PSTUI.psd1', './PSTUI.psm1', './src', './examples')) {
+            $res = Invoke-ScriptAnalyzer -Path $target -Recurse -Settings ./PSScriptAnalyzerSettings.psd1 |
+              Where-Object { $_.RuleName -ne 'TypeNotFound' }
+            if ($res) { $issues += $res }
+          }
+          if ($issues.Count -gt 0) {
+            $issues | Format-Table -AutoSize | Out-String | Write-Error
+            throw "PSScriptAnalyzer reported $($issues.Count) issue(s)."
+          }
+
+      - name: Run Pester test suite
+        shell: pwsh
+        run: |
+          $config = New-PesterConfiguration
+          $config.Run.Path = './tests'
+          $config.Run.Exit = $true
+          $config.Output.Verbosity = 'Detailed'
+          $config.TestResult.Enabled = $true
+          $config.TestResult.OutputFormat = 'NUnitXml'
+          $config.TestResult.OutputPath = './test-results.xml'
+          Invoke-Pester -Configuration $config
+
+      - name: Run benchmark smoke check
+        shell: pwsh
+        run: |
+          ./tests/Benchmarks/RenderBenchmark.ps1 -Iterations 10 | Out-Host
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-${{ matrix.os }}
+          path: ./test-results.xml
+          if-no-files-found: ignore

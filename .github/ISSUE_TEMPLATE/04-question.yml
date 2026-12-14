@@ -1,0 +1,116 @@
+name: Question / Get Help
+description: Request help using PSTUI after checking the documentation and searching GitHub Discussions.
+title: "[Question]: "
+labels:
+  - question
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Need help building an application with **PSTUI**?
+
+        1. First review the [PSTUI Documentation](https://muhammad-fiaz.github.io/PSTUI/) and runnable scripts in `examples/`.
+        2. Check and search [GitHub Discussions](https://github.com/muhammad-fiaz/PSTUI/discussions), which is the preferred channel for general Q&A, architecture tips, and usage questions.
+        3. If you still need assistance or have a reproducible usage problem, complete the fields below so maintainers and community members can help quickly.
+
+  - type: checkboxes
+    id: preflight_checks
+    attributes:
+      label: Before Asking
+      options:
+        - label: I consulted the PSTUI documentation and searched existing GitHub Discussions first.
+          required: true
+
+  - type: dropdown
+    id: topic_area
+    attributes:
+      label: Topic Area
+      description: Select all areas related to your question.
+      multiple: true
+      options:
+        - Installation and module import
+        - Getting started
+        - Building a terminal application
+        - Layouts and widgets
+        - Keyboard and mouse interaction
+        - Application state
+        - Themes and styling
+        - Terminal compatibility
+        - API usage
+        - Errors and troubleshooting
+    validations:
+      required: true
+
+  - type: textarea
+    id: goal
+    attributes:
+      label: What Are You Trying to Accomplish?
+      description: Describe your goal or the terminal interface behavior you want to build.
+    validations:
+      required: true
+
+  - type: textarea
+    id: attempted
+    attributes:
+      label: What Have You Attempted?
+      description: Describe what you already tried, which docs/examples you followed, or what worked partially.
+    validations:
+      required: true
+
+  - type: textarea
+    id: code_example
+    attributes:
+      label: Minimal PowerShell Code Example
+      description: "Optional: share a concise script showing your layout, widget, event handler, or state setup."
+      render: powershell
+    validations:
+      required: false
+
+  - type: textarea
+    id: expected_behavior
+    attributes:
+      label: Expected Behavior
+      description: Optional description of what you expected PSTUI to render or do.
+    validations:
+      required: false
+
+  - type: textarea
+    id: actual_behavior
+    attributes:
+      label: Actual Behavior
+      description: Optional description of what happened instead.
+    validations:
+      required: false
+
+  - type: input
+    id: pwsh_version
+    attributes:
+      label: PowerShell Version
+      description: Run `$PSVersionTable.PSVersion.ToString()`.
+      placeholder: "e.g., 7.7.1"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: operating_system
+    attributes:
+      label: Operating System
+      multiple: false
+      default: 0
+      options:
+        - Windows
+        - Linux
+        - macOS
+        - WSL2 / Container
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: error_messages
+    attributes:
+      label: Relevant Error Messages
+      description: Optional error output or stack trace from PowerShell.
+      render: powershell
+    validations:
+      required: false

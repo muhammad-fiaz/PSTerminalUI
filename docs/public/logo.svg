@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="PSTUI Logo">
+  <rect x="4" y="8" width="56" height="48" rx="10" fill="#0F172A" stroke="#38BDF8" stroke-width="3"/>
+  <path d="M18 24 L28 32 L18 40" fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="33" y1="40" x2="46" y2="40" stroke="#22D3EE" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,166 @@
+name: Bug Report
+description: Report a bug, rendering defect, input issue, crash, or terminal state cleanup failure in PSTUI.
+title: "[Bug]: "
+type: Bug
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug in **PSTUI**. Clear environment details and a small reproduction script help us isolate terminal, layout, Unicode, or state issues quickly.
+
+        - For general usage help or troubleshooting questions, check [GitHub Discussions](https://github.com/muhammad-fiaz/PSTUI/discussions).
+        - For documentation errors or missing guides, use the **Documentation Issue** form instead.
+        - Please do not post undisclosed security vulnerabilities here; report them via the [Security Policy](https://github.com/muhammad-fiaz/PSTUI/security).
+
+  - type: checkboxes
+    id: preflight_checks
+    attributes:
+      label: Pre-submission Checks
+      options:
+        - label: I searched existing issues and verified this bug has not already been reported.
+          required: true
+        - label: I confirmed this report does not disclose a private security vulnerability.
+          required: true
+
+  - type: input
+    id: summary
+    attributes:
+      label: Bug Summary
+      description: Provide a concise one-sentence summary of the failure.
+      placeholder: "e.g., Table horizontal scroll clips double-width CJK header text on narrow terminals"
+    validations:
+      required: true
+
+  - type: textarea
+    id: current_behavior
+    attributes:
+      label: Current Behavior
+      description: Describe what PSTUI currently does, including any incorrect layout, output, key handling, or terminal artifact.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_behavior
+    attributes:
+      label: Expected Behavior
+      description: Describe what should happen instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction_steps
+    attributes:
+      label: Reproduction Steps
+      description: List the exact steps needed to reproduce the issue.
+      placeholder: |
+        1. Import PSTUI (`Import-Module .\PSTUI.psd1 -Force`)
+        2. Run script or interact with widget '...'
+        3. Resize terminal / press key '...'
+        4. Observe behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: minimal_repro
+    attributes:
+      label: Minimal Reproducible PowerShell Script
+      description: "Optional but strongly recommended: share a minimal standalone PowerShell snippet using public `*-PSTUI*` APIs (or `New-PSTUITestBackend`) that demonstrates the problem."
+      placeholder: |
+        Import-Module .\PSTUI.psd1 -Force
+        $backend = New-PSTUITestBackend -Width 40 -Height 10
+        ...
+      render: powershell
+    validations:
+      required: false
+
+  - type: input
+    id: pstui_version
+    attributes:
+      label: PSTUI Version or Git Commit
+      description: Run `(Get-Module PSTUI).Version` or `git rev-parse --short HEAD`.
+      placeholder: "e.g., 0.1.0 or commit SHA"
+    validations:
+      required: true
+
+  - type: input
+    id: pwsh_version
+    attributes:
+      label: PowerShell Version
+      description: Run `$PSVersionTable.PSVersion.ToString()` (PSTUI targets PowerShell 7.4+).
+      placeholder: "e.g., 7.7.1"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: operating_system
+    attributes:
+      label: Operating System
+      multiple: false
+      default: 0
+      options:
+        - Windows 11
+        - Windows 10
+        - Windows Server / Other Windows
+        - Linux (Ubuntu / Debian)
+        - Linux (Fedora / RHEL / Arch / Other)
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - WSL2 / Container
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: os_version
+    attributes:
+      label: Operating System Version
+      description: Specific OS build, distribution release, or kernel version if relevant.
+      placeholder: "e.g., Windows 11 24H2, Ubuntu 24.04 LTS, macOS 15.2"
+    validations:
+      required: false
+
+  - type: input
+    id: terminal_emulator
+    attributes:
+      label: Terminal Emulator
+      description: Specify the terminal host where the bug occurs.
+      placeholder: "e.g., Windows Terminal, conhost.exe, GNOME Terminal, WezTerm, Alacritty, iTerm2, Apple Terminal.app"
+    validations:
+      required: true
+
+  - type: textarea
+    id: terminal_capabilities
+    attributes:
+      label: Terminal Capabilities and Backend Details
+      description: "Optional: include output from `Get-PSTUICapability`, whether you are using `PstuiConsoleBackend` or `PstuiTestBackend`, current terminal size, and relevant environment variables (`TERM`, `COLORTERM`, `NO_COLOR`)."
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: error_logs
+    attributes:
+      label: Error Messages, Stack Traces, and Diagnostics
+      description: "Optional: paste full PowerShell error records (`$Error[0] | Format-List -Force`) or `Get-PSTUIDiagnostic` entries."
+      render: powershell
+    validations:
+      required: false
+
+  - type: upload
+    id: attachments
+    attributes:
+      label: Screenshots or Terminal Recordings
+      description: "Optional: attach screenshots, terminal recordings, or text dumps illustrating the issue."
+    validations:
+      required: false
+      accept: ".png,.jpg,.jpeg,.gif,.webp,.mp4,.log,.txt,.zip"
+
+  - type: textarea
+    id: additional_context
+    attributes:
+      label: Additional Context
+      description: Optional notes such as font selection, SSH/tmux session details, or recent workaround attempts.
+    validations:
+      required: false
