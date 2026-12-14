@@ -66,8 +66,6 @@
 - **Deterministic Headless Testing**: Built-in `PstuiTestBackend` records cell buffers, rendered text lines, cursor coordinates, and encoded ANSI sequences for unit and integration testing in CI.
 
 > [!NOTE]
-> PSTUI is in active initial development (`0.1.0`). APIs may evolve between minor releases.
->
 > **Contributions are welcome!** Bug reports, feature requests, documentation improvements, and pull requests are appreciated.
 
 ---
