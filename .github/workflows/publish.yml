@@ -134,6 +134,8 @@ jobs:
           Write-Host 'PSScriptAnalyzer passed with 0 blocking issues.'
 
       - name: Publish PSTerminalUI to PowerShell Gallery
+        env:
+          RELEASE_NOTES: ${{ github.event.release.body }}
         run: |
           $ErrorActionPreference = 'Stop'
           Set-StrictMode -Version Latest
@@ -156,6 +158,11 @@ jobs:
             Copy-Item -LiteralPath (Join-Path '.' $item) -Destination $publishPath -Force
           }
           Copy-Item -LiteralPath './src' -Destination (Join-Path $publishPath 'src') -Recurse -Force
+
+          $stagedManifest = Join-Path $publishPath 'PSTerminalUI.psd1'
+          if (-not [string]::IsNullOrWhiteSpace($env:RELEASE_NOTES)) {
+            Update-ModuleManifest -Path $stagedManifest -ReleaseNotes $env:RELEASE_NOTES.Trim()
+          }
 
           Write-Host "Publishing PSTerminalUI v$targetVersion from staged module directory: $publishPath"
           Publish-Module `
