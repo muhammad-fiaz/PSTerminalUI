@@ -127,25 +127,25 @@
 
 ## Installation
 
-### Method 1: Git Source Checkout (Recommended for Development)
+### Method 1: PowerShell Gallery (Recommended)
 
 ```powershell
-git clone https://github.com/muhammad-fiaz/PSTUI.git
-cd PSTUI
-Import-Module .\PSTUI.psd1 -Force
+Install-Module -Name PSTUI -Scope CurrentUser
+Import-Module PSTUI
 ```
 
 > [!NOTE]
 > Full documentation is hosted at [https://muhammad-fiaz.github.io/PSTUI/](https://muhammad-fiaz.github.io/PSTUI/).
 
 <details>
-<summary><strong>Method 2: PowerShell Gallery</strong> (click to expand)</summary>
+<summary><strong>Method 2: Latest Development Build (GitHub)</strong> (click to expand)</summary>
 
-Once a release is published to PowerShell Gallery via GitHub Releases:
+Clone the latest development build from the `main` branch and import the module manifest directly:
 
 ```powershell
-Install-Module -Name PSTUI -Scope CurrentUser
-Import-Module PSTUI
+git clone https://github.com/muhammad-fiaz/PSTUI.git
+cd PSTUI
+Import-Module .\PSTUI.psd1 -Force
 ```
 
 </details>
