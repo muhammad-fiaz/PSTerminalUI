@@ -302,20 +302,24 @@ class PstuiBuffer {
         $ay = $this.Area.Y
         $emptyCell = [PstuiCell]::new()
 
+        $skipOpt = [PstuiCellDiffOption]::Skip
+        $noneOpt = [PstuiCellDiffOption]::None
+        $forcedOpt = [PstuiCellDiffOption]::ForcedWidth
+
         # State indices: [0]=covered, [1]=forcedCovered, [2]=prevGlyph
         $diffState = [int[]]@(0, 0, 0)
 
         $i = 0
         while ($i -lt $len) {
             $current = $next[$i]
-            if ($current.DiffOption -eq [PstuiCellDiffOption]::Skip) {
+            if ($current.DiffOption -eq $skipOpt) {
                 $i++
                 continue
             }
 
             $previous = if ($i -lt $diffState[0]) { $emptyCell } else { $prev[$i] }
 
-            if ($current.DiffOption -eq [PstuiCellDiffOption]::ForcedWidth) {
+            if ($current.DiffOption -eq $forcedOpt) {
                 $fw = [Math]::Max(1, $current.ForcedWidth)
                 if ($i -lt $diffState[1] -or (-not $current.EqualsCell($previous))) {
                     [PstuiBuffer]::MarkOverwritten($i, $fw, $w, $len, $prev, $next, $diffState)
@@ -327,8 +331,8 @@ class PstuiBuffer {
                 continue
             }
 
-            $cw = [Math]::Max(1, $current.CellWidth())
-            if ($current.DiffOption -eq [PstuiCellDiffOption]::None -and
+            $cw = if ($current.CachedWidth -ge 1) { $current.CachedWidth } else { [Math]::Max(1, $current.CellWidth()) }
+            if ($current.DiffOption -eq $noneOpt -and
                 $i -ge $diffState[1] -and
                 $current.EqualsCell($previous)) {
                 $i += $cw
