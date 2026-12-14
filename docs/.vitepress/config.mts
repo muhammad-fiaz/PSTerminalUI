@@ -39,6 +39,7 @@ export default defineConfig({
 
   head: [
     ["meta", { name: "author", content: "Muhammad Fiaz" }],
+    ["meta", { name: "publisher", content: "Muhammad Fiaz" }],
     ["meta", { name: "robots", content: "index, follow" }],
     ["meta", { name: "language", content: "English" }],
     ["meta", { name: "generator", content: "VitePress" }],
