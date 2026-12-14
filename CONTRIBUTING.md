@@ -12,7 +12,7 @@ PSTUI aims to remain **pure, pragmatic, well-tested native PowerShell**:
 
 ## Prerequisites & Development Setup
 
-- **PowerShell**: **7.4+** (developed and validated on PowerShell **7.7.1**)
+- **PowerShell**: **7.4+**
 - **Testing & Linting**:
   - `Pester` 5.5+ (`Install-Module -Name Pester -MinimumVersion 5.5.0 -Scope CurrentUser`)
   - `PSScriptAnalyzer` (`Install-Module -Name PSScriptAnalyzer -Scope CurrentUser`)
