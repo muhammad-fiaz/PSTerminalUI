@@ -1,6 +1,6 @@
 <div align="center">
 
-<img width="800" height="450" alt="PSTUI" src="https://github.com/user-attachments/assets/70fb4c56-fbdd-409d-a9e2-26a960092a79" />
+<img width="800" alt="PSTUI Interactive Terminal UI Showcase" src="./assets/pstui-showcase.gif" />
 
 # PSTUI
 
