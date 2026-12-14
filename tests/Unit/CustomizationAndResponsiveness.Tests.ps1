@@ -37,7 +37,7 @@ Describe 'TUI Responsiveness Across Terminal Sizes and Live Resizing' {
             }
         }
         { Start-PSTUIApplication -Application $app } | Should -Not -Throw
-        $lines = Export-PSTUIBufferText -Source $backend -AsLines
+        $lines = @(Export-PSTUIBufferText -Source $backend -AsLines)
         $lines.Count | Should -Be $Height
         foreach ($line in $lines) {
             (Get-PSTUIStringWidth -Text $line) | Should -BeLessOrEqual $Width
