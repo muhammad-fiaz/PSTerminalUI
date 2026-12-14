@@ -2,47 +2,49 @@
 
 # PSTUI
 
-### Build beautiful, interactive terminal applications with PowerShell.
+<a href="https://muhammad-fiaz.github.io/PSTUI/"><img src="https://img.shields.io/badge/Docs-muhammad--fiaz.github.io%2FPSTUI-0ea5e9?style=flat-square&logo=vitepress&logoColor=white" alt="Documentation"></a>
+<a href="https://github.com/PowerShell/PowerShell"><img src="https://img.shields.io/badge/PowerShell-7.4%2B-5391FE?style=flat-square&logo=powershell&logoColor=white" alt="PowerShell 7.4+"></a>
+<a href="https://github.com/muhammad-fiaz/PSTUI"><img src="https://img.shields.io/github/stars/muhammad-fiaz/PSTUI?style=flat-square" alt="GitHub stars"></a>
+<a href="https://github.com/muhammad-fiaz/PSTUI/issues"><img src="https://img.shields.io/github/issues/muhammad-fiaz/PSTUI?style=flat-square" alt="GitHub issues"></a>
+<a href="https://github.com/muhammad-fiaz/PSTUI/pulls"><img src="https://img.shields.io/github/issues-pr/muhammad-fiaz/PSTUI?style=flat-square" alt="GitHub pull requests"></a>
+<a href="https://github.com/muhammad-fiaz/PSTUI"><img src="https://img.shields.io/github/last-commit/muhammad-fiaz/PSTUI?style=flat-square" alt="GitHub last commit"></a>
+<a href="./LICENSE"><img src="https://img.shields.io/github/license/muhammad-fiaz/PSTUI?style=flat-square" alt="License"></a>
+<a href="https://github.com/muhammad-fiaz/PSTUI/actions/workflows/ci.yml"><img src="https://github.com/muhammad-fiaz/PSTUI/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="https://github.com/muhammad-fiaz/PSTUI/actions/workflows/docs.yml"><img src="https://github.com/muhammad-fiaz/PSTUI/actions/workflows/docs.yml/badge.svg" alt="Docs Build"></a>
+<img src="https://img.shields.io/badge/Platforms-Windows%20%7C%20Linux%20%7C%20macOS-475569?style=flat-square" alt="Supported Platforms">
+<a href="https://github.com/muhammad-fiaz/PSTUI/releases/latest"><img src="https://img.shields.io/github/v/release/muhammad-fiaz/PSTUI?label=Latest%20Release&style=flat-square" alt="Latest Release"></a>
+<a href="https://pay.muhammadfiaz.com"><img src="https://img.shields.io/badge/Sponsor-pay.muhammadfiaz.com-2563eb?style=flat-square" alt="Sponsor"></a>
+<a href="https://github.com/sponsors/muhammad-fiaz"><img src="https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?style=flat-square&logo=githubsponsors" alt="GitHub Sponsors"></a>
+<img src="https://visitor-badge.laobi.icu/badge?page_id=muhammad-fiaz.PSTUI" alt="Visitors">
 
-[![Documentation](https://img.shields.io/badge/Docs-muhammad--fiaz.github.io%2FPSTUI-0ea5e9?style=flat-square&logo=vitepress&logoColor=white)](https://muhammad-fiaz.github.io/PSTUI/)
-[![PowerShell](https://img.shields.io/badge/PowerShell-7.4%2B-5391FE?style=flat-square&logo=powershell&logoColor=white)](https://github.com/PowerShell/PowerShell)
-[![Platforms](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-475569?style=flat-square)](#supported-platforms)
-[![CI](https://github.com/muhammad-fiaz/PSTUI/actions/workflows/ci.yml/badge.svg)](https://github.com/muhammad-fiaz/PSTUI/actions/workflows/ci.yml)
-[![Docs Build](https://github.com/muhammad-fiaz/PSTUI/actions/workflows/docs.yml/badge.svg)](https://github.com/muhammad-fiaz/PSTUI/actions/workflows/docs.yml)
-[![License: MIT](https://img.shields.io/github/license/muhammad-fiaz/PSTUI?style=flat-square)](./LICENSE)
-[![Stars](https://img.shields.io/github/stars/muhammad-fiaz/PSTUI?style=flat-square)](https://github.com/muhammad-fiaz/PSTUI/stargazers)
-[![Issues](https://img.shields.io/github/issues/muhammad-fiaz/PSTUI?style=flat-square)](https://github.com/muhammad-fiaz/PSTUI/issues)
-[![Pull Requests](https://img.shields.io/github/issues-pr/muhammad-fiaz/PSTUI?style=flat-square)](https://github.com/muhammad-fiaz/PSTUI/pulls)
-[![Last Commit](https://img.shields.io/github/last-commit/muhammad-fiaz/PSTUI?style=flat-square)](https://github.com/muhammad-fiaz/PSTUI/commits)
-[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?style=flat-square&logo=githubsponsors)](https://github.com/sponsors/muhammad-fiaz)
-[![Sponsor Pay](https://img.shields.io/badge/Support-pay.muhammadfiaz.com-2563eb?style=flat-square)](https://pay.muhammadfiaz.com)
-![Visitors](https://visitor-badge.laobi.icu/badge?page_id=muhammad-fiaz.PSTUI)
+<p><em>Build beautiful, interactive terminal applications with PowerShell.</em></p>
 
-[Documentation](https://muhammad-fiaz.github.io/PSTUI/) ·
-[API Reference](https://muhammad-fiaz.github.io/PSTUI/api/) ·
-[Quick Start](#quick-start) ·
-[Examples](./examples/README.md) ·
-[Contributing](./CONTRIBUTING.md)
+<b><a href="https://muhammad-fiaz.github.io/PSTUI/">Documentation</a> |
+<a href="https://muhammad-fiaz.github.io/PSTUI/api/">API Reference</a> |
+<a href="#quick-start">Quick Start</a> |
+<a href="CONTRIBUTING.md">Contributing</a></b>
 
 </div>
 
-PSTUI is a modern, modular PowerShell framework for building interactive terminal applications with reusable widgets, responsive layouts, customizable styling, event handling, state management, and efficient terminal rendering across Windows, Linux, and macOS.
+**PSTUI** is a modern, modular PowerShell framework for building interactive, responsive terminal applications with reusable widgets, constraint-based layouts, customizable styling, event handling, state management, and differential rendering across Windows, Linux, and macOS.
+
+> [!TIP]
+> If you build with PSTUI, make sure to give it a star on GitHub.
 
 ---
 
 <details>
-<summary><strong>Table of Contents</strong></summary>
+<summary><strong>Table of Contents</strong> (click to expand)</summary>
 
-1. [Why Use PSTUI?](#why-use-pstui)
-2. [Features](#features)
-3. [Prerequisites](#prerequisites)
-4. [Supported Platforms](#supported-platforms)
-5. [Installation](#installation)
-6. [Quick Start](#quick-start)
-7. [Examples](#examples)
-8. [Testing and Quality Assurance](#testing-and-quality-assurance)
-9. [Contributing](#contributing)
-10. [License](#license)
+- [Why Use PSTUI?](#why-use-pstui)
+- [Features](#features)
+- [Prerequisites and Supported Platforms](#prerequisites-and-supported-platforms)
+- [Installation](#installation)
+- [Quick Start](#quick-start)
+- [Examples](#examples)
+- [Testing and Benchmarks](#testing-and-benchmarks)
+- [Contributing](#contributing)
+- [License](#license)
 
 </details>
 
@@ -50,18 +52,28 @@ PSTUI is a modern, modular PowerShell framework for building interactive termina
 
 ## Why Use PSTUI?
 
-- **Native PowerShell Development**: Idiomatic `Verb-Noun` public cmdlets with `[CmdletBinding()]`, pipeline support, strict validation, and Discoverable `Get-Help` pages without leaving PowerShell.
-- **Cross-Platform Terminal Support**: Built directly atop cross-platform .NET `System.Console` and ANSI/VT streams, adapting seamlessly between Windows Terminal/ConPTY, modern Linux VTE/xterm terminals, and macOS iTerm2/Terminal.app.
-- **Zero External Runtime Dependencies**: Ships purely with PowerShell 7+ scripts and standard .NET BCL APIs-no native binaries, runtime script bridges, or mandatory third-party modules.
-- **Composable Layout Engine**: Dynamically recalculate proportions when terminal sizes change using fixed lengths, percentages, ratios, minimum/maximum bounds, weighted fill constraints, and spacing gaps.
-- **Rich Widget Library**: Over two dozen modular interactive, layout, telemetry, overlay, and scrollable widgets ready to assemble dashboards, forms, menus, wizards, and monitors.
+**One native PowerShell framework for interactive terminal applications.**
+
+- **Native PowerShell Development**: Idiomatic `Verb-Noun` public cmdlets with `[CmdletBinding()]`, pipeline support, strict validation, and discoverable `Get-Help` pages without leaving PowerShell.
+- **Cross-Platform Terminal Support**: Built directly on cross-platform .NET `System.Console` and ANSI/VT streams, adapting between Windows Terminal/ConPTY, modern Linux VTE/xterm terminals, and macOS iTerm2/Terminal.app.
+- **Zero External Runtime Dependencies**: Ships purely with PowerShell 7+ scripts and standard .NET BCL APIs, with no native binaries or mandatory third-party modules.
+- **Composable Layout Engine**: Dynamically recalculates proportions when terminal sizes change using fixed lengths, percentages, ratios, minimum/maximum bounds, weighted fill constraints, and spacing gaps.
+- **Rich Widget Library**: Modular interactive, layout, telemetry, overlay, and scrollable widgets ready to assemble dashboards, forms, menus, wizards, and monitors.
 - **State and Event Isolation**: Deterministic Model / Update / View application loops paired with focus rings, modal focus traps, and keyboard/mouse bindings without global namespace pollution.
-- **Efficient Differential Rendering**: Compares successive off-screen cell buffers cleanly and emits minimal batched SGR style changes and cursor movements.
+- **Efficient Differential Rendering**: Compares successive off-screen cell buffers and emits minimal batched SGR style changes and cursor movements.
 - **Deterministic Headless Testing**: Built-in `PstuiTestBackend` records cell buffers, rendered text lines, cursor coordinates, and encoded ANSI sequences for unit and integration testing in CI.
+
+> [!NOTE]
+> PSTUI is in active initial development (`0.1.0`). APIs may evolve between minor releases.
+>
+> **Contributions are welcome!** Bug reports, feature requests, documentation improvements, and pull requests are appreciated.
 
 ---
 
-## Features
+<details id="features">
+<summary><strong>Features</strong> (click to expand)</summary>
+
+<br>
 
 | Category | Capabilities |
 | --- | --- |
@@ -70,7 +82,7 @@ PSTUI is a modern, modular PowerShell framework for building interactive termina
 | **Layout** | Constraint priority solver (`Min`, `Max`, `Length`, `Percentage`, `Ratio`, `Fill`), 7 `PstuiFlex` modes, margins, padding, gaps, LRU cache |
 | **Widgets** | **Basic**: `Block`, `TextWidget`, `Paragraph`, `Spacer`, `Separator`, `Clear`<br>**Layout**: `Container`, `Panel`, `Row`, `Column`, `Grid`, `Flex`, `Stack`<br>**Interactive**: `Button`, `TextInput`, `TextArea`, `Checkbox`, `Radio`, `Select`, `Dropdown`, `List`, `Table`, `Tabs`, `Menu`<br>**Display**: `ProgressBar`, `Gauge`, `Sparkline`, `BarChart`, `Chart` (Braille 2x4), `Spinner`, `Status`, `Badge`, `Breadcrumb`<br>**Overlay & Navigation**: `Popup`, `Modal`, `Dialog`, `Tooltip`, `Notification`, `Scrollbar`, `Viewport` |
 | **Styling** | 24-bit `#RRGGBB`/`rgb()` TrueColor, 256-indexed, and 16 named palettes; Bold/Dim/Italic/Underlined/Reversed/CrossedOut modifiers; `Default`, `Dark`, `Light`, `HighContrast` themes + custom semantic themes |
-| **Input** | ANSI CSI/SS3 keyboard sequence parser (`F1`–`F12`, modifiers), bracketed paste events, SGR mouse press/drag/scroll coordinates, configurable `PstuiKeyMap` |
+| **Input** | ANSI CSI/SS3 keyboard sequence parser (`F1`-`F12`, modifiers), bracketed paste events, SGR mouse press/drag/scroll coordinates, configurable `PstuiKeyMap` |
 | **State Management** | Explicit application state objects, stateful containers (`PstuiListState`, `PstuiTableState`, `PstuiTextInputState`, `PstuiTextAreaState`, `PstuiDropdownState`, `PstuiScrollbarState`, `PstuiViewportState`) |
 | **Terminal Backends** | `PstuiConsoleBackend` for live interactive TTYs (alt screen, cursor hide/restore, `OnRemove`/Ctrl+C cleanup) and `PstuiTestBackend` for deterministic tests |
 | **Unicode** | Grapheme cluster segmentation, CJK wide characters, zero-width combining marks, VS16 uncertain-width clearing, SGR ANSI-to-RichText parsing |
@@ -78,33 +90,44 @@ PSTUI is a modern, modular PowerShell framework for building interactive termina
 | **Testing** | Pester 5 unit, integration, backend, unicode, layout, widget, and example smoke suites; PSScriptAnalyzer static rules |
 | **Extensibility** | Implement custom widgets via `[PstuiWidget]` subclasses or objects providing a `Render($area, $buffer)` method |
 
----
-
-## Prerequisites
-
-- **PowerShell**: Version **7.4 or higher** (developed and verified on PowerShell **7.7.1**)
-- **Interactive Terminal**: Any ANSI/VT-compatible terminal (interactive features) or plain fallback via `PstuiTestBackend`
-- **Development Tools** *(optional, for contributors)*: `Pester` 5.5+, `PSScriptAnalyzer`, and [Bun](https://bun.sh/) for building VitePress docs
+</details>
 
 ---
 
-## Supported Platforms
+<details id="prerequisites-and-supported-platforms">
+<summary><strong>Prerequisites and Supported Platforms</strong> (click to expand)</summary>
+
+<br>
+
+### Prerequisites
+
+| Requirement | Version | Notes |
+| --- | --- | --- |
+| **PowerShell** | **7.4+** (tested on **7.7.1**) | Cross-platform PowerShell Core edition |
+| **Terminal** | ANSI/VT-compatible | Or headless `PstuiTestBackend` for CI/tests |
+| **Dev Tools** *(optional)* | `Pester` 5.5+, `PSScriptAnalyzer`, `Bun` | Only needed for contributors and docs builds |
+
+> [!IMPORTANT]
+> **PowerShell 7.4 or higher is required.** Windows PowerShell 5.1 is not supported.
+
+### Supported Platforms
 
 | Operating System | Runtime Target | Status & Notes |
 | --- | --- | --- |
 | **Windows** | PowerShell 7.4+ (tested on 7.7.1) | **Verified locally** on Windows Terminal / ConPTY and headless CI simulation |
-| **Linux** | PowerShell 7.4+ | **Intended / CI-configured** (`ubuntu-latest` GitHub Actions workflow using `PstuiTestBackend`) |
-| **macOS** | PowerShell 7.4+ | **Intended / CI-configured** (`macos-latest` workflow; automatically caps Apple Terminal.app to 256 colors) |
+| **Linux** | PowerShell 7.4+ | **CI-configured** (`ubuntu-latest` GitHub Actions workflow using `PstuiTestBackend`) |
+| **macOS** | PowerShell 7.4+ | **CI-configured** (`macos-latest` workflow; automatically caps Apple Terminal.app to 256 colors) |
 
-> Live interactive visual verification on physical Linux and macOS terminals awaits running in those interactive environments; automated CI exercises all non-interactive logic cleanly via `PstuiTestBackend`.
+> [!WARNING]
+> Live interactive visual verification on physical Linux and macOS terminals awaits running in those interactive environments; automated CI exercises all non-interactive logic via `PstuiTestBackend`.
+
+</details>
 
 ---
 
 ## Installation
 
-### From a Git Source Checkout
-
-Clone the repository and import the module manifest directly:
+### Method 1: Git Source Checkout (Recommended for Development)
 
 ```powershell
 git clone https://github.com/muhammad-fiaz/PSTUI.git
@@ -112,22 +135,38 @@ cd PSTUI
 Import-Module .\PSTUI.psd1 -Force
 ```
 
-### Local Module Installation
+> [!NOTE]
+> Full documentation is hosted at [https://muhammad-fiaz.github.io/PSTUI/](https://muhammad-fiaz.github.io/PSTUI/).
 
-Copy the repository directory (`PSTUI.psd1`, `PSTUI.psm1`, and `src/`) into any directory listed in `$env:PSModulePath`:
+<details>
+<summary><strong>Method 2: PowerShell Gallery</strong> (click to expand)</summary>
+
+Once a release is published to PowerShell Gallery via GitHub Releases:
+
+```powershell
+Install-Module -Name PSTUI -Scope CurrentUser
+Import-Module PSTUI
+```
+
+</details>
+
+<details>
+<summary><strong>Method 3: Local Module Path Installation</strong> (click to expand)</summary>
+
+Copy `PSTUI.psd1`, `PSTUI.psm1`, and `src/` into any directory listed in `$env:PSModulePath`:
 
 ```powershell
 # Inspect available module paths on your system
 $env:PSModulePath -split [System.IO.Path]::PathSeparator
 ```
 
-*(Publishing to PowerShell Gallery will be documented once an official release is published.)*
+</details>
 
 ---
 
 ## Quick Start
 
-Create a clean interactive PSTUI application using real exported cmdlets:
+Create a clean interactive PSTUI application using exported cmdlets:
 
 ```powershell
 Import-Module .\PSTUI.psd1 -Force
@@ -160,9 +199,12 @@ Start-PSTUIApplication -Application $app
 
 ---
 
-## Examples
+<details id="examples">
+<summary><strong>Examples</strong> (click to expand)</summary>
 
-Explore over 65 categorized, beginner-friendly runnable examples in [`examples/README.md`](./examples/README.md), organized into:
+<br>
+
+Explore 66 categorized, beginner-friendly runnable examples in [`examples/README.md`](./examples/README.md):
 
 - [`examples/basic/`](./examples/basic/) - Hello World, text spans, colors, borders, panels
 - [`examples/layouts/`](./examples/layouts/) - Horizontal, vertical, Grid, Flex, nested, and responsive breakpoints
@@ -172,9 +214,14 @@ Explore over 65 categorized, beginner-friendly runnable examples in [`examples/R
 - [`examples/advanced/`](./examples/advanced/) - Custom widgets, buffer rendering, wide Unicode, 500-row tables, cleanup
 - [`examples/applications/`](./examples/applications/) - Complete sample TUI apps (`system-dashboard.ps1`, `task-manager.ps1`, `file-browser.ps1`, `process-monitor.ps1`, `interactive-calculator.ps1`, `developer-dashboard.ps1`, `form-builder.ps1`, `terminal-notes.ps1`)
 
+</details>
+
 ---
 
-## Testing and Quality Assurance
+<details id="testing-and-benchmarks">
+<summary><strong>Testing, Quality Assurance & Benchmarks</strong> (click to expand)</summary>
+
+<br>
 
 ```powershell
 # 1. Validate manifest and import
@@ -195,11 +242,30 @@ Invoke-Pester -Path .\tests -Output Detailed
 pwsh -NoProfile -File .\tests\Benchmarks\RenderBenchmark.ps1 -Iterations 50
 ```
 
+### Benchmark Smoke Results (`RenderBenchmark.ps1 -Iterations 10`, Windows PowerShell 7.7.1)
+
+| Benchmark | Mean Latency | Throughput |
+| --- | :---: | :---: |
+| `Buffer SetStringN ASCII (120x40)` | `40.11 ms` | `24.90 ops/s` |
+| `Buffer Diff 0% dirty (120x40)` | `103.83 ms` | `9.60 ops/s` |
+| `Buffer Diff + ANSI 10% dirty (120x40)` | `156.51 ms` | `6.40 ops/s` |
+| `Layout Split (Uncached)` | `0.82 ms` | `1213.60 ops/s` |
+| `Layout Split (Cached)` | `0.16 ms` | `6102.80 ops/s` |
+| `Full Composite Dashboard Render (120x40)` | `344.12 ms` | `2.90 ops/s` |
+
+</details>
+
 ---
 
 ## Contributing
 
-Contributions, bug reports, feature suggestions, and documentation improvements are welcome. Please read [CONTRIBUTING.md](./CONTRIBUTING.md) and review the [Code of Conduct](./CODE_OF_CONDUCT.md) and [Security Policy](./SECURITY.md).
+Contributions, bug reports, feature suggestions, and documentation improvements are welcome! Please:
+
+1. Read [CONTRIBUTING.md](./CONTRIBUTING.md)
+2. Review the [Code of Conduct](./CODE_OF_CONDUCT.md) and [Security Policy](./SECURITY.md)
+3. Ensure all Pester tests pass: `Invoke-Pester -Path .\tests -Output Detailed`
+4. Ensure PSScriptAnalyzer passes with zero blocking issues
+5. Submit a pull request
 
 ---
 
