@@ -1,7 +1,6 @@
 ---
 layout: home
 title: Native PowerShell Terminal UI Framework
-titleTemplate: PSTerminalUI - :title
 description: Build beautiful, interactive terminal applications natively in PowerShell across Windows, Linux, and macOS with responsive layouts, modular widgets, and differential rendering.
 keywords:
   - PSTerminalUI
