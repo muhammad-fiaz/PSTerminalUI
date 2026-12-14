@@ -38,9 +38,9 @@ jobs:
       - name: Validate manifest, import, and public command discovery
         shell: pwsh
         run: |
-          $manifest = Test-ModuleManifest -Path ./PSTUI.psd1 -ErrorAction Stop
-          Import-Module ./PSTUI.psd1 -Force -ErrorAction Stop
-          $commands = Get-Command -Module PSTUI
+          $manifest = Test-ModuleManifest -Path ./PSTerminalUI.psd1 -ErrorAction Stop
+          Import-Module ./PSTerminalUI.psd1 -Force -ErrorAction Stop
+          $commands = Get-Command -Module PSTerminalUI
           Write-Host "Loaded $($manifest.Name) v$($manifest.Version) with $($commands.Count) commands on $($PSVersionTable.OS)"
           if ($commands.Count -lt 70) {
             throw "Expected at least 70 exported commands, found $($commands.Count)"
@@ -50,7 +50,7 @@ jobs:
         shell: pwsh
         run: |
           $issues = @()
-          foreach ($target in @('./PSTUI.psd1', './PSTUI.psm1', './src', './examples')) {
+          foreach ($target in @('./PSTerminalUI.psd1', './PSTerminalUI.psm1', './src', './examples')) {
             $res = Invoke-ScriptAnalyzer -Path $target -Recurse -Settings ./PSScriptAnalyzerSettings.psd1 |
               Where-Object { $_.RuleName -ne 'TypeNotFound' }
             if ($res) { $issues += $res }

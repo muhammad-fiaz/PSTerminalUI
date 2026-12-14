@@ -1,6 +1,6 @@
 # Public cmdlets for Display Widgets: ProgressBar, Gauge, Sparkline, BarChart, Chart, Spinner, Status, Badge, Breadcrumb
 
-function New-PSTUIProgressBar {
+function New-PSTerminalUIProgressBar {
     <#
     .SYNOPSIS
         Creates a linear ProgressBar widget.
@@ -25,18 +25,18 @@ function New-PSTUIProgressBar {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiProgressBar
+        PsterminalUiProgressBar
     .EXAMPLE
-        New-PSTUIProgressBar -Percent 65 -Label 'Downloading'
+        New-PSTerminalUIProgressBar -Percent 65 -Label 'Downloading'
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiProgressBar])]
+    [OutputType([PsterminalUiProgressBar])]
     param(
         [Parameter(Position = 0)]
         [ValidateRange(0, 100)]
@@ -56,16 +56,16 @@ function New-PSTUIProgressBar {
         [switch]$Ascii,
 
         [Parameter()]
-        [PstuiStyle]$BarStyle,
+        [PsterminalUiStyle]$BarStyle,
 
         [Parameter()]
-        [PstuiStyle]$TrackStyle,
+        [PsterminalUiStyle]$TrackStyle,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $pb = [PstuiProgressBar]::new()
+    $pb = [PsterminalUiProgressBar]::new()
     if ($null -ne $Ratio) { $pb.Ratio = [double]$Ratio } else { $pb.SetPercent($Percent) }
     $pb.Label = $Label
     $pb.ShowPercentage = -not [bool]$HidePercentage
@@ -76,7 +76,7 @@ function New-PSTUIProgressBar {
     return $pb
 }
 
-function New-PSTUIGauge {
+function New-PSTerminalUIGauge {
     <#
     .SYNOPSIS
         Creates a proportional Gauge widget with optional Block framing and centered label.
@@ -100,18 +100,18 @@ function New-PSTUIGauge {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiGauge
+        PsterminalUiGauge
     .EXAMPLE
-        New-PSTUIGauge -Percent 72 -UseUnicode -Block (New-PSTUIBlock -Title 'CPU')
+        New-PSTerminalUIGauge -Percent 72 -UseUnicode -Block (New-PSTerminalUIBlock -Title 'CPU')
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiGauge])]
+    [OutputType([PsterminalUiGauge])]
     param(
         [Parameter(Position = 0)]
         [ValidateRange(0, 100)]
@@ -128,16 +128,16 @@ function New-PSTUIGauge {
         [switch]$UseUnicode,
 
         [Parameter()]
-        [PstuiBlock]$Block,
+        [PsterminalUiBlock]$Block,
 
         [Parameter()]
-        [PstuiStyle]$GaugeStyle,
+        [PsterminalUiStyle]$GaugeStyle,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $g = [PstuiGauge]::new()
+    $g = [PsterminalUiGauge]::new()
     if ($null -ne $Ratio) { $g.Ratio = [double]$Ratio } else { $g.SetPercent($Percent) }
     $g.Label = $Label
     $g.UseUnicode = [bool]$UseUnicode
@@ -147,7 +147,7 @@ function New-PSTUIGauge {
     return $g
 }
 
-function New-PSTUISparkline {
+function New-PSTerminalUISparkline {
     <#
     .SYNOPSIS
         Creates a Sparkline chart widget using 9-level vertical block glyphs.
@@ -168,18 +168,18 @@ function New-PSTUISparkline {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiSparkline
+        PsterminalUiSparkline
     .EXAMPLE
-        New-PSTUISparkline -Data @(1, 4, 2, 8, 5, 7) -Block (New-PSTUIBlock -Title 'Traffic')
+        New-PSTerminalUISparkline -Data @(1, 4, 2, 8, 5, 7) -Block (New-PSTerminalUIBlock -Title 'Traffic')
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiSparkline])]
+    [OutputType([PsterminalUiSparkline])]
     param(
         [Parameter(Mandatory, Position = 0)]
         [double[]]$Data,
@@ -194,13 +194,13 @@ function New-PSTUISparkline {
         [switch]$Ascii,
 
         [Parameter()]
-        [PstuiBlock]$Block,
+        [PsterminalUiBlock]$Block,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $sp = [PstuiSparkline]::new()
+    $sp = [PsterminalUiSparkline]::new()
     $sp.Data = $Data
     $sp.Max = $Max
     $sp.RightToLeft = [bool]$RightToLeft
@@ -210,14 +210,14 @@ function New-PSTUISparkline {
     return $sp
 }
 
-function New-PSTUIBarChart {
+function New-PSTerminalUIBarChart {
     <#
     .SYNOPSIS
         Creates a vertical or horizontal BarChart widget.
     .DESCRIPTION
         Plots labeled bars with configurable bar width, gap, value labels, and optional Block frame.
     .PARAMETER Bars
-        Hashtables (@{ Label='A'; Value=10 }) or PstuiBarItem objects.
+        Hashtables (@{ Label='A'; Value=10 }) or PsterminalUiBarItem objects.
     .PARAMETER Direction
         Vertical or Horizontal bar orientation.
     .PARAMETER BarWidth
@@ -237,24 +237,24 @@ function New-PSTUIBarChart {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiBarChart
+        PsterminalUiBarChart
     .EXAMPLE
-        New-PSTUIBarChart -Bars @(@{ Label='Mon'; Value=12 }, @{ Label='Tue'; Value=19 })
+        New-PSTerminalUIBarChart -Bars @(@{ Label='Mon'; Value=12 }, @{ Label='Tue'; Value=19 })
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiBarChart])]
+    [OutputType([PsterminalUiBarChart])]
     param(
         [Parameter(Mandatory, Position = 0)]
         [object[]]$Bars,
 
         [Parameter()]
-        [PstuiDirection]$Direction = [PstuiDirection]::Vertical,
+        [PsterminalUiDirection]$Direction = [PsterminalUiDirection]::Vertical,
 
         [Parameter()]
         [ValidateRange(1, 50)]
@@ -271,16 +271,16 @@ function New-PSTUIBarChart {
         [switch]$Ascii,
 
         [Parameter()]
-        [PstuiBlock]$Block,
+        [PsterminalUiBlock]$Block,
 
         [Parameter()]
-        [PstuiStyle]$BarStyle,
+        [PsterminalUiStyle]$BarStyle,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $bc = [PstuiBarChart]::new()
+    $bc = [PsterminalUiBarChart]::new()
     $bc.Direction = $Direction
     $bc.BarWidth = $BarWidth
     $bc.BarGap = $BarGap
@@ -291,22 +291,22 @@ function New-PSTUIBarChart {
     if ($null -ne $Style) { $bc.Style = $Style }
 
     foreach ($b in $Bars) {
-        if ($b -is [PstuiBarItem]) {
+        if ($b -is [PsterminalUiBarItem]) {
             $bc.Bars.Add($b)
         }
         elseif ($b -is [hashtable]) {
             $lbl = if ($b.ContainsKey('Label')) { [string]$b['Label'] } else { '' }
             $val = if ($b.ContainsKey('Value')) { [double]$b['Value'] } else { 0.0 }
-            $item = [PstuiBarItem]::new($lbl, $val)
+            $item = [PsterminalUiBarItem]::new($lbl, $val)
             if ($b.ContainsKey('TextValue')) { $item.TextValue = [string]$b['TextValue'] }
-            if ($b.ContainsKey('Style') -and $b['Style'] -is [PstuiStyle]) { $item.Style = $b['Style'] }
+            if ($b.ContainsKey('Style') -and $b['Style'] -is [PsterminalUiStyle]) { $item.Style = $b['Style'] }
             $bc.Bars.Add($item)
         }
     }
     return $bc
 }
 
-function New-PSTUIChart {
+function New-PSTerminalUIChart {
     <#
     .SYNOPSIS
         Creates a 2D Cartesian Chart widget supporting Braille line/scatter plotting, axes, labels, and legends.
@@ -314,7 +314,7 @@ function New-PSTUIChart {
         Plots one or more X/Y datasets on labeled axes using high-resolution Braille 2x4 subpixel
         canvas rendering or Dot/Block markers.
     .PARAMETER Datasets
-        Hashtables (@{ Name='Series'; Points=@(@(0,1), @(1,5)); GraphType='Line'; Marker='Braille'; Style=$s }) or PstuiChartDataset objects.
+        Hashtables (@{ Name='Series'; Points=@(@(0,1), @(1,5)); GraphType='Line'; Marker='Braille'; Style=$s }) or PsterminalUiChartDataset objects.
     .PARAMETER XBounds
         Two-element numeric array [minX, maxX].
     .PARAMETER YBounds
@@ -334,18 +334,18 @@ function New-PSTUIChart {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiChart
+        PsterminalUiChart
     .EXAMPLE
-        New-PSTUIChart -Datasets @(@{ Name='Latency'; Points=@(@(0,10), @(50,45), @(100,25)) })
+        New-PSTerminalUIChart -Datasets @(@{ Name='Latency'; Points=@(@(0,10), @(50,45), @(100,25)) })
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiChart])]
+    [OutputType([PsterminalUiChart])]
     param(
         [Parameter(Mandatory, Position = 0)]
         [object[]]$Datasets,
@@ -369,13 +369,13 @@ function New-PSTUIChart {
         [switch]$Ascii,
 
         [Parameter()]
-        [PstuiBlock]$Block,
+        [PsterminalUiBlock]$Block,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $ch = [PstuiChart]::new()
+    $ch = [PsterminalUiChart]::new()
     $ch.XBounds = $XBounds
     $ch.YBounds = $YBounds
     $ch.XLabels = $XLabels
@@ -386,24 +386,24 @@ function New-PSTUIChart {
     if ($null -ne $Style) { $ch.Style = $Style }
 
     foreach ($d in $Datasets) {
-        if ($d -is [PstuiChartDataset]) {
+        if ($d -is [PsterminalUiChartDataset]) {
             $ch.Datasets.Add($d)
         }
         elseif ($d -is [hashtable]) {
             $nm = if ($d.ContainsKey('Name')) { [string]$d['Name'] } else { '' }
             if ($d.ContainsKey('Points') -and $null -ne $d['Points']) { $pts = $d['Points'] }
             else { $pts = [double[][]]::new(0) }
-            $ds = [PstuiChartDataset]::new($nm, $pts)
-            if ($d.ContainsKey('GraphType')) { $ds.GraphType = [PstuiChartGraphType]$d['GraphType'] }
-            if ($d.ContainsKey('Marker')) { $ds.Marker = [PstuiChartMarker]$d['Marker'] }
-            if ($d.ContainsKey('Style') -and $d['Style'] -is [PstuiStyle]) { $ds.Style = $d['Style'] }
+            $ds = [PsterminalUiChartDataset]::new($nm, $pts)
+            if ($d.ContainsKey('GraphType')) { $ds.GraphType = [PsterminalUiChartGraphType]$d['GraphType'] }
+            if ($d.ContainsKey('Marker')) { $ds.Marker = [PsterminalUiChartMarker]$d['Marker'] }
+            if ($d.ContainsKey('Style') -and $d['Style'] -is [PsterminalUiStyle]) { $ds.Style = $d['Style'] }
             $ch.Datasets.Add($ds)
         }
     }
     return $ch
 }
 
-function New-PSTUISpinner {
+function New-PSTerminalUISpinner {
     <#
     .SYNOPSIS
         Creates an animated Spinner widget.
@@ -422,24 +422,24 @@ function New-PSTUISpinner {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiSpinner
+        PsterminalUiSpinner
     .EXAMPLE
-        New-PSTUISpinner -Label 'Loading...' -SpinnerStyle Dots
+        New-PSTerminalUISpinner -Label 'Loading...' -SpinnerStyle Dots
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiSpinner])]
+    [OutputType([PsterminalUiSpinner])]
     param(
         [Parameter(Position = 0)]
         [string]$Label = '',
 
         [Parameter()]
-        [PstuiSpinnerStyle]$SpinnerStyle = [PstuiSpinnerStyle]::Dots,
+        [PsterminalUiSpinnerStyle]$SpinnerStyle = [PsterminalUiSpinnerStyle]::Dots,
 
         [Parameter()]
         [ValidateRange(0, 1000000)]
@@ -449,10 +449,10 @@ function New-PSTUISpinner {
         [switch]$Ascii,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $sp = [PstuiSpinner]::new()
+    $sp = [PsterminalUiSpinner]::new()
     $sp.Label = $Label
     $sp.SpinnerStyle = $SpinnerStyle
     $sp.FrameIndex = $FrameIndex
@@ -461,7 +461,7 @@ function New-PSTUISpinner {
     return $sp
 }
 
-function New-PSTUIStatus {
+function New-PSTerminalUIStatus {
     <#
     .SYNOPSIS
         Creates a full-width Status bar widget with left, center, and right sections.
@@ -480,18 +480,18 @@ function New-PSTUIStatus {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiStatus
+        PsterminalUiStatus
     .EXAMPLE
-        New-PSTUIStatus -LeftText 'READY' -RightText 'Ctrl+C: Quit' -Level Info
+        New-PSTerminalUIStatus -LeftText 'READY' -RightText 'Ctrl+C: Quit' -Level Info
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiStatus])]
+    [OutputType([PsterminalUiStatus])]
     param(
         [Parameter(Position = 0)]
         [string]$LeftText = '',
@@ -503,13 +503,13 @@ function New-PSTUIStatus {
         [string]$RightText = '',
 
         [Parameter()]
-        [PstuiStatusLevel]$Level = [PstuiStatusLevel]::Neutral,
+        [PsterminalUiStatusLevel]$Level = [PsterminalUiStatusLevel]::Neutral,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $st = [PstuiStatus]::new()
+    $st = [PsterminalUiStatus]::new()
     $st.LeftText = $LeftText
     $st.CenterText = $CenterText
     $st.RightText = $RightText
@@ -518,7 +518,7 @@ function New-PSTUIStatus {
     return $st
 }
 
-function New-PSTUIBadge {
+function New-PSTerminalUIBadge {
     <#
     .SYNOPSIS
         Creates a compact Badge pill indicator widget.
@@ -531,32 +531,32 @@ function New-PSTUIBadge {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiBadge
+        PsterminalUiBadge
     .EXAMPLE
-        New-PSTUIBadge -Text 'v0.1.0'
+        New-PSTerminalUIBadge -Text 'v0.1.0'
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiBadge])]
+    [OutputType([PsterminalUiBadge])]
     param(
         [Parameter(Mandatory, Position = 0)]
         [string]$Text,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $b = [PstuiBadge]::new($Text)
+    $b = [PsterminalUiBadge]::new($Text)
     if ($null -ne $Style) { $b.Style = $Style }
     return $b
 }
 
-function New-PSTUIBreadcrumb {
+function New-PSTerminalUIBreadcrumb {
     <#
     .SYNOPSIS
         Creates a Breadcrumb navigation trail widget.
@@ -573,18 +573,18 @@ function New-PSTUIBreadcrumb {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiBreadcrumb
+        PsterminalUiBreadcrumb
     .EXAMPLE
-        New-PSTUIBreadcrumb -Segments @('Home', 'Clusters', 'Node-01')
+        New-PSTerminalUIBreadcrumb -Segments @('Home', 'Clusters', 'Node-01')
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiBreadcrumb])]
+    [OutputType([PsterminalUiBreadcrumb])]
     param(
         [Parameter(Mandatory, Position = 0)]
         [string[]]$Segments,
@@ -593,13 +593,13 @@ function New-PSTUIBreadcrumb {
         [string]$Separator = ' / ',
 
         [Parameter()]
-        [PstuiStyle]$Style,
+        [PsterminalUiStyle]$Style,
 
         [Parameter()]
-        [PstuiStyle]$ActiveStyle
+        [PsterminalUiStyle]$ActiveStyle
     )
 
-    $bc = [PstuiBreadcrumb]::new($Segments)
+    $bc = [PsterminalUiBreadcrumb]::new($Segments)
     $bc.Separator = $Separator
     if ($null -ne $Style) { $bc.Style = $Style }
     if ($null -ne $ActiveStyle) { $bc.ActiveStyle = $ActiveStyle }

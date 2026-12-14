@@ -1,20 +1,20 @@
 # Text and Paragraph widgets with wrapping, trimming, alignment, scrolling, and Block framing
 
-class PstuiTextWidget : PstuiWidget {
-    [PstuiText]$Text
-    [PstuiAlignment]$Alignment
+class PsterminalUiTextWidget : PsterminalUiWidget {
+    [PsterminalUiText]$Text
+    [PsterminalUiAlignment]$Alignment
 
-    PstuiTextWidget() : base() {
-        $this.Text = [PstuiText]::new()
-        $this.Alignment = [PstuiAlignment]::Left
+    PsterminalUiTextWidget() : base() {
+        $this.Text = [PsterminalUiText]::new()
+        $this.Alignment = [PsterminalUiAlignment]::Left
     }
 
-    PstuiTextWidget([object]$content) : base() {
-        $this.Text = [PstuiText]::From($content)
-        $this.Alignment = if ($this.Text.HasAlignment) { $this.Text.Alignment } else { [PstuiAlignment]::Left }
+    PsterminalUiTextWidget([object]$content) : base() {
+        $this.Text = [PsterminalUiText]::From($content)
+        $this.Alignment = if ($this.Text.HasAlignment) { $this.Text.Alignment } else { [PsterminalUiAlignment]::Left }
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
@@ -26,8 +26,8 @@ class PstuiTextWidget : PstuiWidget {
 
         for ($i = 0; $i -lt $maxLines; $i++) {
             $line = $this.Text.Lines[$i]
-            $lineRect = [PstuiRect]::new($clipped.X, $clipped.Y + $i, $clipped.Width, 1)
-            $lineCopy = [PstuiLine]::new($line.Spans.ToArray())
+            $lineRect = [PsterminalUiRect]::new($clipped.X, $clipped.Y + $i, $clipped.Width, 1)
+            $lineCopy = [PsterminalUiLine]::new($line.Spans.ToArray())
             $lineCopy.Style = $line.Style
             $lineCopy.HasAlignment = $true
             $lineCopy.Alignment = if ($line.HasAlignment) { $line.Alignment } elseif ($this.Text.HasAlignment) { $this.Text.Alignment } else { $this.Alignment }
@@ -36,36 +36,36 @@ class PstuiTextWidget : PstuiWidget {
     }
 }
 
-class PstuiParagraph : PstuiWidget {
-    [PstuiText]$Text
-    [PstuiBlock]$Block
+class PsterminalUiParagraph : PsterminalUiWidget {
+    [PsterminalUiText]$Text
+    [PsterminalUiBlock]$Block
     [bool]$Wrap
     [bool]$Trim
-    [PstuiAlignment]$Alignment
+    [PsterminalUiAlignment]$Alignment
     [int]$ScrollY
     [int]$ScrollX
 
-    PstuiParagraph() : base() {
-        $this.Text = [PstuiText]::new()
+    PsterminalUiParagraph() : base() {
+        $this.Text = [PsterminalUiText]::new()
         $this.Block = $null
         $this.Wrap = $false
         $this.Trim = $true
-        $this.Alignment = [PstuiAlignment]::Left
+        $this.Alignment = [PsterminalUiAlignment]::Left
         $this.ScrollY = 0
         $this.ScrollX = 0
     }
 
-    PstuiParagraph([object]$content) : base() {
-        $this.Text = [PstuiText]::From($content)
+    PsterminalUiParagraph([object]$content) : base() {
+        $this.Text = [PsterminalUiText]::From($content)
         $this.Block = $null
         $this.Wrap = $false
         $this.Trim = $true
-        $this.Alignment = if ($this.Text.HasAlignment) { $this.Text.Alignment } else { [PstuiAlignment]::Left }
+        $this.Alignment = if ($this.Text.HasAlignment) { $this.Text.Alignment } else { [PsterminalUiAlignment]::Left }
         $this.ScrollY = 0
         $this.ScrollX = 0
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
@@ -81,10 +81,10 @@ class PstuiParagraph : PstuiWidget {
 
         [System.Collections.Generic.List[hashtable]]$wrapped = $null
         if ($this.Wrap) {
-            $wrapped = [PstuiTextReflow]::WrapLines($this.Text, $inner.Width, $this.Trim, $this.Alignment)
+            $wrapped = [PsterminalUiTextReflow]::WrapLines($this.Text, $inner.Width, $this.Trim, $this.Alignment)
         }
         else {
-            $wrapped = [PstuiTextReflow]::TruncateLines($this.Text, $inner.Width, [Math]::Max(0, $this.ScrollX), $this.Alignment)
+            $wrapped = [PsterminalUiTextReflow]::TruncateLines($this.Text, $inner.Width, [Math]::Max(0, $this.ScrollX), $this.Alignment)
         }
 
         $startRow = [Math]::Max(0, $this.ScrollY)
@@ -93,13 +93,13 @@ class PstuiParagraph : PstuiWidget {
             if ($yOffset -ge $inner.Height) { break }
             $rowInfo = $wrapped[$i]
             $rowW = [int]$rowInfo.Width
-            $align = [PstuiAlignment]$rowInfo.Alignment
+            $align = [PsterminalUiAlignment]$rowInfo.Alignment
 
             $xStart = $inner.X
             if ($rowW -lt $inner.Width) {
                 switch ($align) {
-                    ([PstuiAlignment]::Center) { $xStart = $inner.X + [int][Math]::Floor(($inner.Width - $rowW) / 2.0) }
-                    ([PstuiAlignment]::Right) { $xStart = $inner.X + ($inner.Width - $rowW) }
+                    ([PsterminalUiAlignment]::Center) { $xStart = $inner.X + [int][Math]::Floor(($inner.Width - $rowW) / 2.0) }
+                    ([PsterminalUiAlignment]::Right) { $xStart = $inner.X + ($inner.Width - $rowW) }
                 }
             }
 

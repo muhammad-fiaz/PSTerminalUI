@@ -3,14 +3,14 @@ title: Interactive Task Manager Tutorial
 description: Build a complete stateful PowerShell task manager TUI featuring text entry, list scrolling, task completion toggling, and deletion.
 keywords:
   - PowerShell task manager TUI
-  - New-PSTUIInput List tutorial
-  - PSTUI FocusManager example
+  - New-PSTerminalUIInput List tutorial
+  - PSTerminalUI FocusManager example
   - stateful PowerShell TUI app
 ---
 
 # Building an Interactive Task Manager
 
-This tutorial constructs an interactive multi-control task manager using `New-PSTUIInput`, `New-PSTUIList`, focus switching via `PstuiFocusManager`, and stateful task synchronization.
+This tutorial constructs an interactive multi-control task manager using `New-PSTerminalUIInput`, `New-PSTerminalUIList`, focus switching via `PsterminalUiFocusManager`, and stateful task synchronization.
 
 ## Features Implemented
 
@@ -24,7 +24,7 @@ This tutorial constructs an interactive multi-control task manager using `New-PS
 Save as `task-manager.ps1`:
 
 ```powershell
-Import-Module .\PSTUI.psd1 -Force
+Import-Module .\PSTerminalUI.psd1 -Force
 
 $tasks = [System.Collections.Generic.List[hashtable]]@(
     @{ Title = 'Audit terminal capability matrix'; Done = $true },
@@ -32,8 +32,8 @@ $tasks = [System.Collections.Generic.List[hashtable]]@(
     @{ Title = 'Document custom widget extension API'; Done = $false }
 )
 
-$taskInput = New-PSTUIInput -Id 'taskInput' -Placeholder 'New task title + Enter...' -Block (New-PSTUIBlock -Title 'Add Task')
-$taskList = New-PSTUIList -Id 'taskList' -Items @() -HighlightSymbol '▶ ' -Block (New-PSTUIBlock -Title 'Tasks (Space: Toggle | Del: Remove | Tab: Focus)')
+$taskInput = New-PSTerminalUIInput -Id 'taskInput' -Placeholder 'New task title + Enter...' -Block (New-PSTerminalUIBlock -Title 'Add Task')
+$taskList = New-PSTerminalUIList -Id 'taskList' -Items @() -HighlightSymbol '▶ ' -Block (New-PSTerminalUIBlock -Title 'Tasks (Space: Toggle | Del: Remove | Tab: Focus)')
 $taskList.State.Select(0)
 
 $state = @{
@@ -43,13 +43,13 @@ $state = @{
     Status    = 'Tab switches focus between Task List and Add Input'
 }
 
-# Keep PstuiList.Items synchronized with the underlying hashtable collection
+# Keep PsterminalUiList.Items synchronized with the underlying hashtable collection
 $syncListItems = {
     param($st)
     $st.TaskList.Items.Clear()
     foreach ($task in $st.Tasks) {
         $badge = if ($task.Done) { '[x]' } else { '[ ]' }
-        $st.TaskList.Items.Add([PstuiListItem]::new("$badge $($task.Title)"))
+        $st.TaskList.Items.Add([PsterminalUiListItem]::new("$badge $($task.Title)"))
     }
     if ($st.Tasks.Count -eq 0) {
         $st.TaskList.State.Select($null)
@@ -71,25 +71,25 @@ $taskInput.OnSubmit = {
     }
 }
 
-$app = New-PSTUIApplication -Title 'Task Manager' -State $state -OnStart {
+$app = New-PSTerminalUIApplication -Title 'Task Manager' -State $state -OnStart {
     param($st, $application)
     $application.Focus.SetFocusOrder(@('taskList', 'taskInput'))
 } -Update {
     param($st, $ev, $application)
-    if ($ev -is [PstuiKeyEvent] -and $ev.Key -eq [PstuiKey]::Escape) {
+    if ($ev -is [PsterminalUiKeyEvent] -and $ev.Key -eq [PsterminalUiKey]::Escape) {
         return 'Quit'
     }
 
     if ($application.Focus.IsFocused('taskList')) {
-        if ($ev -is [PstuiKeyEvent] -and $null -ne $st.TaskList.State.Selected) {
+        if ($ev -is [PsterminalUiKeyEvent] -and $null -ne $st.TaskList.State.Selected) {
             $sel = [int]$st.TaskList.State.Selected
-            if ($ev.Key -eq [PstuiKey]::Space -and $sel -lt $st.Tasks.Count) {
+            if ($ev.Key -eq [PsterminalUiKey]::Space -and $sel -lt $st.Tasks.Count) {
                 $st.Tasks[$sel].Done = -not $st.Tasks[$sel].Done
                 & $syncListItems $st
                 $ev.Handled = $true
                 return
             }
-            if ($ev.Key -eq [PstuiKey]::Delete -and $sel -lt $st.Tasks.Count) {
+            if ($ev.Key -eq [PsterminalUiKey]::Delete -and $sel -lt $st.Tasks.Count) {
                 $st.Tasks.RemoveAt($sel)
                 & $syncListItems $st
                 $ev.Handled = $true
@@ -109,26 +109,26 @@ $app = New-PSTUIApplication -Title 'Task Manager' -State $state -OnStart {
     $st.TaskList.Focused = $application.Focus.IsFocused('taskList')
     $st.TaskInput.Focused = $application.Focus.IsFocused('taskInput')
 
-    $rows = Split-PSTUILayout -Direction Vertical -Area $frame.Area -Constraints @(
-        (New-PSTUIConstraint -Length 3),
-        (New-PSTUIConstraint -Fill 1),
-        (New-PSTUIConstraint -Length 1)
+    $rows = Split-PSTerminalUILayout -Direction Vertical -Area $frame.Area -Constraints @(
+        (New-PSTerminalUIConstraint -Length 3),
+        (New-PSTerminalUIConstraint -Fill 1),
+        (New-PSTerminalUIConstraint -Length 1)
     )
     $frame.RenderWidget($st.TaskInput, $rows[0])
     $frame.RenderWidget($st.TaskList, $rows[1])
 
     $completed = @($st.Tasks | Where-Object { $_.Done }).Count
-    $footer = New-PSTUIStatus -LeftText "$completed/$($st.Tasks.Count) completed" -RightText "$($st.Status) | Esc: Quit"
+    $footer = New-PSTerminalUIStatus -LeftText "$completed/$($st.Tasks.Count) completed" -RightText "$($st.Status) | Esc: Quit"
     $frame.RenderWidget($footer, $rows[2])
 }
 
-Start-PSTUIApplication -Application $app
+Start-PSTerminalUIApplication -Application $app
 ```
 
 ## Step-by-Step Breakdown
 
 1. Notice how we pass `q` inside `if ($application.Focus.IsFocused('taskList'))`: when the user is typing inside `$taskInput`, pressing `q` types the letter `q` instead of closing the app prematurely.
-2. Synchronizing `PstuiListState.Selected` cleanly inside `$syncListItems` handles deleting the final list item without an out-of-range selection exception.
+2. Synchronizing `PsterminalUiListState.Selected` cleanly inside `$syncListItems` handles deleting the final list item without an out-of-range selection exception.
 
 ## Running & Illustrative Screen
 

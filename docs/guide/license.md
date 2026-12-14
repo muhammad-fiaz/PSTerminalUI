@@ -1,8 +1,8 @@
 ---
 title: License
-description: MIT License terms and copyright information for PSTUI.
+description: MIT License terms and copyright information for PSTerminalUI.
 keywords:
-  - PSTUI MIT License
+  - PSTerminalUI MIT License
   - Muhammad Fiaz license
   - open source PowerShell license
 ---

@@ -1,42 +1,42 @@
 # Block widget with borders, multi-aligned titles, padding, border merging, and shadow
 
-class PstuiBlock : PstuiWidget {
+class PsterminalUiBlock : PsterminalUiWidget {
     [System.Collections.Generic.List[hashtable]]$Titles
-    [PstuiStyle]$TitleStyle
-    [PstuiAlignment]$TitleAlignment
-    [PstuiTitlePosition]$TitlePosition
-    [PstuiBorders]$Borders
-    [PstuiStyle]$BorderStyle
-    [PstuiBorderType]$BorderType
-    [PstuiPadding]$Padding
-    [PstuiMergeStrategy]$MergeStrategy
+    [PsterminalUiStyle]$TitleStyle
+    [PsterminalUiAlignment]$TitleAlignment
+    [PsterminalUiTitlePosition]$TitlePosition
+    [PsterminalUiBorders]$Borders
+    [PsterminalUiStyle]$BorderStyle
+    [PsterminalUiBorderType]$BorderType
+    [PsterminalUiPadding]$Padding
+    [PsterminalUiMergeStrategy]$MergeStrategy
     [bool]$Unicode
     [bool]$Shadow
-    [PstuiStyle]$ShadowStyle
+    [PsterminalUiStyle]$ShadowStyle
 
-    PstuiBlock() : base() {
+    PsterminalUiBlock() : base() {
         $this.Titles = [System.Collections.Generic.List[hashtable]]::new()
-        $this.TitleStyle = [PstuiStyle]::Default()
-        $this.TitleAlignment = [PstuiAlignment]::Left
-        $this.TitlePosition = [PstuiTitlePosition]::Top
-        $this.Borders = [PstuiBorders]::None
-        $this.BorderStyle = [PstuiStyle]::Default()
-        $this.BorderType = [PstuiBorderType]::Plain
-        $this.Padding = [PstuiPadding]::new()
-        $this.MergeStrategy = [PstuiMergeStrategy]::Replace
+        $this.TitleStyle = [PsterminalUiStyle]::Default()
+        $this.TitleAlignment = [PsterminalUiAlignment]::Left
+        $this.TitlePosition = [PsterminalUiTitlePosition]::Top
+        $this.Borders = [PsterminalUiBorders]::None
+        $this.BorderStyle = [PsterminalUiStyle]::Default()
+        $this.BorderType = [PsterminalUiBorderType]::Plain
+        $this.Padding = [PsterminalUiPadding]::new()
+        $this.MergeStrategy = [PsterminalUiMergeStrategy]::Replace
         $this.Unicode = $true
         $this.Shadow = $false
-        $this.ShadowStyle = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::DarkGray)).WithModifier([PstuiModifier]::Dim)
+        $this.ShadowStyle = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::DarkGray)).WithModifier([PsterminalUiModifier]::Dim)
     }
 
-    static [PstuiBlock] Bordered() {
-        $b = [PstuiBlock]::new()
-        $b.Borders = [PstuiBorders]::All
+    static [PsterminalUiBlock] Bordered() {
+        $b = [PsterminalUiBlock]::new()
+        $b.Borders = [PsterminalUiBorders]::All
         return $b
     }
 
-    [void] AddTitle([object]$title, [Nullable[PstuiTitlePosition]]$position, [Nullable[PstuiAlignment]]$alignment) {
-        $line = [PstuiLine]::From($title)
+    [void] AddTitle([object]$title, [Nullable[PsterminalUiTitlePosition]]$position, [Nullable[PsterminalUiAlignment]]$alignment) {
+        $line = [PsterminalUiLine]::From($title)
         $this.Titles.Add(@{
             Line      = $line
             Position  = $position
@@ -44,43 +44,43 @@ class PstuiBlock : PstuiWidget {
         })
     }
 
-    [bool] HasBorder([PstuiBorders]$flag) {
+    [bool] HasBorder([PsterminalUiBorders]$flag) {
         return (([int]$this.Borders -band [int]$flag) -ne 0)
     }
 
-    hidden [bool] HasTitleAt([PstuiTitlePosition]$pos) {
+    hidden [bool] HasTitleAt([PsterminalUiTitlePosition]$pos) {
         foreach ($t in $this.Titles) {
-            $p = if ($null -ne $t.Position) { [PstuiTitlePosition]$t.Position } else { $this.TitlePosition }
+            $p = if ($null -ne $t.Position) { [PsterminalUiTitlePosition]$t.Position } else { $this.TitlePosition }
             if ($p -eq $pos) { return $true }
         }
         return $false
     }
 
-    [PstuiRect] Inner([PstuiRect]$area) {
-        if ($null -eq $area -or $area.IsEmpty()) { return [PstuiRect]::Zero() }
+    [PsterminalUiRect] Inner([PsterminalUiRect]$area) {
+        if ($null -eq $area -or $area.IsEmpty()) { return [PsterminalUiRect]::Zero() }
         $x = $area.X
         $y = $area.Y
         $w = $area.Width
         $h = $area.Height
 
-        if ($this.HasBorder([PstuiBorders]::Left)) { $x = [Math]::Min($x + 1, $area.Right()); $w = [Math]::Max(0, $w - 1) }
-        if ($this.HasBorder([PstuiBorders]::Right)) { $w = [Math]::Max(0, $w - 1) }
-        if ($this.HasBorder([PstuiBorders]::Top) -or $this.HasTitleAt([PstuiTitlePosition]::Top)) {
+        if ($this.HasBorder([PsterminalUiBorders]::Left)) { $x = [Math]::Min($x + 1, $area.Right()); $w = [Math]::Max(0, $w - 1) }
+        if ($this.HasBorder([PsterminalUiBorders]::Right)) { $w = [Math]::Max(0, $w - 1) }
+        if ($this.HasBorder([PsterminalUiBorders]::Top) -or $this.HasTitleAt([PsterminalUiTitlePosition]::Top)) {
             $y = [Math]::Min($y + 1, $area.Bottom()); $h = [Math]::Max(0, $h - 1)
         }
-        if ($this.HasBorder([PstuiBorders]::Bottom) -or $this.HasTitleAt([PstuiTitlePosition]::Bottom)) {
+        if ($this.HasBorder([PsterminalUiBorders]::Bottom) -or $this.HasTitleAt([PsterminalUiTitlePosition]::Bottom)) {
             $h = [Math]::Max(0, $h - 1)
         }
 
-        $innerRect = [PstuiRect]::new($x, $y, $w, $h)
+        $innerRect = [PsterminalUiRect]::new($x, $y, $w, $h)
         return $innerRect.InnerPadding($this.Padding)
     }
 
-    hidden [void] RenderTitlesForSide([PstuiTitlePosition]$side, [PstuiRect]$area, [PstuiBuffer]$buffer) {
-        $rowY = if ($side -eq [PstuiTitlePosition]::Top) { $area.Top() } else { $area.Bottom() - 1 }
-        $leftBorder = if ($this.HasBorder([PstuiBorders]::Left)) { 1 } else { 0 }
-        $rightBorder = if ($this.HasBorder([PstuiBorders]::Right)) { 1 } else { 0 }
-        $titleArea = [PstuiRect]::new(
+    hidden [void] RenderTitlesForSide([PsterminalUiTitlePosition]$side, [PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
+        $rowY = if ($side -eq [PsterminalUiTitlePosition]::Top) { $area.Top() } else { $area.Bottom() - 1 }
+        $leftBorder = if ($this.HasBorder([PsterminalUiBorders]::Left)) { 1 } else { 0 }
+        $rightBorder = if ($this.HasBorder([PsterminalUiBorders]::Right)) { 1 } else { 0 }
+        $titleArea = [PsterminalUiRect]::new(
             $area.Left() + $leftBorder,
             $rowY,
             [Math]::Max(0, $area.Width - $leftBorder - $rightBorder),
@@ -88,16 +88,16 @@ class PstuiBlock : PstuiWidget {
         )
         if ($titleArea.IsEmpty()) { return }
 
-        $leftTitles = [System.Collections.Generic.List[PstuiLine]]::new()
-        $centerTitles = [System.Collections.Generic.List[PstuiLine]]::new()
-        $rightTitles = [System.Collections.Generic.List[PstuiLine]]::new()
+        $leftTitles = [System.Collections.Generic.List[PsterminalUiLine]]::new()
+        $centerTitles = [System.Collections.Generic.List[PsterminalUiLine]]::new()
+        $rightTitles = [System.Collections.Generic.List[PsterminalUiLine]]::new()
 
         foreach ($t in $this.Titles) {
-            $p = if ($null -ne $t.Position) { [PstuiTitlePosition]$t.Position } else { $this.TitlePosition }
+            $p = if ($null -ne $t.Position) { [PsterminalUiTitlePosition]$t.Position } else { $this.TitlePosition }
             if ($p -ne $side) { continue }
-            $line = [PstuiLine]$t.Line
+            $line = [PsterminalUiLine]$t.Line
             $align = if ($null -ne $t.Alignment) {
-                [PstuiAlignment]$t.Alignment
+                [PsterminalUiAlignment]$t.Alignment
             }
             elseif ($line.HasAlignment) {
                 $line.Alignment
@@ -106,9 +106,9 @@ class PstuiBlock : PstuiWidget {
                 $this.TitleAlignment
             }
             switch ($align) {
-                ([PstuiAlignment]::Left) { $leftTitles.Add($line) }
-                ([PstuiAlignment]::Center) { $centerTitles.Add($line) }
-                ([PstuiAlignment]::Right) { $rightTitles.Add($line) }
+                ([PsterminalUiAlignment]::Left) { $leftTitles.Add($line) }
+                ([PsterminalUiAlignment]::Center) { $centerTitles.Add($line) }
+                ([PsterminalUiAlignment]::Right) { $rightTitles.Add($line) }
             }
         }
 
@@ -152,7 +152,7 @@ class PstuiBlock : PstuiWidget {
         }
     }
 
-    hidden [PstuiPosition] RenderStyledTitleLine([PstuiLine]$line, [int]$x, [int]$y, [int]$maxW, [PstuiStyle]$baseStyle, [PstuiBuffer]$buffer) {
+    hidden [PsterminalUiPosition] RenderStyledTitleLine([PsterminalUiLine]$line, [int]$x, [int]$y, [int]$maxW, [PsterminalUiStyle]$baseStyle, [PsterminalUiBuffer]$buffer) {
         $rem = $maxW
         $curX = $x
         foreach ($span in $line.Spans) {
@@ -162,10 +162,10 @@ class PstuiBlock : PstuiWidget {
             $rem -= ($endPos.X - $curX)
             $curX = $endPos.X
         }
-        return [PstuiPosition]::new($curX, $y)
+        return [PsterminalUiPosition]::new($curX, $y)
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
@@ -173,21 +173,21 @@ class PstuiBlock : PstuiWidget {
 
         # Optional drop shadow right & bottom (clipped inside buffer)
         if ($this.Shadow) {
-            $rightShadow = [PstuiRect]::new($clipped.Right(), $clipped.Top() + 1, 1, $clipped.Height)
-            $bottomShadow = [PstuiRect]::new($clipped.Left() + 1, $clipped.Bottom(), $clipped.Width, 1)
+            $rightShadow = [PsterminalUiRect]::new($clipped.Right(), $clipped.Top() + 1, 1, $clipped.Height)
+            $bottomShadow = [PsterminalUiRect]::new($clipped.Left() + 1, $clipped.Bottom(), $clipped.Width, 1)
             $buffer.SetStyle($rightShadow, $this.ShadowStyle)
             $buffer.SetStyle($bottomShadow, $this.ShadowStyle)
         }
 
         $buffer.SetStyle($clipped, $this.Style)
 
-        if ($this.BorderType -ne [PstuiBorderType]::None -and $this.Borders -ne [PstuiBorders]::None) {
-            $set = [PstuiSymbols]::GetBorderSet($this.BorderType, $this.Unicode)
+        if ($this.BorderType -ne [PsterminalUiBorderType]::None -and $this.Borders -ne [PsterminalUiBorders]::None) {
+            $set = [PsterminalUiSymbols]::GetBorderSet($this.BorderType, $this.Unicode)
             $bStyle = $this.Style.Patch($this.BorderStyle)
-            $hasTop = $this.HasBorder([PstuiBorders]::Top)
-            $hasBottom = $this.HasBorder([PstuiBorders]::Bottom)
-            $hasLeft = $this.HasBorder([PstuiBorders]::Left)
-            $hasRight = $this.HasBorder([PstuiBorders]::Right)
+            $hasTop = $this.HasBorder([PsterminalUiBorders]::Top)
+            $hasBottom = $this.HasBorder([PsterminalUiBorders]::Bottom)
+            $hasLeft = $this.HasBorder([PsterminalUiBorders]::Left)
+            $hasRight = $this.HasBorder([PsterminalUiBorders]::Right)
 
             $left = $clipped.Left()
             $right = $clipped.Right() - 1
@@ -222,9 +222,9 @@ class PstuiBlock : PstuiWidget {
         }
 
         if ($this.Titles.Count -gt 0) {
-            $this.RenderTitlesForSide([PstuiTitlePosition]::Top, $clipped, $buffer)
-            if ($clipped.Height -gt 1 -or (-not $this.HasTitleAt([PstuiTitlePosition]::Top))) {
-                $this.RenderTitlesForSide([PstuiTitlePosition]::Bottom, $clipped, $buffer)
+            $this.RenderTitlesForSide([PsterminalUiTitlePosition]::Top, $clipped, $buffer)
+            if ($clipped.Height -gt 1 -or (-not $this.HasTitleAt([PsterminalUiTitlePosition]::Top))) {
+                $this.RenderTitlesForSide([PsterminalUiTitlePosition]::Bottom, $clipped, $buffer)
             }
         }
     }

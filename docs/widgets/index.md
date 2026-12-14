@@ -1,16 +1,16 @@
 ---
 title: Widgets Overview
-description: Modular widget system in PSTUI spanning basic chrome, layout containers, interactive inputs, telemetry charts, overlays, and scrollable navigation.
+description: Modular widget system in PSTerminalUI spanning basic chrome, layout containers, interactive inputs, telemetry charts, overlays, and scrollable navigation.
 keywords:
-  - PSTUI widgets catalog
+  - PSTerminalUI widgets catalog
   - PowerShell TUI components
-  - PstuiWidget contract
+  - PsterminalUiWidget contract
   - composable terminal widgets
 ---
 
 # Widgets Overview
 
-Every visual element in PSTUI renders cleanly inside a bounded `PstuiRect` via a shared contract (`Render($area, $buffer)`), allowing seamless nesting and composition without exposing low-level buffer indexing or escape codes.
+Every visual element in PSTerminalUI renders cleanly inside a bounded `PsterminalUiRect` via a shared contract (`Render($area, $buffer)`), allowing seamless nesting and composition without exposing low-level buffer indexing or escape codes.
 
 ## Widget Categories
 
@@ -23,13 +23,13 @@ Every visual element in PSTUI renders cleanly inside a bounded `PstuiRect` via a
 
 ## Custom Widgets
 
-Implement any `[PstuiWidget]` subclass or PowerShell object providing a `Render($area, $buffer)` method cleanly (fragment for use inside a `-View` callback):
+Implement any `[PsterminalUiWidget]` subclass or PowerShell object providing a `Render($area, $buffer)` method cleanly (fragment for use inside a `-View` callback):
 
 ```powershell
 $custom = [PSCustomObject]@{ Text = 'Custom Widget' }
 $custom | Add-Member -MemberType ScriptMethod -Name Render -Value {
     param($area, $buffer)
-    $null = $buffer.SetStringN($area.X, $area.Y, $this.Text, $area.Width, (New-PSTUIStyle -Bold))
+    $null = $buffer.SetStringN($area.X, $area.Y, $this.Text, $area.Width, (New-PSTerminalUIStyle -Bold))
 }
 $frame.RenderWidget($custom, $frame.Area)
 ```

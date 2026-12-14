@@ -2,17 +2,17 @@
 .SYNOPSIS
     Unidirectional Model / Update / View application state architecture without globals.
 .NOTES
-    Documentation: https://muhammad-fiaz.github.io/PSTUI/guide/state-management
+    Documentation: https://muhammad-fiaz.github.io/PSTerminalUI/guide/state-management
 #>
 [CmdletBinding()]
 param([object]$Backend, [int]$MaxFrames = 0)
 $repoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-if (-not (Get-Module 'PSTUI')) { Import-Module (Join-Path $repoRoot 'PSTUI.psd1') -ErrorAction Stop }
+if (-not (Get-Module 'PSTerminalUI')) { Import-Module (Join-Path $repoRoot 'PSTerminalUI.psd1') -ErrorAction Stop }
 
 $model = @{ Count = 0; Step = 1 }
-$app = New-PSTUIApplication -Title 'Interaction: Application State' -Backend $Backend -MaxFrames $MaxFrames -State $model -Update {
+$app = New-PSTerminalUIApplication -Title 'Interaction: Application State' -Backend $Backend -MaxFrames $MaxFrames -State $model -Update {
     param($st, $ev)
-    if ($ev -is [PstuiKeyEvent]) {
+    if ($ev -is [PsterminalUiKeyEvent]) {
         switch ($ev.Character) {
             'q' { return 'Quit' }
             '+' { $st.Count += $st.Step }
@@ -22,7 +22,7 @@ $app = New-PSTUIApplication -Title 'Interaction: Application State' -Backend $Ba
     }
 } -View {
     param($f, $st)
-    $panel = New-PSTUIPanel -Title 'Counter State' -Child (New-PSTUIParagraph -Text "Value: $($st.Count)`nKeys: (+) increment | (-) decrement | (r) reset | (q) quit" -Alignment Center -Wrap)
+    $panel = New-PSTerminalUIPanel -Title 'Counter State' -Child (New-PSTerminalUIParagraph -Text "Value: $($st.Count)`nKeys: (+) increment | (-) decrement | (r) reset | (q) quit" -Alignment Center -Wrap)
     $f.RenderWidget($panel, $f.Area)
 }
-Start-PSTUIApplication -Application $app
+Start-PSTerminalUIApplication -Application $app

@@ -1,58 +1,58 @@
 # Incremental Style model supporting foreground/background colors and additive/subtractive modifiers
 
-class PstuiStyle {
+class PsterminalUiStyle {
     [bool]$HasFg
-    [PstuiColor]$Fg
+    [PsterminalUiColor]$Fg
     [bool]$HasBg
-    [PstuiColor]$Bg
+    [PsterminalUiColor]$Bg
     [bool]$HasUnderlineColor
-    [PstuiColor]$UnderlineColor
-    [PstuiModifier]$AddModifier
-    [PstuiModifier]$SubModifier
+    [PsterminalUiColor]$UnderlineColor
+    [PsterminalUiModifier]$AddModifier
+    [PsterminalUiModifier]$SubModifier
 
-    PstuiStyle() {
+    PsterminalUiStyle() {
         $this.HasFg = $false
-        $this.Fg = [PstuiColor]::Reset()
+        $this.Fg = [PsterminalUiColor]::Reset()
         $this.HasBg = $false
-        $this.Bg = [PstuiColor]::Reset()
+        $this.Bg = [PsterminalUiColor]::Reset()
         $this.HasUnderlineColor = $false
-        $this.UnderlineColor = [PstuiColor]::Reset()
-        $this.AddModifier = [PstuiModifier]::None
-        $this.SubModifier = [PstuiModifier]::None
+        $this.UnderlineColor = [PsterminalUiColor]::Reset()
+        $this.AddModifier = [PsterminalUiModifier]::None
+        $this.SubModifier = [PsterminalUiModifier]::None
     }
 
-    static [PstuiStyle] Default() {
-        return [PstuiStyle]::new()
+    static [PsterminalUiStyle] Default() {
+        return [PsterminalUiStyle]::new()
     }
 
-    static [PstuiStyle] Reset() {
-        $s = [PstuiStyle]::new()
+    static [PsterminalUiStyle] Reset() {
+        $s = [PsterminalUiStyle]::new()
         $s.HasFg = $true
-        $s.Fg = [PstuiColor]::Reset()
+        $s.Fg = [PsterminalUiColor]::Reset()
         $s.HasBg = $true
-        $s.Bg = [PstuiColor]::Reset()
+        $s.Bg = [PsterminalUiColor]::Reset()
         $s.HasUnderlineColor = $true
-        $s.UnderlineColor = [PstuiColor]::Reset()
-        $s.SubModifier = [PstuiModifier](
-            [int][PstuiModifier]::Bold -bor
-            [int][PstuiModifier]::Dim -bor
-            [int][PstuiModifier]::Italic -bor
-            [int][PstuiModifier]::Underlined -bor
-            [int][PstuiModifier]::SlowBlink -bor
-            [int][PstuiModifier]::RapidBlink -bor
-            [int][PstuiModifier]::Reversed -bor
-            [int][PstuiModifier]::Hidden -bor
-            [int][PstuiModifier]::CrossedOut -bor
-            [int][PstuiModifier]::DoubleUnderlined -bor
-            [int][PstuiModifier]::UnderCurled -bor
-            [int][PstuiModifier]::UnderDotted -bor
-            [int][PstuiModifier]::UnderDashed
+        $s.UnderlineColor = [PsterminalUiColor]::Reset()
+        $s.SubModifier = [PsterminalUiModifier](
+            [int][PsterminalUiModifier]::Bold -bor
+            [int][PsterminalUiModifier]::Dim -bor
+            [int][PsterminalUiModifier]::Italic -bor
+            [int][PsterminalUiModifier]::Underlined -bor
+            [int][PsterminalUiModifier]::SlowBlink -bor
+            [int][PsterminalUiModifier]::RapidBlink -bor
+            [int][PsterminalUiModifier]::Reversed -bor
+            [int][PsterminalUiModifier]::Hidden -bor
+            [int][PsterminalUiModifier]::CrossedOut -bor
+            [int][PsterminalUiModifier]::DoubleUnderlined -bor
+            [int][PsterminalUiModifier]::UnderCurled -bor
+            [int][PsterminalUiModifier]::UnderDotted -bor
+            [int][PsterminalUiModifier]::UnderDashed
         )
         return $s
     }
 
-    [PstuiStyle] Clone() {
-        $copy = [PstuiStyle]::new()
+    [PsterminalUiStyle] Clone() {
+        $copy = [PsterminalUiStyle]::new()
         $copy.HasFg = $this.HasFg
         $copy.Fg = $this.Fg
         $copy.HasBg = $this.HasBg
@@ -64,7 +64,7 @@ class PstuiStyle {
         return $copy
     }
 
-    [PstuiStyle] WithFg([PstuiColor]$color) {
+    [PsterminalUiStyle] WithFg([PsterminalUiColor]$color) {
         $copy = $this.Clone()
         if ($null -ne $color) {
             $copy.HasFg = $true
@@ -73,7 +73,7 @@ class PstuiStyle {
         return $copy
     }
 
-    [PstuiStyle] WithBg([PstuiColor]$color) {
+    [PsterminalUiStyle] WithBg([PsterminalUiColor]$color) {
         $copy = $this.Clone()
         if ($null -ne $color) {
             $copy.HasBg = $true
@@ -82,7 +82,7 @@ class PstuiStyle {
         return $copy
     }
 
-    [PstuiStyle] WithUnderlineColor([PstuiColor]$color) {
+    [PsterminalUiStyle] WithUnderlineColor([PsterminalUiColor]$color) {
         $copy = $this.Clone()
         if ($null -ne $color) {
             $copy.HasUnderlineColor = $true
@@ -91,21 +91,21 @@ class PstuiStyle {
         return $copy
     }
 
-    [PstuiStyle] WithModifier([PstuiModifier]$modifier) {
+    [PsterminalUiStyle] WithModifier([PsterminalUiModifier]$modifier) {
         $copy = $this.Clone()
-        $copy.AddModifier = [PstuiModifier]([int]$copy.AddModifier -bor [int]$modifier)
-        $copy.SubModifier = [PstuiModifier]([int]$copy.SubModifier -band (-bnot [int]$modifier))
+        $copy.AddModifier = [PsterminalUiModifier]([int]$copy.AddModifier -bor [int]$modifier)
+        $copy.SubModifier = [PsterminalUiModifier]([int]$copy.SubModifier -band (-bnot [int]$modifier))
         return $copy
     }
 
-    [PstuiStyle] WithoutModifier([PstuiModifier]$modifier) {
+    [PsterminalUiStyle] WithoutModifier([PsterminalUiModifier]$modifier) {
         $copy = $this.Clone()
-        $copy.AddModifier = [PstuiModifier]([int]$copy.AddModifier -band (-bnot [int]$modifier))
-        $copy.SubModifier = [PstuiModifier]([int]$copy.SubModifier -bor [int]$modifier)
+        $copy.AddModifier = [PsterminalUiModifier]([int]$copy.AddModifier -band (-bnot [int]$modifier))
+        $copy.SubModifier = [PsterminalUiModifier]([int]$copy.SubModifier -bor [int]$modifier)
         return $copy
     }
 
-    [PstuiStyle] Patch([PstuiStyle]$other) {
+    [PsterminalUiStyle] Patch([PsterminalUiStyle]$other) {
         if ($null -eq $other) { return $this.Clone() }
         $result = $this.Clone()
         if ($other.HasFg) {
@@ -122,13 +122,13 @@ class PstuiStyle {
         }
         $otherSub = [int]$other.SubModifier
         $otherAdd = [int]$other.AddModifier
-        $result.AddModifier = [PstuiModifier](([int]$this.AddModifier -band (-bnot $otherSub)) -bor $otherAdd)
-        $result.SubModifier = [PstuiModifier](([int]$this.SubModifier -band (-bnot $otherAdd)) -bor $otherSub)
+        $result.AddModifier = [PsterminalUiModifier](([int]$this.AddModifier -band (-bnot $otherSub)) -bor $otherAdd)
+        $result.SubModifier = [PsterminalUiModifier](([int]$this.SubModifier -band (-bnot $otherAdd)) -bor $otherSub)
         return $result
     }
 
     [bool] Equals([object]$other) {
-        if ($other -isnot [PstuiStyle]) { return $false }
+        if ($other -isnot [PsterminalUiStyle]) { return $false }
         if ($this.HasFg -ne $other.HasFg) { return $false }
         if ($this.HasFg -and (-not $this.Fg.Equals($other.Fg))) { return $false }
         if ($this.HasBg -ne $other.HasBg) { return $false }

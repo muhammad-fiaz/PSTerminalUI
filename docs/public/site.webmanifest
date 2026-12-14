@@ -1,10 +1,10 @@
 {
-  "name": "PSTUI Documentation",
-  "short_name": "PSTUI",
+  "name": "PSTerminalUI Documentation",
+  "short_name": "PSTerminalUI",
   "description": "Build beautiful, interactive terminal applications with PowerShell.",
   "icons": [
     {
-      "src": "/PSTUI/logo.svg",
+      "src": "/PSTerminalUI/logo.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }
@@ -12,5 +12,5 @@
   "theme_color": "#0EA5E9",
   "background_color": "#0F172A",
   "display": "standalone",
-  "start_url": "/PSTUI/"
+  "start_url": "/PSTerminalUI/"
 }

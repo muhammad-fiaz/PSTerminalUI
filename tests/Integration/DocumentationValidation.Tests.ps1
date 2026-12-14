@@ -3,9 +3,9 @@
 BeforeAll {
     . (Join-Path (Split-Path $PSScriptRoot -Parent) 'TestHelper.ps1')
     $script:RepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-    Import-Module (Join-Path $script:RepoRoot 'PSTUI.psd1') -Force
+    Import-Module (Join-Path $script:RepoRoot 'PSTerminalUI.psd1') -Force
     $script:DocsRoot = Join-Path $script:RepoRoot 'docs'
-    $script:ExportedNames = @((Get-Command -Module PSTUI).Name)
+    $script:ExportedNames = @((Get-Command -Module PSTerminalUI).Name)
     $script:AllDocsFiles = Get-ChildItem -LiteralPath $script:DocsRoot -Recurse -Filter '*.md' | Where-Object {
         $_.FullName -notlike '*\node_modules\*' -and $_.FullName -notlike '*\.vitepress\*'
     } | Sort-Object FullName
@@ -78,7 +78,7 @@ Describe 'Documentation Hygiene, Metadata, and Anti-Slop Quality' {
 }
 
 Describe 'Documentation PowerShell Code Block Validation' {
-    It 'Validates PowerShell syntax and PSTUI cmdlet names across all fenced code blocks in docs' {
+    It 'Validates PowerShell syntax and PSTerminalUI cmdlet names across all fenced code blocks in docs' {
         $syntaxErrors = [System.Collections.Generic.List[string]]::new()
         $unknownCmds = [System.Collections.Generic.List[string]]::new()
 
@@ -94,11 +94,11 @@ Describe 'Documentation PowerShell Code Block Validation' {
                         $syntaxErrors.Add("$($md.Name): $($e.Message)")
                     }
                 }
-                # Check every invoked *-PSTUI* command is genuinely exported
+                # Check every invoked *-PSTerminalUI* command is genuinely exported
                 $cmdAsts = $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] }, $true)
                 foreach ($ca in $cmdAsts) {
                     $name = $ca.GetCommandName()
-                    if ($null -ne $name -and $name -like '*-PSTUI*') {
+                    if ($null -ne $name -and $name -like '*-PSTerminalUI*') {
                         if ($name -notin $script:ExportedNames) {
                             $unknownCmds.Add("$($md.Name): unexported command '$name'")
                         }
@@ -118,20 +118,20 @@ Describe 'Documentation PowerShell Code Block Validation' {
             $blocks = [regex]::Matches($raw, '(?ms)```powershell\r?\n(.*?)\r?\n```')
             foreach ($b in $blocks) {
                 $code = $b.Groups[1].Value
-                if ($code -match 'New-PSTUIApplication' -and $code -match 'Start-PSTUIApplication\s+-Application\s+\$app\b') {
-                    # Run embedded full example cleanly in isolated working dir without re-importing already loaded PSTUI module
-                    $tb = New-PSTUITestBackend -Width 100 -Height 30
+                if ($code -match 'New-PSTerminalUIApplication' -and $code -match 'Start-PSTerminalUIApplication\s+-Application\s+\$app\b') {
+                    # Run embedded full example cleanly in isolated working dir without re-importing already loaded PSTerminalUI module
+                    $tb = New-PSTerminalUITestBackend -Width 100 -Height 30
                     $headless = [regex]::Replace($code, '(?m)^Import-Module.*$', "Push-Location '$($script:RepoRoot)'")
                     $headless = $headless.Replace(
-                        'Start-PSTUIApplication -Application $app',
-                        '$app.Backend = $__docTestBackend; $app.MaxFrames = 1; try { Start-PSTUIApplication -Application $app } finally { Pop-Location }'
+                        'Start-PSTerminalUIApplication -Application $app',
+                        '$app.Backend = $__docTestBackend; $app.MaxFrames = 1; try { Start-PSTerminalUIApplication -Application $app } finally { Pop-Location }'
                     )
 
                     $__docTestBackend = $tb
                     $sb = [scriptblock]::Create($headless)
                     { & $sb } | Should -Not -Throw -Because "Embedded app example in $($md.Name) must run cleanly"
                     $tb.IsInitialized | Should -BeFalse
-                    (Export-PSTUIBufferText -Source $tb).Trim().Length | Should -BeGreaterThan 0
+                    (Export-PSTerminalUIBufferText -Source $tb).Trim().Length | Should -BeGreaterThan 0
                     $executedCount++
                 }
             }

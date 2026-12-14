@@ -1,7 +1,7 @@
 {
-  "name": "pstui-docs",
+  "name": "psterminalui-docs",
   "version": "0.1.0",
-  "description": "Documentation for PSTUI - Native PowerShell Terminal UI Framework",
+  "description": "Documentation for PSTerminalUI - Native PowerShell Terminal UI Framework",
   "scripts": {
     "docs:dev": "vitepress dev",
     "docs:build": "vitepress build",

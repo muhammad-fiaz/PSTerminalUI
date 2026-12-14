@@ -1,104 +1,104 @@
 # Status display widgets: Spinner, StatusBar, Badge, and Breadcrumb
 
-class PstuiSpinner : PstuiWidget {
-    [PstuiSpinnerStyle]$SpinnerStyle
+class PsterminalUiSpinner : PsterminalUiWidget {
+    [PsterminalUiSpinnerStyle]$SpinnerStyle
     [string]$Label
     [int]$FrameIndex
     [bool]$Unicode
 
-    PstuiSpinner() : base() {
-        $this.SpinnerStyle = [PstuiSpinnerStyle]::Dots
+    PsterminalUiSpinner() : base() {
+        $this.SpinnerStyle = [PsterminalUiSpinnerStyle]::Dots
         $this.Label = ''
         $this.FrameIndex = 0
         $this.Unicode = $true
-        $this.Style = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::Cyan))
+        $this.Style = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Cyan))
     }
 
     [string] CurrentFrame() {
-        $frames = [PstuiSymbols]::GetSpinnerFrames($this.SpinnerStyle, $this.Unicode)
+        $frames = [PsterminalUiSymbols]::GetSpinnerFrames($this.SpinnerStyle, $this.Unicode)
         return $frames[$this.FrameIndex % $frames.Length]
     }
 
     [void] Advance() {
-        $frames = [PstuiSymbols]::GetSpinnerFrames($this.SpinnerStyle, $this.Unicode)
+        $frames = [PsterminalUiSymbols]::GetSpinnerFrames($this.SpinnerStyle, $this.Unicode)
         $this.FrameIndex = ($this.FrameIndex + 1) % $frames.Length
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
         if ($clipped.IsEmpty()) { return }
 
-        $frames = [PstuiSymbols]::GetSpinnerFrames($this.SpinnerStyle, $this.Unicode)
+        $frames = [PsterminalUiSymbols]::GetSpinnerFrames($this.SpinnerStyle, $this.Unicode)
         $sym = $frames[$this.FrameIndex % $frames.Length]
         $text = if ([string]::IsNullOrEmpty($this.Label)) { $sym } else { "$sym $($this.Label)" }
         $null = $buffer.SetStringN($clipped.X, $clipped.Y, $text, $clipped.Width, $this.Style)
     }
 }
 
-class PstuiStatus : PstuiWidget {
+class PsterminalUiStatus : PsterminalUiWidget {
     [string]$LeftText
     [string]$CenterText
     [string]$RightText
-    [PstuiStatusLevel]$Level
+    [PsterminalUiStatusLevel]$Level
 
-    PstuiStatus() : base() {
+    PsterminalUiStatus() : base() {
         $this.LeftText = ''
         $this.CenterText = ''
         $this.RightText = ''
-        $this.Level = [PstuiStatusLevel]::Neutral
-        $this.Style = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::White)).WithBg([PstuiColor]::Named([PstuiColorKind]::DarkGray))
+        $this.Level = [PsterminalUiStatusLevel]::Neutral
+        $this.Style = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::White)).WithBg([PsterminalUiColor]::Named([PsterminalUiColorKind]::DarkGray))
     }
 
-    hidden [PstuiStyle] ResolveLevelStyle() {
+    hidden [PsterminalUiStyle] ResolveLevelStyle() {
         switch ($this.Level) {
-            ([PstuiStatusLevel]::Info) { return [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::White)).WithBg([PstuiColor]::Named([PstuiColorKind]::Blue)) }
-            ([PstuiStatusLevel]::Success) { return [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::Black)).WithBg([PstuiColor]::Named([PstuiColorKind]::Green)) }
-            ([PstuiStatusLevel]::Warning) { return [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::Black)).WithBg([PstuiColor]::Named([PstuiColorKind]::Yellow)) }
-            ([PstuiStatusLevel]::Error) { return [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::White)).WithBg([PstuiColor]::Named([PstuiColorKind]::Red)) }
+            ([PsterminalUiStatusLevel]::Info) { return [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::White)).WithBg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Blue)) }
+            ([PsterminalUiStatusLevel]::Success) { return [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Black)).WithBg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Green)) }
+            ([PsterminalUiStatusLevel]::Warning) { return [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Black)).WithBg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Yellow)) }
+            ([PsterminalUiStatusLevel]::Error) { return [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::White)).WithBg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Red)) }
         }
         return $this.Style
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
         if ($clipped.IsEmpty()) { return }
 
         $st = $this.ResolveLevelStyle().Patch($this.Style)
-        if ($this.Level -ne [PstuiStatusLevel]::Neutral) {
+        if ($this.Level -ne [PsterminalUiStatusLevel]::Neutral) {
             $st = $this.Style.Patch($this.ResolveLevelStyle())
         }
-        $rowRect = [PstuiRect]::new($clipped.X, $clipped.Y, $clipped.Width, 1)
+        $rowRect = [PsterminalUiRect]::new($clipped.X, $clipped.Y, $clipped.Width, 1)
         $buffer.SetStyle($rowRect, $st)
 
         if (-not [string]::IsNullOrEmpty($this.LeftText)) {
             $null = $buffer.SetStringN($clipped.X, $clipped.Y, $this.LeftText, $clipped.Width, $st)
         }
         if (-not [string]::IsNullOrEmpty($this.CenterText)) {
-            $cw = [PstuiUnicode]::GetDisplayWidth($this.CenterText)
+            $cw = [PsterminalUiUnicode]::GetDisplayWidth($this.CenterText)
             $cx = $clipped.X + [Math]::Max(0, [int][Math]::Floor(($clipped.Width - $cw) / 2.0))
             $null = $buffer.SetStringN($cx, $clipped.Y, $this.CenterText, $clipped.Right() - $cx, $st)
         }
         if (-not [string]::IsNullOrEmpty($this.RightText)) {
-            $rw = [Math]::Min($clipped.Width, [PstuiUnicode]::GetDisplayWidth($this.RightText))
+            $rw = [Math]::Min($clipped.Width, [PsterminalUiUnicode]::GetDisplayWidth($this.RightText))
             $rx = $clipped.Right() - $rw
             $null = $buffer.SetStringN($rx, $clipped.Y, $this.RightText, $rw, $st)
         }
     }
 }
 
-class PstuiBadge : PstuiWidget {
+class PsterminalUiBadge : PsterminalUiWidget {
     [string]$Text
 
-    PstuiBadge([string]$text) : base() {
+    PsterminalUiBadge([string]$text) : base() {
         $this.Text = if ($null -eq $text) { '' } else { $text }
-        $this.Style = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::Black)).WithBg([PstuiColor]::Named([PstuiColorKind]::Cyan)).WithModifier([PstuiModifier]::Bold)
+        $this.Style = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Black)).WithBg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Cyan)).WithModifier([PsterminalUiModifier]::Bold)
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
@@ -109,22 +109,22 @@ class PstuiBadge : PstuiWidget {
     }
 }
 
-class PstuiBreadcrumb : PstuiWidget {
+class PsterminalUiBreadcrumb : PsterminalUiWidget {
     [string[]]$Segments
     [string]$Separator
-    [PstuiStyle]$ActiveStyle
-    [PstuiStyle]$SeparatorStyle
+    [PsterminalUiStyle]$ActiveStyle
+    [PsterminalUiStyle]$SeparatorStyle
 
-    PstuiBreadcrumb([string[]]$segments) : base() {
+    PsterminalUiBreadcrumb([string[]]$segments) : base() {
         if ($null -eq $segments) { $this.Segments = [string[]]::new(0) }
         else { $this.Segments = $segments }
         $this.Separator = ' / '
-        $this.Style = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::Gray))
-        $this.ActiveStyle = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::White)).WithModifier([PstuiModifier]::Bold)
-        $this.SeparatorStyle = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::DarkGray))
+        $this.Style = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Gray))
+        $this.ActiveStyle = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::White)).WithModifier([PsterminalUiModifier]::Bold)
+        $this.SeparatorStyle = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::DarkGray))
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped

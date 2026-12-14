@@ -1,27 +1,27 @@
 # Data visualization widgets: Sparkline, BarChart, and Cartesian Chart (Braille & Dot plotting)
 
-class PstuiSparkline : PstuiWidget {
+class PsterminalUiSparkline : PsterminalUiWidget {
     [double[]]$Data
     [Nullable[double]]$Max
-    [PstuiBlock]$Block
-    [PstuiDirection]$RenderDirection
+    [PsterminalUiBlock]$Block
+    [PsterminalUiDirection]$RenderDirection
     [bool]$RightToLeft
     [bool]$UseUnicode
-    [PstuiStyle]$AbsentStyle
+    [PsterminalUiStyle]$AbsentStyle
     [string]$AbsentSymbol
 
-    PstuiSparkline() : base() {
+    PsterminalUiSparkline() : base() {
         $this.Data = @()
         $this.Max = $null
         $this.Block = $null
         $this.RightToLeft = $false
         $this.UseUnicode = $true
-        $this.AbsentStyle = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::DarkGray))
+        $this.AbsentStyle = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::DarkGray))
         $this.AbsentSymbol = ' '
-        $this.Style = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::Green))
+        $this.Style = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Green))
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
@@ -42,7 +42,7 @@ class PstuiSparkline : PstuiWidget {
         }
         if ($maxVal -le 0.0) { $maxVal = 1.0 }
 
-        $levels = [PstuiSymbols]::GetBarLevels($this.UseUnicode)
+        $levels = [PsterminalUiSymbols]::GetBarLevels($this.UseUnicode)
         $count = [Math]::Min($inner.Width, $this.Data.Length)
         $totalSteps = $inner.Height * 8
 
@@ -65,46 +65,46 @@ class PstuiSparkline : PstuiWidget {
     }
 }
 
-class PstuiBarItem {
+class PsterminalUiBarItem {
     [string]$Label
     [double]$Value
     [string]$TextValue
-    [PstuiStyle]$Style
+    [PsterminalUiStyle]$Style
 
-    PstuiBarItem([string]$label, [double]$value) {
+    PsterminalUiBarItem([string]$label, [double]$value) {
         $this.Label = if ($null -eq $label) { '' } else { $label }
         $this.Value = [Math]::Max(0.0, $value)
         $this.TextValue = ''
-        $this.Style = [PstuiStyle]::Default()
+        $this.Style = [PsterminalUiStyle]::Default()
     }
 }
 
-class PstuiBarChart : PstuiWidget {
-    [System.Collections.Generic.List[PstuiBarItem]]$Bars
-    [PstuiBlock]$Block
+class PsterminalUiBarChart : PsterminalUiWidget {
+    [System.Collections.Generic.List[PsterminalUiBarItem]]$Bars
+    [PsterminalUiBlock]$Block
     [int]$BarWidth
     [int]$BarGap
     [Nullable[double]]$Max
-    [PstuiDirection]$Direction
+    [PsterminalUiDirection]$Direction
     [bool]$UseUnicode
-    [PstuiStyle]$BarStyle
-    [PstuiStyle]$ValueStyle
-    [PstuiStyle]$LabelStyle
+    [PsterminalUiStyle]$BarStyle
+    [PsterminalUiStyle]$ValueStyle
+    [PsterminalUiStyle]$LabelStyle
 
-    PstuiBarChart() : base() {
-        $this.Bars = [System.Collections.Generic.List[PstuiBarItem]]::new()
+    PsterminalUiBarChart() : base() {
+        $this.Bars = [System.Collections.Generic.List[PsterminalUiBarItem]]::new()
         $this.Block = $null
         $this.BarWidth = 3
         $this.BarGap = 1
         $this.Max = $null
-        $this.Direction = [PstuiDirection]::Vertical
+        $this.Direction = [PsterminalUiDirection]::Vertical
         $this.UseUnicode = $true
-        $this.BarStyle = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::Cyan))
-        $this.ValueStyle = [PstuiStyle]::Default().WithModifier([PstuiModifier]::Bold)
-        $this.LabelStyle = [PstuiStyle]::Default()
+        $this.BarStyle = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Cyan))
+        $this.ValueStyle = [PsterminalUiStyle]::Default().WithModifier([PsterminalUiModifier]::Bold)
+        $this.LabelStyle = [PsterminalUiStyle]::Default()
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
@@ -125,15 +125,15 @@ class PstuiBarChart : PstuiWidget {
         }
         if ($maxVal -le 0.0) { $maxVal = 1.0 }
 
-        if ($this.Direction -eq [PstuiDirection]::Horizontal) {
+        if ($this.Direction -eq [PsterminalUiDirection]::Horizontal) {
             $maxLabelW = 0
             foreach ($b in $this.Bars) {
-                $lw = [PstuiUnicode]::GetDisplayWidth($b.Label)
+                $lw = [PsterminalUiUnicode]::GetDisplayWidth($b.Label)
                 if ($lw -gt $maxLabelW) { $maxLabelW = $lw }
             }
             $labelColW = [Math]::Min([Math]::Max(4, $maxLabelW), [int][Math]::Floor($inner.Width * 0.4))
             $barMaxW = [Math]::Max(1, $inner.Width - $labelColW - 1)
-            $fractions = [PstuiSymbols]::GetHorizontalBlockFractions($this.UseUnicode)
+            $fractions = [PsterminalUiSymbols]::GetHorizontalBlockFractions($this.UseUnicode)
 
             $y = $inner.Y
             foreach ($b in $this.Bars) {
@@ -168,7 +168,7 @@ class PstuiBarChart : PstuiWidget {
         foreach ($b in $this.Bars) { if (-not [string]::IsNullOrEmpty($b.Label)) { $hasLabels = $true; break } }
         $labelH = if ($hasLabels -and $inner.Height -ge 2) { 1 } else { 0 }
         $chartH = [Math]::Max(1, $inner.Height - $labelH)
-        $levels = [PstuiSymbols]::GetBarLevels($this.UseUnicode)
+        $levels = [PsterminalUiSymbols]::GetBarLevels($this.UseUnicode)
         $totalSteps = $chartH * 8
 
         $curX = $inner.X
@@ -205,26 +205,26 @@ class PstuiBarChart : PstuiWidget {
     }
 }
 
-class PstuiChartDataset {
+class PsterminalUiChartDataset {
     [string]$Name
     [double[][]]$Points
-    [PstuiChartGraphType]$GraphType
-    [PstuiChartMarker]$Marker
-    [PstuiStyle]$Style
+    [PsterminalUiChartGraphType]$GraphType
+    [PsterminalUiChartMarker]$Marker
+    [PsterminalUiStyle]$Style
 
-    PstuiChartDataset([string]$name, [double[][]]$points) {
+    PsterminalUiChartDataset([string]$name, [double[][]]$points) {
         $this.Name = if ($null -eq $name) { '' } else { $name }
         if ($null -eq $points) { $this.Points = [double[][]]::new(0) }
         else { $this.Points = $points }
-        $this.GraphType = [PstuiChartGraphType]::Line
-        $this.Marker = [PstuiChartMarker]::Braille
-        $this.Style = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::Cyan))
+        $this.GraphType = [PsterminalUiChartGraphType]::Line
+        $this.Marker = [PsterminalUiChartMarker]::Braille
+        $this.Style = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Cyan))
     }
 }
 
-class PstuiChart : PstuiWidget {
-    [System.Collections.Generic.List[PstuiChartDataset]]$Datasets
-    [PstuiBlock]$Block
+class PsterminalUiChart : PsterminalUiWidget {
+    [System.Collections.Generic.List[PsterminalUiChartDataset]]$Datasets
+    [PsterminalUiBlock]$Block
     [string]$XTitle
     [string]$YTitle
     [double[]]$XBounds
@@ -234,8 +234,8 @@ class PstuiChart : PstuiWidget {
     [bool]$ShowLegend
     [bool]$UseUnicode
 
-    PstuiChart() : base() {
-        $this.Datasets = [System.Collections.Generic.List[PstuiChartDataset]]::new()
+    PsterminalUiChart() : base() {
+        $this.Datasets = [System.Collections.Generic.List[PsterminalUiChartDataset]]::new()
         $this.Block = $null
         $this.XTitle = ''
         $this.YTitle = ''
@@ -247,7 +247,7 @@ class PstuiChart : PstuiWidget {
         $this.UseUnicode = $true
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
@@ -264,12 +264,12 @@ class PstuiChart : PstuiWidget {
         # Reserve left gutter for Y labels and bottom row for X labels
         $yLabelW = 0
         foreach ($yl in $this.YLabels) {
-            $w = [PstuiUnicode]::GetDisplayWidth($yl)
+            $w = [PsterminalUiUnicode]::GetDisplayWidth($yl)
             if ($w -gt $yLabelW) { $yLabelW = $w }
         }
         $leftAxisX = $inner.X + [Math]::Min($yLabelW, [int][Math]::Floor($inner.Width * 0.3))
         $bottomRowH = if ($this.XLabels.Length -gt 0 -or (-not [string]::IsNullOrEmpty($this.XTitle))) { 2 } else { 1 }
-        $plotArea = [PstuiRect]::new(
+        $plotArea = [PsterminalUiRect]::new(
             $leftAxisX + 1,
             $inner.Y,
             [Math]::Max(1, $inner.Right() - ($leftAxisX + 1)),
@@ -305,7 +305,7 @@ class PstuiChart : PstuiWidget {
         if ($this.XLabels.Length -gt 0 -and ($axisY + 1) -lt $inner.Bottom()) {
             for ($i = 0; $i -lt $this.XLabels.Length; $i++) {
                 $lbl = $this.XLabels[$i]
-                $lw = [PstuiUnicode]::GetDisplayWidth($lbl)
+                $lw = [PsterminalUiUnicode]::GetDisplayWidth($lbl)
                 $ratio = if ($this.XLabels.Length -eq 1) { 0.0 } else { [double]$i / ($this.XLabels.Length - 1) }
                 $lx = $plotArea.Left() + [int][Math]::Round($ratio * [Math]::Max(0, $plotArea.Width - $lw))
                 $null = $buffer.SetStringN($lx, $axisY + 1, $lbl, $plotArea.Right() - $lx, $this.Style)
@@ -322,7 +322,7 @@ class PstuiChart : PstuiWidget {
             if ($ds.Points.Length -eq 0) { continue }
             $dsStyle = $this.Style.Patch($ds.Style)
 
-            if ($ds.Marker -eq [PstuiChartMarker]::Braille -and $this.UseUnicode) {
+            if ($ds.Marker -eq [PsterminalUiChartMarker]::Braille -and $this.UseUnicode) {
                 $subW = $plotArea.Width * 2
                 $subH = $plotArea.Height * 4
                 $grid = @{} # "cx,cy" -> mask
@@ -335,7 +335,7 @@ class PstuiChart : PstuiWidget {
                     $dx = $sx % 2
                     $dy = $sy % 4
                     $key = "$cx,$cy"
-                    $bit = [PstuiSymbols]::BrailleBits[$dy, $dx]
+                    $bit = [PsterminalUiSymbols]::BrailleBits[$dy, $dx]
                     if ($grid.ContainsKey($key)) { $grid[$key] = $grid[$key] -bor $bit }
                     else { $grid[$key] = $bit }
                 }
@@ -345,7 +345,7 @@ class PstuiChart : PstuiWidget {
                     if ($pt.Length -lt 2) { continue }
                     $sx = [int][Math]::Round((($pt[0] - $xMin) / $xSpan) * ($subW - 1))
                     $sy = ($subH - 1) - [int][Math]::Round((($pt[1] - $yMin) / $ySpan) * ($subH - 1))
-                    if ($ds.GraphType -eq [PstuiChartGraphType]::Line -and $null -ne $prevSx) {
+                    if ($ds.GraphType -eq [PsterminalUiChartGraphType]::Line -and $null -ne $prevSx) {
                         # Bresenham line between subpixels
                         $x0 = $prevSx; $y0 = $prevSy; $x1 = $sx; $y1 = $sy
                         $dx = [Math]::Abs($x1 - $x0); $dy = -[Math]::Abs($y1 - $y0)
@@ -377,8 +377,8 @@ class PstuiChart : PstuiWidget {
             }
             else {
                 $sym = switch ($ds.Marker) {
-                    ([PstuiChartMarker]::Block) { if ($this.UseUnicode) { '█' } else { '#' } }
-                    ([PstuiChartMarker]::HalfBlock) { if ($this.UseUnicode) { '▄' } else { '=' } }
+                    ([PsterminalUiChartMarker]::Block) { if ($this.UseUnicode) { '█' } else { '#' } }
+                    ([PsterminalUiChartMarker]::HalfBlock) { if ($this.UseUnicode) { '▄' } else { '=' } }
                     default { if ($this.UseUnicode) { '•' } else { '*' } }
                 }
                 foreach ($pt in $ds.Points) {
@@ -398,7 +398,7 @@ class PstuiChart : PstuiWidget {
             foreach ($ds in $this.Datasets) {
                 if ([string]::IsNullOrEmpty($ds.Name) -or $ly -ge $plotArea.Bottom()) { continue }
                 $lbl = "■ $($ds.Name)"
-                $lw = [PstuiUnicode]::GetDisplayWidth($lbl)
+                $lw = [PsterminalUiUnicode]::GetDisplayWidth($lbl)
                 if ($lw -lt $plotArea.Width) {
                     $null = $buffer.SetStringN($plotArea.Right() - $lw, $ly, $lbl, $lw, $this.Style.Patch($ds.Style))
                     $ly++

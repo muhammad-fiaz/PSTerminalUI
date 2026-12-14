@@ -4,19 +4,19 @@
 .DESCRIPTION
     Displays compact `< Choice >` selection cycling cleanly within single-row UIs.
 .NOTES
-    Documentation: https://muhammad-fiaz.github.io/PSTUI/widgets/interactive
+    Documentation: https://muhammad-fiaz.github.io/PSTerminalUI/widgets/interactive
 #>
 [CmdletBinding()]
 param([object]$Backend, [int]$MaxFrames = 0)
 $repoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-if (-not (Get-Module 'PSTUI')) { Import-Module (Join-Path $repoRoot 'PSTUI.psd1') -ErrorAction Stop }
-$sel = New-PSTUISelect -Options @('Region: US-East', 'Region: EU-Central', 'Region: AP-South') -Focused
-$app = New-PSTUIApplication -Title 'Widget: Select' -Backend $Backend -MaxFrames $MaxFrames -Update {
+if (-not (Get-Module 'PSTerminalUI')) { Import-Module (Join-Path $repoRoot 'PSTerminalUI.psd1') -ErrorAction Stop }
+$sel = New-PSTerminalUISelect -Options @('Region: US-East', 'Region: EU-Central', 'Region: AP-South') -Focused
+$app = New-PSTerminalUIApplication -Title 'Widget: Select' -Backend $Backend -MaxFrames $MaxFrames -Update {
     param($s, $e)
-    if ($e -is [PstuiKeyEvent] -and ($e.Character -eq 'q' -or $e.Key -eq [PstuiKey]::Escape)) { return 'Quit' }
+    if ($e -is [PsterminalUiKeyEvent] -and ($e.Character -eq 'q' -or $e.Key -eq [PsterminalUiKey]::Escape)) { return 'Quit' }
     $null = $sel.HandleEvent($e, $s)
 } -View {
     param($f)
-    $f.RenderWidget((New-PSTUIPanel -Title 'Select Option (Left/Right/q)' -Child $sel), $f.Area)
+    $f.RenderWidget((New-PSTerminalUIPanel -Title 'Select Option (Left/Right/q)' -Child $sel), $f.Area)
 }
-Start-PSTUIApplication -Application $app
+Start-PSTerminalUIApplication -Application $app

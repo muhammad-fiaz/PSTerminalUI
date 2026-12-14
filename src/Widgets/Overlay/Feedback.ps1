@@ -1,63 +1,63 @@
 # Tooltip and Notification toast overlay widgets
 
-class PstuiTooltip : PstuiWidget {
+class PsterminalUiTooltip : PsterminalUiWidget {
     [string]$Text
-    [PstuiRect]$Anchor
-    [PstuiTooltipPlacement]$Placement
+    [PsterminalUiRect]$Anchor
+    [PsterminalUiTooltipPlacement]$Placement
     [bool]$Bordered
 
-    PstuiTooltip([string]$text, [PstuiRect]$anchor) : base() {
+    PsterminalUiTooltip([string]$text, [PsterminalUiRect]$anchor) : base() {
         $this.Text = if ($null -eq $text) { '' } else { $text }
-        $this.Anchor = if ($null -ne $anchor) { $anchor } else { [PstuiRect]::new(0, 0, 1, 1) }
-        $this.Placement = [PstuiTooltipPlacement]::Auto
+        $this.Anchor = if ($null -ne $anchor) { $anchor } else { [PsterminalUiRect]::new(0, 0, 1, 1) }
+        $this.Placement = [PsterminalUiTooltipPlacement]::Auto
         $this.Bordered = $true
-        $this.Style = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::Black)).WithBg([PstuiColor]::Named([PstuiColorKind]::LightYellow))
+        $this.Style = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Black)).WithBg([PsterminalUiColor]::Named([PsterminalUiColorKind]::LightYellow))
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         if (-not $this.Visible -or [string]::IsNullOrEmpty($this.Text) -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         if ($clipped.IsEmpty()) { return }
 
-        $textObj = [PstuiText]::Raw($this.Text)
+        $textObj = [PsterminalUiText]::Raw($this.Text)
         $pad = if ($this.Bordered) { 2 } else { 2 }
         $w = [Math]::Min($clipped.Width, $textObj.Width() + $pad)
         $h = [Math]::Min($clipped.Height, $textObj.Height() + $(if ($this.Bordered) { 2 } else { 0 }))
 
         $placementChoice = $this.Placement
-        if ($placementChoice -eq [PstuiTooltipPlacement]::Auto) {
-            if (($this.Anchor.Bottom() + $h) -le $clipped.Bottom()) { $placementChoice = [PstuiTooltipPlacement]::Bottom }
-            elseif (($this.Anchor.Top() - $h) -ge $clipped.Top()) { $placementChoice = [PstuiTooltipPlacement]::Top }
-            elseif (($this.Anchor.Right() + $w) -le $clipped.Right()) { $placementChoice = [PstuiTooltipPlacement]::Right }
-            else { $placementChoice = [PstuiTooltipPlacement]::Left }
+        if ($placementChoice -eq [PsterminalUiTooltipPlacement]::Auto) {
+            if (($this.Anchor.Bottom() + $h) -le $clipped.Bottom()) { $placementChoice = [PsterminalUiTooltipPlacement]::Bottom }
+            elseif (($this.Anchor.Top() - $h) -ge $clipped.Top()) { $placementChoice = [PsterminalUiTooltipPlacement]::Top }
+            elseif (($this.Anchor.Right() + $w) -le $clipped.Right()) { $placementChoice = [PsterminalUiTooltipPlacement]::Right }
+            else { $placementChoice = [PsterminalUiTooltipPlacement]::Left }
         }
 
         $tx = $this.Anchor.X
         $ty = $this.Anchor.Y
         switch ($placementChoice) {
-            ([PstuiTooltipPlacement]::Bottom) { $ty = $this.Anchor.Bottom() }
-            ([PstuiTooltipPlacement]::Top) { $ty = $this.Anchor.Top() - $h }
-            ([PstuiTooltipPlacement]::Right) { $tx = $this.Anchor.Right() }
-            ([PstuiTooltipPlacement]::Left) { $tx = $this.Anchor.Left() - $w }
+            ([PsterminalUiTooltipPlacement]::Bottom) { $ty = $this.Anchor.Bottom() }
+            ([PsterminalUiTooltipPlacement]::Top) { $ty = $this.Anchor.Top() - $h }
+            ([PsterminalUiTooltipPlacement]::Right) { $tx = $this.Anchor.Right() }
+            ([PsterminalUiTooltipPlacement]::Left) { $tx = $this.Anchor.Left() - $w }
         }
 
-        $tipRect = [PstuiRect]::new($tx, $ty, $w, $h).Clamp($clipped)
+        $tipRect = [PsterminalUiRect]::new($tx, $ty, $w, $h).Clamp($clipped)
         $this.LastRenderedArea = $tipRect
         if ($tipRect.IsEmpty()) { return }
 
-        $clr = [PstuiClear]::new()
+        $clr = [PsterminalUiClear]::new()
         $clr.Style = $this.Style
         $clr.Render($tipRect, $buffer)
 
         if ($this.Bordered) {
-            $blk = [PstuiBlock]::Bordered()
-            $blk.BorderType = [PstuiBorderType]::Rounded
+            $blk = [PsterminalUiBlock]::Bordered()
+            $blk.BorderType = [PsterminalUiBorderType]::Rounded
             $blk.Style = $this.Style
             $blk.BorderStyle = $this.Style
             $blk.Render($tipRect, $buffer)
             $inner = $blk.Inner($tipRect)
             if (-not $inner.IsEmpty()) {
-                $para = [PstuiParagraph]::new($textObj)
+                $para = [PsterminalUiParagraph]::new($textObj)
                 $para.Style = $this.Style
                 $para.Render($inner, $buffer)
             }
@@ -68,19 +68,19 @@ class PstuiTooltip : PstuiWidget {
     }
 }
 
-class PstuiNotificationStack : PstuiWidget {
-    [System.Collections.Generic.List[PstuiNotificationItem]]$Items
+class PsterminalUiNotificationStack : PsterminalUiWidget {
+    [System.Collections.Generic.List[PsterminalUiNotificationItem]]$Items
     [int]$MaxWidth
     [int]$MaxVisible
 
-    PstuiNotificationStack() : base() {
-        $this.Items = [System.Collections.Generic.List[PstuiNotificationItem]]::new()
+    PsterminalUiNotificationStack() : base() {
+        $this.Items = [System.Collections.Generic.List[PsterminalUiNotificationItem]]::new()
         $this.MaxWidth = 42
         $this.MaxVisible = 4
     }
 
-    [void] Push([string]$title, [string]$message, [PstuiStatusLevel]$level, [double]$durationSeconds) {
-        $this.Items.Add([PstuiNotificationItem]::new($title, $message, $level, $durationSeconds))
+    [void] Push([string]$title, [string]$message, [PsterminalUiStatusLevel]$level, [double]$durationSeconds) {
+        $this.Items.Add([PsterminalUiNotificationItem]::new($title, $message, $level, $durationSeconds))
     }
 
     [void] PruneExpired() {
@@ -92,7 +92,7 @@ class PstuiNotificationStack : PstuiWidget {
         }
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $this.PruneExpired()
         $clipped = $buffer.Area.Intersection($area)
@@ -109,21 +109,21 @@ class PstuiNotificationStack : PstuiWidget {
             $toastH = if ([string]::IsNullOrEmpty($item.Message)) { 3 } else { 4 }
             if (($curY + $toastH) -gt $clipped.Bottom()) { break }
 
-            $rect = [PstuiRect]::new($toastX, $curY, $toastW, $toastH)
+            $rect = [PsterminalUiRect]::new($toastX, $curY, $toastW, $toastH)
             $borderColor = switch ($item.Level) {
-                ([PstuiStatusLevel]::Success) { [PstuiColor]::Named([PstuiColorKind]::LightGreen) }
-                ([PstuiStatusLevel]::Warning) { [PstuiColor]::Named([PstuiColorKind]::LightYellow) }
-                ([PstuiStatusLevel]::Error) { [PstuiColor]::Named([PstuiColorKind]::LightRed) }
-                default { [PstuiColor]::Named([PstuiColorKind]::LightCyan) }
+                ([PsterminalUiStatusLevel]::Success) { [PsterminalUiColor]::Named([PsterminalUiColorKind]::LightGreen) }
+                ([PsterminalUiStatusLevel]::Warning) { [PsterminalUiColor]::Named([PsterminalUiColorKind]::LightYellow) }
+                ([PsterminalUiStatusLevel]::Error) { [PsterminalUiColor]::Named([PsterminalUiColorKind]::LightRed) }
+                default { [PsterminalUiColor]::Named([PsterminalUiColorKind]::LightCyan) }
             }
 
-            $clr = [PstuiClear]::new()
+            $clr = [PsterminalUiClear]::new()
             $clr.Style = $this.Style
             $clr.Render($rect, $buffer)
 
-            $blk = [PstuiBlock]::Bordered()
-            $blk.BorderType = [PstuiBorderType]::Rounded
-            $blk.BorderStyle = [PstuiStyle]::Default().WithFg($borderColor)
+            $blk = [PsterminalUiBlock]::Bordered()
+            $blk.BorderType = [PsterminalUiBorderType]::Rounded
+            $blk.BorderStyle = [PsterminalUiStyle]::Default().WithFg($borderColor)
             if (-not [string]::IsNullOrEmpty($item.Title)) {
                 $blk.AddTitle(" $($item.Title) ", $null, $null)
             }

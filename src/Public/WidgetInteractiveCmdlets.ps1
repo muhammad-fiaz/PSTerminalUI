@@ -1,6 +1,6 @@
 # Public cmdlets for Interactive Widgets
 
-function New-PSTUIButton {
+function New-PSTerminalUIButton {
     <#
     .SYNOPSIS
         Creates a focusable Button widget.
@@ -26,18 +26,18 @@ function New-PSTUIButton {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiButton
+        PsterminalUiButton
     .EXAMPLE
-        New-PSTUIButton -Label 'Save' -OnClick { param($btn, $ctx) $ctx.Saved = $true }
+        New-PSTerminalUIButton -Label 'Save' -OnClick { param($btn, $ctx) $ctx.Saved = $true }
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiButton])]
+    [OutputType([PsterminalUiButton])]
     param(
         [Parameter(Mandatory, Position = 0)]
         [string]$Label,
@@ -55,16 +55,16 @@ function New-PSTUIButton {
         [scriptblock]$OnClick,
 
         [Parameter()]
-        [PstuiBlock]$Block,
+        [PsterminalUiBlock]$Block,
 
         [Parameter()]
-        [PstuiStyle]$Style,
+        [PsterminalUiStyle]$Style,
 
         [Parameter()]
-        [PstuiStyle]$FocusedStyle
+        [PsterminalUiStyle]$FocusedStyle
     )
 
-    $b = [PstuiButton]::new($Label)
+    $b = [PsterminalUiButton]::new($Label)
     $b.Id = $Id
     $b.Focused = [bool]$Focused
     $b.Disabled = [bool]$Disabled
@@ -75,7 +75,7 @@ function New-PSTUIButton {
     return $b
 }
 
-function New-PSTUIInput {
+function New-PSTerminalUIInput {
     <#
     .SYNOPSIS
         Creates a single-line TextInput widget.
@@ -83,9 +83,9 @@ function New-PSTUIInput {
         Provides a grapheme-aware text box with horizontal scrolling, placeholder text, optional password masking,
         validation callback, and hardware cursor positioning.
     .PARAMETER Text
-        Initial input value (creates an internal PstuiTextInputState when State is omitted).
+        Initial input value (creates an internal PsterminalUiTextInputState when State is omitted).
     .PARAMETER State
-        External PstuiTextInputState instance for persistence across frames.
+        External PsterminalUiTextInputState instance for persistence across frames.
     .PARAMETER Id
         Optional focus identifier.
     .PARAMETER Placeholder
@@ -107,24 +107,24 @@ function New-PSTUIInput {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiTextInput
+        PsterminalUiTextInput
     .EXAMPLE
-        New-PSTUIInput -Placeholder 'Enter your name...' -Block (New-PSTUIBlock -Title 'Name')
+        New-PSTerminalUIInput -Placeholder 'Enter your name...' -Block (New-PSTerminalUIBlock -Title 'Name')
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiTextInput])]
+    [OutputType([PsterminalUiTextInput])]
     param(
         [Parameter(Position = 0)]
         [string]$Text = '',
 
         [Parameter()]
-        [PstuiTextInputState]$State,
+        [PsterminalUiTextInputState]$State,
 
         [Parameter()]
         [string]$Id = '',
@@ -139,7 +139,7 @@ function New-PSTUIInput {
         [switch]$Focused,
 
         [Parameter()]
-        [PstuiBlock]$Block,
+        [PsterminalUiBlock]$Block,
 
         [Parameter()]
         [scriptblock]$Validator,
@@ -151,11 +151,11 @@ function New-PSTUIInput {
         [scriptblock]$OnSubmit,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $w = [PstuiTextInput]::new()
-    $w.State = if ($null -ne $State) { $State } else { [PstuiTextInputState]::new($Text) }
+    $w = [PsterminalUiTextInput]::new()
+    $w.State = if ($null -ne $State) { $State } else { [PsterminalUiTextInputState]::new($Text) }
     $w.Id = $Id
     $w.Placeholder = $Placeholder
     $w.MaskChar = $MaskChar
@@ -168,7 +168,7 @@ function New-PSTUIInput {
     return $w
 }
 
-function New-PSTUITextArea {
+function New-PSTerminalUITextArea {
     <#
     .SYNOPSIS
         Creates a multi-line TextArea editor widget.
@@ -177,7 +177,7 @@ function New-PSTUITextArea {
     .PARAMETER Text
         Initial multi-line text when State is not provided.
     .PARAMETER State
-        External PstuiTextAreaState instance.
+        External PsterminalUiTextAreaState instance.
     .PARAMETER Id
         Optional focus identifier.
     .PARAMETER ShowLineNumbers
@@ -193,24 +193,24 @@ function New-PSTUITextArea {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiTextArea
+        PsterminalUiTextArea
     .EXAMPLE
-        New-PSTUITextArea -ShowLineNumbers -Block (New-PSTUIBlock -Title 'Notes')
+        New-PSTerminalUITextArea -ShowLineNumbers -Block (New-PSTerminalUIBlock -Title 'Notes')
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiTextArea])]
+    [OutputType([PsterminalUiTextArea])]
     param(
         [Parameter(Position = 0)]
         [string]$Text = '',
 
         [Parameter()]
-        [PstuiTextAreaState]$State,
+        [PsterminalUiTextAreaState]$State,
 
         [Parameter()]
         [string]$Id = '',
@@ -222,17 +222,17 @@ function New-PSTUITextArea {
         [switch]$Focused,
 
         [Parameter()]
-        [PstuiBlock]$Block,
+        [PsterminalUiBlock]$Block,
 
         [Parameter()]
         [scriptblock]$OnChange,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $ta = [PstuiTextArea]::new()
-    $ta.State = if ($null -ne $State) { $State } else { [PstuiTextAreaState]::new($Text) }
+    $ta = [PsterminalUiTextArea]::new()
+    $ta.State = if ($null -ne $State) { $State } else { [PsterminalUiTextAreaState]::new($Text) }
     $ta.Id = $Id
     $ta.ShowLineNumbers = [bool]$ShowLineNumbers
     $ta.Focused = [bool]$Focused
@@ -242,7 +242,7 @@ function New-PSTUITextArea {
     return $ta
 }
 
-function New-PSTUICheckbox {
+function New-PSTerminalUICheckbox {
     <#
     .SYNOPSIS
         Creates an interactive Checkbox toggle widget.
@@ -265,18 +265,18 @@ function New-PSTUICheckbox {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiCheckbox
+        PsterminalUiCheckbox
     .EXAMPLE
-        New-PSTUICheckbox -Label 'Enable telemetry' -Checked
+        New-PSTerminalUICheckbox -Label 'Enable telemetry' -Checked
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiCheckbox])]
+    [OutputType([PsterminalUiCheckbox])]
     param(
         [Parameter(Mandatory, Position = 0)]
         [string]$Label,
@@ -297,10 +297,10 @@ function New-PSTUICheckbox {
         [switch]$Ascii,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $cb = [PstuiCheckbox]::new($Label, [bool]$Checked)
+    $cb = [PsterminalUiCheckbox]::new($Label, [bool]$Checked)
     $cb.Id = $Id
     $cb.Focused = [bool]$Focused
     $cb.OnChange = $OnChange
@@ -309,7 +309,7 @@ function New-PSTUICheckbox {
     return $cb
 }
 
-function New-PSTUIRadio {
+function New-PSTerminalUIRadio {
     <#
     .SYNOPSIS
         Creates a RadioGroup selection widget.
@@ -336,18 +336,18 @@ function New-PSTUIRadio {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiRadioGroup
+        PsterminalUiRadioGroup
     .EXAMPLE
-        New-PSTUIRadio -Options @('Fast', 'Balanced', 'Thorough') -SelectedIndex 1
+        New-PSTerminalUIRadio -Options @('Fast', 'Balanced', 'Thorough') -SelectedIndex 1
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiRadioGroup])]
+    [OutputType([PsterminalUiRadioGroup])]
     param(
         [Parameter(Mandatory, Position = 0)]
         [string[]]$Options,
@@ -357,7 +357,7 @@ function New-PSTUIRadio {
         [int]$SelectedIndex = 0,
 
         [Parameter()]
-        [PstuiOrientation]$Orientation = [PstuiOrientation]::Vertical,
+        [PsterminalUiOrientation]$Orientation = [PsterminalUiOrientation]::Vertical,
 
         [Parameter()]
         [string]$Id = '',
@@ -366,7 +366,7 @@ function New-PSTUIRadio {
         [switch]$Focused,
 
         [Parameter()]
-        [PstuiBlock]$Block,
+        [PsterminalUiBlock]$Block,
 
         [Parameter()]
         [scriptblock]$OnChange,
@@ -375,10 +375,10 @@ function New-PSTUIRadio {
         [switch]$Ascii,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $rg = [PstuiRadioGroup]::new($Options)
+    $rg = [PsterminalUiRadioGroup]::new($Options)
     $rg.SelectedIndex = $SelectedIndex
     $rg.Orientation = $Orientation
     $rg.Id = $Id
@@ -390,7 +390,7 @@ function New-PSTUIRadio {
     return $rg
 }
 
-function New-PSTUISelect {
+function New-PSTerminalUISelect {
     <#
     .SYNOPSIS
         Creates an inline Select option cycler widget.
@@ -411,18 +411,18 @@ function New-PSTUISelect {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiSelect
+        PsterminalUiSelect
     .EXAMPLE
-        New-PSTUISelect -Options @('Dark', 'Light', 'HighContrast')
+        New-PSTerminalUISelect -Options @('Dark', 'Light', 'HighContrast')
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiSelect])]
+    [OutputType([PsterminalUiSelect])]
     param(
         [Parameter(Mandatory, Position = 0)]
         [string[]]$Options,
@@ -441,10 +441,10 @@ function New-PSTUISelect {
         [scriptblock]$OnChange,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $sel = [PstuiSelect]::new($Options)
+    $sel = [PsterminalUiSelect]::new($Options)
     $sel.SelectedIndex = $SelectedIndex
     $sel.Id = $Id
     $sel.Focused = [bool]$Focused
@@ -453,7 +453,7 @@ function New-PSTUISelect {
     return $sel
 }
 
-function New-PSTUIDropdown {
+function New-PSTerminalUIDropdown {
     <#
     .SYNOPSIS
         Creates an expandable Dropdown selector widget.
@@ -462,7 +462,7 @@ function New-PSTUIDropdown {
     .PARAMETER Options
         Selectable option strings.
     .PARAMETER State
-        Optional external PstuiDropdownState.
+        Optional external PsterminalUiDropdownState.
     .PARAMETER Placeholder
         Placeholder when no item is selected.
     .PARAMETER Id
@@ -478,24 +478,24 @@ function New-PSTUIDropdown {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiDropdown
+        PsterminalUiDropdown
     .EXAMPLE
-        New-PSTUIDropdown -Options @('us-east-1', 'eu-west-1', 'ap-south-1')
+        New-PSTerminalUIDropdown -Options @('us-east-1', 'eu-west-1', 'ap-south-1')
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiDropdown])]
+    [OutputType([PsterminalUiDropdown])]
     param(
         [Parameter(Mandatory, Position = 0)]
         [string[]]$Options,
 
         [Parameter()]
-        [PstuiDropdownState]$State,
+        [PsterminalUiDropdownState]$State,
 
         [Parameter()]
         [string]$Placeholder = 'Select...',
@@ -514,10 +514,10 @@ function New-PSTUIDropdown {
         [scriptblock]$OnChange,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $dd = [PstuiDropdown]::new($Options)
+    $dd = [PsterminalUiDropdown]::new($Options)
     if ($null -ne $State) { $dd.State = $State }
     $dd.Placeholder = $Placeholder
     $dd.Id = $Id
@@ -528,7 +528,7 @@ function New-PSTUIDropdown {
     return $dd
 }
 
-function New-PSTUIList {
+function New-PSTerminalUIList {
     <#
     .SYNOPSIS
         Creates a scrollable List widget.
@@ -536,9 +536,9 @@ function New-PSTUIList {
         Displays selectable items with automatic viewport scrolling, highlight styling,
         highlight symbols, optional Block framing, and keyboard/mouse navigation.
     .PARAMETER Items
-        Array of strings, PstuiText, or PstuiListItem entries.
+        Array of strings, PsterminalUiText, or PsterminalUiListItem entries.
     .PARAMETER State
-        External PstuiListState for tracking selection and scroll offset.
+        External PsterminalUiListState for tracking selection and scroll offset.
     .PARAMETER Id
         Optional focus identifier.
     .PARAMETER Block
@@ -558,39 +558,39 @@ function New-PSTUIList {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiList
+        PsterminalUiList
     .EXAMPLE
-        New-PSTUIList -Items @('Item A', 'Item B', 'Item C') -Block (New-PSTUIBlock -Title 'Items')
+        New-PSTerminalUIList -Items @('Item A', 'Item B', 'Item C') -Block (New-PSTerminalUIBlock -Title 'Items')
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiList])]
+    [OutputType([PsterminalUiList])]
     param(
         [Parameter(Position = 0)]
         [object[]]$Items = @(),
 
         [Parameter()]
-        [PstuiListState]$State,
+        [PsterminalUiListState]$State,
 
         [Parameter()]
         [string]$Id = '',
 
         [Parameter()]
-        [PstuiBlock]$Block,
+        [PsterminalUiBlock]$Block,
 
         [Parameter()]
-        [PstuiStyle]$HighlightStyle,
+        [PsterminalUiStyle]$HighlightStyle,
 
         [Parameter()]
         [string]$HighlightSymbol = '> ',
 
         [Parameter()]
-        [PstuiListDirection]$Direction = [PstuiListDirection]::TopToBottom,
+        [PsterminalUiListDirection]$Direction = [PsterminalUiListDirection]::TopToBottom,
 
         [Parameter()]
         [switch]$Focused,
@@ -599,10 +599,10 @@ function New-PSTUIList {
         [scriptblock]$OnSelect,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $list = [PstuiList]::new($Items)
+    $list = [PsterminalUiList]::new($Items)
     if ($null -ne $State) { $list.State = $State }
     $list.Id = $Id
     $list.Block = $Block
@@ -615,25 +615,25 @@ function New-PSTUIList {
     return $list
 }
 
-function New-PSTUITable {
+function New-PSTerminalUITable {
     <#
     .SYNOPSIS
         Creates a multi-column Table widget with headers, footers, constraints, and selection state.
     .DESCRIPTION
         Renders tabular data with constraint-based column widths, optional header/footer rows,
-        row/column/cell highlight styles, and vertical scrolling via PstuiTableState.
+        row/column/cell highlight styles, and vertical scrolling via PsterminalUiTableState.
     .PARAMETER Rows
-        Array of PstuiTableRow objects or array-of-arrays representing cell values.
+        Array of PsterminalUiTableRow objects or array-of-arrays representing cell values.
     .PARAMETER Header
-        Optional header row (string[] or PstuiTableRow).
+        Optional header row (string[] or PsterminalUiTableRow).
     .PARAMETER Footer
-        Optional footer row (string[] or PstuiTableRow).
+        Optional footer row (string[] or PsterminalUiTableRow).
     .PARAMETER Widths
         Column width constraints.
     .PARAMETER ColumnSpacing
         Horizontal spacing between columns.
     .PARAMETER State
-        External PstuiTableState.
+        External PsterminalUiTableState.
     .PARAMETER Id
         Optional focus identifier.
     .PARAMETER Block
@@ -651,18 +651,18 @@ function New-PSTUITable {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiTable
+        PsterminalUiTable
     .EXAMPLE
-        New-PSTUITable -Header @('Name', 'Status') -Rows @(@('Worker-1', 'Running'), @('Worker-2', 'Idle'))
+        New-PSTerminalUITable -Header @('Name', 'Status') -Rows @(@('Worker-1', 'Running'), @('Worker-2', 'Idle'))
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiTable])]
+    [OutputType([PsterminalUiTable])]
     param(
         [Parameter(Position = 0)]
         [object[]]$Rows = @(),
@@ -674,23 +674,23 @@ function New-PSTUITable {
         [object]$Footer,
 
         [Parameter()]
-        [PstuiConstraint[]]$Widths,
+        [PsterminalUiConstraint[]]$Widths,
 
         [Parameter()]
         [ValidateRange(0, 50)]
         [int]$ColumnSpacing = 1,
 
         [Parameter()]
-        [PstuiTableState]$State,
+        [PsterminalUiTableState]$State,
 
         [Parameter()]
         [string]$Id = '',
 
         [Parameter()]
-        [PstuiBlock]$Block,
+        [PsterminalUiBlock]$Block,
 
         [Parameter()]
-        [PstuiStyle]$RowHighlightStyle,
+        [PsterminalUiStyle]$RowHighlightStyle,
 
         [Parameter()]
         [string]$HighlightSymbol = '> ',
@@ -702,10 +702,10 @@ function New-PSTUITable {
         [scriptblock]$OnSelect,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $tbl = [PstuiTable]::new()
+    $tbl = [PsterminalUiTable]::new()
     if ($null -ne $State) { $tbl.State = $State }
     $tbl.Id = $Id
     $tbl.Block = $Block
@@ -718,26 +718,26 @@ function New-PSTUITable {
     if ($null -ne $Style) { $tbl.Style = $Style }
 
     if ($null -ne $Header) {
-        $tbl.Header = if ($Header -is [PstuiTableRow]) { $Header } else { [PstuiTableRow]::new([object[]]$Header) }
+        $tbl.Header = if ($Header -is [PsterminalUiTableRow]) { $Header } else { [PsterminalUiTableRow]::new([object[]]$Header) }
     }
     if ($null -ne $Footer) {
-        $tbl.Footer = if ($Footer -is [PstuiTableRow]) { $Footer } else { [PstuiTableRow]::new([object[]]$Footer) }
+        $tbl.Footer = if ($Footer -is [PsterminalUiTableRow]) { $Footer } else { [PsterminalUiTableRow]::new([object[]]$Footer) }
     }
     foreach ($r in $Rows) {
-        if ($r -is [PstuiTableRow]) { $tbl.Rows.Add($r) }
-        else { $tbl.Rows.Add([PstuiTableRow]::new([object[]]$r)) }
+        if ($r -is [PsterminalUiTableRow]) { $tbl.Rows.Add($r) }
+        else { $tbl.Rows.Add([PsterminalUiTableRow]::new([object[]]$r)) }
     }
     return $tbl
 }
 
-function New-PSTUITabs {
+function New-PSTerminalUITabs {
     <#
     .SYNOPSIS
         Creates a horizontal Tabs navigation bar widget.
     .DESCRIPTION
         Displays selectable tab titles separated by a customizable divider and padding.
     .PARAMETER Titles
-        Tab title strings or PstuiLine objects.
+        Tab title strings or PsterminalUiLine objects.
     .PARAMETER SelectedIndex
         Currently selected tab index.
     .PARAMETER Divider
@@ -757,19 +757,19 @@ function New-PSTUITabs {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiTabs
+        PsterminalUiTabs
     .EXAMPLE
-        New-PSTUITabs -Titles @('Overview', 'Logs', 'Settings') -SelectedIndex 0
+        New-PSTerminalUITabs -Titles @('Overview', 'Logs', 'Settings') -SelectedIndex 0
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'Tabs is the standard terminal UI widget name.')]
     [CmdletBinding()]
-    [OutputType([PstuiTabs])]
+    [OutputType([PsterminalUiTabs])]
     param(
         [Parameter(Mandatory, Position = 0)]
         [object[]]$Titles,
@@ -785,10 +785,10 @@ function New-PSTUITabs {
         [string]$Id = '',
 
         [Parameter()]
-        [PstuiBlock]$Block,
+        [PsterminalUiBlock]$Block,
 
         [Parameter()]
-        [PstuiStyle]$HighlightStyle,
+        [PsterminalUiStyle]$HighlightStyle,
 
         [Parameter()]
         [switch]$Focused,
@@ -797,10 +797,10 @@ function New-PSTUITabs {
         [scriptblock]$OnChange,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $t = [PstuiTabs]::new($Titles)
+    $t = [PsterminalUiTabs]::new($Titles)
     $t.SelectedIndex = $SelectedIndex
     $t.Divider = $Divider
     $t.Id = $Id
@@ -812,7 +812,7 @@ function New-PSTUITabs {
     return $t
 }
 
-function New-PSTUIMenu {
+function New-PSTerminalUIMenu {
     <#
     .SYNOPSIS
         Creates an interactive vertical or horizontal Menu widget.
@@ -820,7 +820,7 @@ function New-PSTUIMenu {
         Displays selectable menu entries with optional shortcut labels, separators, disabled entries,
         and action callbacks.
     .PARAMETER Items
-        Array of strings, hashtables (@{ Label='...'; Shortcut='...'; Action={...}; Disabled=$false; Separator=$false }), or PstuiMenuItem objects.
+        Array of strings, hashtables (@{ Label='...'; Shortcut='...'; Action={...}; Disabled=$false; Separator=$false }), or PsterminalUiMenuItem objects.
     .PARAMETER Orientation
         Vertical or Horizontal menu layout.
     .PARAMETER SelectedIndex
@@ -840,24 +840,24 @@ function New-PSTUIMenu {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiMenu
+        PsterminalUiMenu
     .EXAMPLE
-        New-PSTUIMenu -Items @(@{ Label='New File'; Shortcut='Ctrl+N' }, @{ Separator=$true }, @{ Label='Exit'; Shortcut='q' })
+        New-PSTerminalUIMenu -Items @(@{ Label='New File'; Shortcut='Ctrl+N' }, @{ Separator=$true }, @{ Label='Exit'; Shortcut='q' })
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiMenu])]
+    [OutputType([PsterminalUiMenu])]
     param(
         [Parameter(Mandatory, Position = 0)]
         [object[]]$Items,
 
         [Parameter()]
-        [PstuiOrientation]$Orientation = [PstuiOrientation]::Vertical,
+        [PsterminalUiOrientation]$Orientation = [PsterminalUiOrientation]::Vertical,
 
         [Parameter()]
         [ValidateRange(0, 10000)]
@@ -867,10 +867,10 @@ function New-PSTUIMenu {
         [string]$Id = '',
 
         [Parameter()]
-        [PstuiBlock]$Block,
+        [PsterminalUiBlock]$Block,
 
         [Parameter()]
-        [PstuiStyle]$HighlightStyle,
+        [PsterminalUiStyle]$HighlightStyle,
 
         [Parameter()]
         [switch]$Focused,
@@ -879,33 +879,33 @@ function New-PSTUIMenu {
         [scriptblock]$OnSelect,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $resolved = [System.Collections.Generic.List[PstuiMenuItem]]::new()
+    $resolved = [System.Collections.Generic.List[PsterminalUiMenuItem]]::new()
     foreach ($item in $Items) {
-        if ($item -is [PstuiMenuItem]) {
+        if ($item -is [PsterminalUiMenuItem]) {
             $resolved.Add($item)
         }
         elseif ($item -is [hashtable]) {
             if ($item.ContainsKey('Separator') -and $item['Separator']) {
-                $resolved.Add([PstuiMenuItem]::Separator())
+                $resolved.Add([PsterminalUiMenuItem]::Separator())
             }
             else {
                 $lbl = if ($item.ContainsKey('Label')) { [string]$item['Label'] } else { '' }
                 $sc = if ($item.ContainsKey('Shortcut')) { [string]$item['Shortcut'] } else { '' }
                 $act = if ($item.ContainsKey('Action')) { $item['Action'] } else { $null }
-                $mi = [PstuiMenuItem]::new($lbl, $sc, $act)
+                $mi = [PsterminalUiMenuItem]::new($lbl, $sc, $act)
                 if ($item.ContainsKey('Disabled') -and $item['Disabled']) { $mi.Disabled = $true }
                 $resolved.Add($mi)
             }
         }
         else {
-            $resolved.Add([PstuiMenuItem]::new([string]$item, '', $null))
+            $resolved.Add([PsterminalUiMenuItem]::new([string]$item, '', $null))
         }
     }
 
-    $m = [PstuiMenu]::new($resolved.ToArray())
+    $m = [PsterminalUiMenu]::new($resolved.ToArray())
     $m.Orientation = $Orientation
     $m.SelectedIndex = $SelectedIndex
     $m.Id = $Id

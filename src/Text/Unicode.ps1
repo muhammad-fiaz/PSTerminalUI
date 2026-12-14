@@ -1,6 +1,6 @@
 # Unicode grapheme segmentation, terminal column width, truncation, and word wrapping
 
-class PstuiUnicode {
+class PsterminalUiUnicode {
     static [bool] IsAsciiPrintable([string]$text) {
         if ([string]::IsNullOrEmpty($text)) { return $true }
         for ($i = 0; $i -lt $text.Length; $i++) {
@@ -124,7 +124,7 @@ class PstuiUnicode {
                 # ZWJ joins components into a single emoji cell cluster (width 2)
                 continue
             }
-            $total += [PstuiUnicode]::GetRuneWidth($rune)
+            $total += [PsterminalUiUnicode]::GetRuneWidth($rune)
         }
 
         if ($hasRegionalIndicator) { return 2 }
@@ -139,7 +139,7 @@ class PstuiUnicode {
         $result = [System.Collections.Generic.List[string]]::new()
         if ([string]::IsNullOrEmpty($text)) { return $result }
 
-        if ([PstuiUnicode]::IsAsciiPrintable($text)) {
+        if ([PsterminalUiUnicode]::IsAsciiPrintable($text)) {
             $result.Capacity = $text.Length
             for ($i = 0; $i -lt $text.Length; $i++) {
                 $result.Add($text.Substring($i, 1))
@@ -156,33 +156,33 @@ class PstuiUnicode {
 
     static [int] GetDisplayWidth([string]$text) {
         if ([string]::IsNullOrEmpty($text)) { return 0 }
-        if ([PstuiUnicode]::IsAsciiPrintable($text)) { return $text.Length }
+        if ([PsterminalUiUnicode]::IsAsciiPrintable($text)) { return $text.Length }
 
         $width = 0
         $enum = [System.Globalization.StringInfo]::GetTextElementEnumerator($text)
         while ($enum.MoveNext()) {
-            $width += [PstuiUnicode]::GetGraphemeWidth($enum.GetTextElement())
+            $width += [PsterminalUiUnicode]::GetGraphemeWidth($enum.GetTextElement())
         }
         return $width
     }
 
     static [string] Truncate([string]$text, [int]$maxWidth, [string]$ellipsis) {
         if ([string]::IsNullOrEmpty($text) -or $maxWidth -le 0) { return '' }
-        $totalW = [PstuiUnicode]::GetDisplayWidth($text)
+        $totalW = [PsterminalUiUnicode]::GetDisplayWidth($text)
         if ($totalW -le $maxWidth) { return $text }
 
         $ell = if ($null -eq $ellipsis) { '' } else { $ellipsis }
-        $ellW = [PstuiUnicode]::GetDisplayWidth($ell)
+        $ellW = [PsterminalUiUnicode]::GetDisplayWidth($ell)
         if ($ellW -ge $maxWidth) {
-            return [PstuiUnicode]::TruncateRaw($ell, $maxWidth)
+            return [PsterminalUiUnicode]::TruncateRaw($ell, $maxWidth)
         }
         $budget = $maxWidth - $ellW
-        return ([PstuiUnicode]::TruncateRaw($text, $budget) + $ell)
+        return ([PsterminalUiUnicode]::TruncateRaw($text, $budget) + $ell)
     }
 
     static [string] TruncateRaw([string]$text, [int]$maxWidth) {
         if ([string]::IsNullOrEmpty($text) -or $maxWidth -le 0) { return '' }
-        if ([PstuiUnicode]::IsAsciiPrintable($text)) {
+        if ([PsterminalUiUnicode]::IsAsciiPrintable($text)) {
             if ($text.Length -le $maxWidth) { return $text }
             return $text.Substring(0, $maxWidth)
         }
@@ -191,8 +191,8 @@ class PstuiUnicode {
         $enum = [System.Globalization.StringInfo]::GetTextElementEnumerator($text)
         while ($enum.MoveNext()) {
             $g = $enum.GetTextElement()
-            if ([PstuiUnicode]::ContainsControl($g)) { continue }
-            $w = [PstuiUnicode]::GetGraphemeWidth($g)
+            if ([PsterminalUiUnicode]::ContainsControl($g)) { continue }
+            $w = [PsterminalUiUnicode]::GetGraphemeWidth($g)
             if ($used + $w -gt $maxWidth) { break }
             $null = $sb.Append($g)
             $used += $w

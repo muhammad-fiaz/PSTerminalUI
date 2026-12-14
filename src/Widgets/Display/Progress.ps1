@@ -1,22 +1,22 @@
 # ProgressBar and Gauge widgets with ASCII and 1/8th Unicode block precision
 
-class PstuiProgressBar : PstuiWidget {
+class PsterminalUiProgressBar : PsterminalUiWidget {
     [double]$Ratio
     [string]$Label
     [bool]$ShowPercentage
     [bool]$UseUnicode
-    [PstuiStyle]$BarStyle
-    [PstuiStyle]$TrackStyle
+    [PsterminalUiStyle]$BarStyle
+    [PsterminalUiStyle]$TrackStyle
     [string]$FilledChar
     [string]$EmptyChar
 
-    PstuiProgressBar() : base() {
+    PsterminalUiProgressBar() : base() {
         $this.Ratio = 0.0
         $this.Label = ''
         $this.ShowPercentage = $true
         $this.UseUnicode = $true
-        $this.BarStyle = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::Cyan))
-        $this.TrackStyle = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::DarkGray))
+        $this.BarStyle = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Cyan))
+        $this.TrackStyle = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::DarkGray))
         $this.FilledChar = ''
         $this.EmptyChar = ''
     }
@@ -25,7 +25,7 @@ class PstuiProgressBar : PstuiWidget {
         $this.Ratio = [Math]::Clamp($percent / 100.0, 0.0, 1.0)
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
@@ -51,7 +51,7 @@ class PstuiProgressBar : PstuiWidget {
         $exactFilled = $barWidth * $r
         $fullCount = [int][Math]::Floor($exactFilled)
         $frac = $exactFilled - $fullCount
-        $fractions = [PstuiSymbols]::GetHorizontalBlockFractions($this.UseUnicode)
+        $fractions = [PsterminalUiSymbols]::GetHorizontalBlockFractions($this.UseUnicode)
 
         for ($i = 0; $i -lt $barWidth; $i++) {
             $cell = $buffer.TryGetCell($clipped.X + $i, $y)
@@ -74,26 +74,26 @@ class PstuiProgressBar : PstuiWidget {
     }
 }
 
-class PstuiGauge : PstuiWidget {
-    [PstuiBlock]$Block
+class PsterminalUiGauge : PsterminalUiWidget {
+    [PsterminalUiBlock]$Block
     [double]$Ratio
     [string]$Label
     [bool]$UseUnicode
-    [PstuiStyle]$GaugeStyle
+    [PsterminalUiStyle]$GaugeStyle
 
-    PstuiGauge() : base() {
+    PsterminalUiGauge() : base() {
         $this.Block = $null
         $this.Ratio = 0.0
         $this.Label = ''
         $this.UseUnicode = $false
-        $this.GaugeStyle = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::Cyan))
+        $this.GaugeStyle = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Cyan))
     }
 
     [void] SetPercent([double]$percent) {
         $this.Ratio = [Math]::Clamp($percent / 100.0, 0.0, 1.0)
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
@@ -110,7 +110,7 @@ class PstuiGauge : PstuiWidget {
         $buffer.SetStyle($inner, $this.GaugeStyle)
         $r = [Math]::Clamp($this.Ratio, 0.0, 1.0)
         $labelText = if (-not [string]::IsNullOrEmpty($this.Label)) { $this.Label } else { "$([int][Math]::Round($r * 100.0))%" }
-        $labelW = [Math]::Min($inner.Width, [PstuiUnicode]::GetDisplayWidth($labelText))
+        $labelW = [Math]::Min($inner.Width, [PsterminalUiUnicode]::GetDisplayWidth($labelText))
         $labelCol = $inner.Left() + [int][Math]::Floor(($inner.Width - $labelW) / 2.0)
         $labelRow = $inner.Top() + [int][Math]::Floor($inner.Height / 2.0)
 
@@ -121,7 +121,7 @@ class PstuiGauge : PstuiWidget {
         else {
             $inner.Left() + [int][Math]::Round($filledWidth)
         }
-        $fractions = [PstuiSymbols]::GetHorizontalBlockFractions($this.UseUnicode)
+        $fractions = [PsterminalUiSymbols]::GetHorizontalBlockFractions($this.UseUnicode)
         $fullSym = if ($this.UseUnicode) { '█' } else { '█' }
 
         for ($y = $inner.Top(); $y -lt $inner.Bottom(); $y++) {
@@ -141,15 +141,15 @@ class PstuiGauge : PstuiWidget {
 
         # Render centered label, inverting fg/bg over filled cells for crisp contrast
         $curX = $labelCol
-        foreach ($g in [PstuiUnicode]::GetGraphemes($labelText)) {
-            $gw = [Math]::Max(1, [PstuiUnicode]::GetGraphemeWidth($g))
+        foreach ($g in [PsterminalUiUnicode]::GetGraphemes($labelText)) {
+            $gw = [Math]::Max(1, [PsterminalUiUnicode]::GetGraphemeWidth($g))
             if (($curX + $gw) -gt $inner.Right()) { break }
             $cell = $buffer.TryGetCell($curX, $labelRow)
             if ($null -ne $cell) {
                 $null = $cell.SetSymbol($g)
                 if ($curX -lt $endX) {
                     # Swap fg/bg inside filled region if colors are defined, or apply reversed modifier
-                    $null = $cell.SetStyle([PstuiStyle]::Default().WithModifier([PstuiModifier]::Reversed))
+                    $null = $cell.SetStyle([PsterminalUiStyle]::Default().WithModifier([PsterminalUiModifier]::Reversed))
                 }
             }
             $curX += $gw

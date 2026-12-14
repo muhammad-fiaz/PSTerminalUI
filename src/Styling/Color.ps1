@@ -1,7 +1,7 @@
 # Terminal color representation, parsing, SGR conversion, and capability downsampling
 
-class PstuiColor {
-    [PstuiColorKind]$Kind
+class PsterminalUiColor {
+    [PsterminalUiColorKind]$Kind
     [byte]$Index
     [byte]$R
     [byte]$G
@@ -27,17 +27,17 @@ class PstuiColor {
     )
 
     hidden static [int[]]$CubeSteps = @(0, 95, 135, 175, 215, 255)
-    hidden static [PstuiColor]$ResetSingleton = [PstuiColor]::new([PstuiColorKind]::Reset)
+    hidden static [PsterminalUiColor]$ResetSingleton = [PsterminalUiColor]::new([PsterminalUiColorKind]::Reset)
 
-    PstuiColor() {
-        $this.Kind = [PstuiColorKind]::Reset
+    PsterminalUiColor() {
+        $this.Kind = [PsterminalUiColorKind]::Reset
         $this.Index = 0
         $this.R = 0
         $this.G = 0
         $this.B = 0
     }
 
-    PstuiColor([PstuiColorKind]$kind) {
+    PsterminalUiColor([PsterminalUiColorKind]$kind) {
         $this.Kind = $kind
         $this.Index = 0
         $this.R = 0
@@ -45,32 +45,32 @@ class PstuiColor {
         $this.B = 0
     }
 
-    static [PstuiColor] Reset() {
-        return [PstuiColor]::ResetSingleton
+    static [PsterminalUiColor] Reset() {
+        return [PsterminalUiColor]::ResetSingleton
     }
 
-    static [PstuiColor] Named([PstuiColorKind]$kind) {
-        if ($kind -eq [PstuiColorKind]::Indexed -or $kind -eq [PstuiColorKind]::Rgb) {
+    static [PsterminalUiColor] Named([PsterminalUiColorKind]$kind) {
+        if ($kind -eq [PsterminalUiColorKind]::Indexed -or $kind -eq [PsterminalUiColorKind]::Rgb) {
             throw [System.ArgumentException]::new("Use Indexed() or Rgb() for non-named colors.")
         }
-        return [PstuiColor]::new($kind)
+        return [PsterminalUiColor]::new($kind)
     }
 
-    static [PstuiColor] Indexed([byte]$index) {
-        $c = [PstuiColor]::new([PstuiColorKind]::Indexed)
+    static [PsterminalUiColor] Indexed([byte]$index) {
+        $c = [PsterminalUiColor]::new([PsterminalUiColorKind]::Indexed)
         $c.Index = $index
         return $c
     }
 
-    static [PstuiColor] Rgb([byte]$r, [byte]$g, [byte]$b) {
-        $c = [PstuiColor]::new([PstuiColorKind]::Rgb)
+    static [PsterminalUiColor] Rgb([byte]$r, [byte]$g, [byte]$b) {
+        $c = [PsterminalUiColor]::new([PsterminalUiColorKind]::Rgb)
         $c.R = $r
         $c.G = $g
         $c.B = $b
         return $c
     }
 
-    static [PstuiColor] FromHex([string]$hex) {
+    static [PsterminalUiColor] FromHex([string]$hex) {
         if ([string]::IsNullOrWhiteSpace($hex)) {
             throw [System.ArgumentException]::new('Hex color string cannot be empty.')
         }
@@ -84,26 +84,26 @@ class PstuiColor {
         $red = [System.Convert]::ToByte($trimmed.Substring(0, 2), 16)
         $green = [System.Convert]::ToByte($trimmed.Substring(2, 2), 16)
         $blue = [System.Convert]::ToByte($trimmed.Substring(4, 2), 16)
-        return [PstuiColor]::Rgb($red, $green, $blue)
+        return [PsterminalUiColor]::Rgb($red, $green, $blue)
     }
 
-    static [PstuiColor] Parse([string]$value) {
+    static [PsterminalUiColor] Parse([string]$value) {
         if ([string]::IsNullOrWhiteSpace($value)) {
-            return [PstuiColor]::Reset()
+            return [PsterminalUiColor]::Reset()
         }
         $trimmed = $value.Trim()
         if ($trimmed.StartsWith('#')) {
-            return [PstuiColor]::FromHex($trimmed)
+            return [PsterminalUiColor]::FromHex($trimmed)
         }
         if ($trimmed -match '^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$') {
             $red = [Math]::Clamp([int]$Matches[1], 0, 255)
             $green = [Math]::Clamp([int]$Matches[2], 0, 255)
             $blue = [Math]::Clamp([int]$Matches[3], 0, 255)
-            return [PstuiColor]::Rgb([byte]$red, [byte]$green, [byte]$blue)
+            return [PsterminalUiColor]::Rgb([byte]$red, [byte]$green, [byte]$blue)
         }
         $idx = 0
         if ([int]::TryParse($trimmed, [ref]$idx) -and $idx -ge 0 -and $idx -le 255) {
-            return [PstuiColor]::Indexed([byte]$idx)
+            return [PsterminalUiColor]::Indexed([byte]$idx)
         }
 
         $normalized = $trimmed.ToLowerInvariant().Replace(' ', '').Replace('-', '').Replace('_', '')
@@ -111,39 +111,39 @@ class PstuiColor {
         $normalized = $normalized.Replace('lightblack', 'darkgray').Replace('lightwhite', 'white')
 
         $map = @{
-            'reset'        = [PstuiColorKind]::Reset
-            'default'      = [PstuiColorKind]::Reset
-            'black'        = [PstuiColorKind]::Black
-            'red'          = [PstuiColorKind]::Red
-            'green'        = [PstuiColorKind]::Green
-            'yellow'       = [PstuiColorKind]::Yellow
-            'blue'         = [PstuiColorKind]::Blue
-            'magenta'      = [PstuiColorKind]::Magenta
-            'cyan'         = [PstuiColorKind]::Cyan
-            'gray'         = [PstuiColorKind]::Gray
-            'darkgray'     = [PstuiColorKind]::DarkGray
-            'lightred'     = [PstuiColorKind]::LightRed
-            'lightgreen'   = [PstuiColorKind]::LightGreen
-            'lightyellow'  = [PstuiColorKind]::LightYellow
-            'lightblue'    = [PstuiColorKind]::LightBlue
-            'lightmagenta' = [PstuiColorKind]::LightMagenta
-            'lightcyan'    = [PstuiColorKind]::LightCyan
-            'white'        = [PstuiColorKind]::White
+            'reset'        = [PsterminalUiColorKind]::Reset
+            'default'      = [PsterminalUiColorKind]::Reset
+            'black'        = [PsterminalUiColorKind]::Black
+            'red'          = [PsterminalUiColorKind]::Red
+            'green'        = [PsterminalUiColorKind]::Green
+            'yellow'       = [PsterminalUiColorKind]::Yellow
+            'blue'         = [PsterminalUiColorKind]::Blue
+            'magenta'      = [PsterminalUiColorKind]::Magenta
+            'cyan'         = [PsterminalUiColorKind]::Cyan
+            'gray'         = [PsterminalUiColorKind]::Gray
+            'darkgray'     = [PsterminalUiColorKind]::DarkGray
+            'lightred'     = [PsterminalUiColorKind]::LightRed
+            'lightgreen'   = [PsterminalUiColorKind]::LightGreen
+            'lightyellow'  = [PsterminalUiColorKind]::LightYellow
+            'lightblue'    = [PsterminalUiColorKind]::LightBlue
+            'lightmagenta' = [PsterminalUiColorKind]::LightMagenta
+            'lightcyan'    = [PsterminalUiColorKind]::LightCyan
+            'white'        = [PsterminalUiColorKind]::White
         }
         if ($map.ContainsKey($normalized)) {
-            return [PstuiColor]::Named($map[$normalized])
+            return [PsterminalUiColor]::Named($map[$normalized])
         }
         throw [System.FormatException]::new("Unable to parse color '$value'.")
     }
 
     hidden [int[]] ToApproximateRgb() {
-        if ($this.Kind -eq [PstuiColorKind]::Rgb) {
+        if ($this.Kind -eq [PsterminalUiColorKind]::Rgb) {
             return @([int]$this.R, [int]$this.G, [int]$this.B)
         }
-        if ($this.Kind -eq [PstuiColorKind]::Indexed) {
+        if ($this.Kind -eq [PsterminalUiColorKind]::Indexed) {
             $i = [int]$this.Index
             if ($i -lt 16) {
-                return [PstuiColor]::Ansi16Rgb[$i]
+                return [PsterminalUiColor]::Ansi16Rgb[$i]
             }
             if ($i -lt 232) {
                 $c = $i - 16
@@ -151,9 +151,9 @@ class PstuiColor {
                 $gi = [int][Math]::Floor(($c % 36) / 6)
                 $bi = $c % 6
                 return @(
-                    [PstuiColor]::CubeSteps[$ri],
-                    [PstuiColor]::CubeSteps[$gi],
-                    [PstuiColor]::CubeSteps[$bi]
+                    [PsterminalUiColor]::CubeSteps[$ri],
+                    [PsterminalUiColor]::CubeSteps[$gi],
+                    [PsterminalUiColor]::CubeSteps[$bi]
                 )
             }
             $gray = 8 + ($i - 232) * 10
@@ -161,7 +161,7 @@ class PstuiColor {
         }
         $k = [int]$this.Kind
         if ($k -ge 1 -and $k -le 16) {
-            return [PstuiColor]::Ansi16Rgb[$k - 1]
+            return [PsterminalUiColor]::Ansi16Rgb[$k - 1]
         }
         return @(0, 0, 0)
     }
@@ -175,7 +175,7 @@ class PstuiColor {
             $best = 0
             $bestD = [int]::MaxValue
             for ($i = 0; $i -lt 6; $i++) {
-                $d = [Math]::Abs($v - [PstuiColor]::CubeSteps[$i])
+                $d = [Math]::Abs($v - [PsterminalUiColor]::CubeSteps[$i])
                 if ($d -lt $bestD) {
                     $bestD = $d
                     $best = $i
@@ -186,9 +186,9 @@ class PstuiColor {
         $ri = & $nearestStep $r
         $gi = & $nearestStep $g
         $bi = & $nearestStep $b
-        $cr = [PstuiColor]::CubeSteps[$ri]
-        $cg = [PstuiColor]::CubeSteps[$gi]
-        $cb = [PstuiColor]::CubeSteps[$bi]
+        $cr = [PsterminalUiColor]::CubeSteps[$ri]
+        $cg = [PsterminalUiColor]::CubeSteps[$gi]
+        $cb = [PsterminalUiColor]::CubeSteps[$bi]
         $bestCubeDist = ($r - $cr) * ($r - $cr) + ($g - $cg) * ($g - $cg) + ($b - $cb) * ($b - $cb)
         $bestCubeIdx = 16 + 36 * $ri + 6 * $gi + $bi
 
@@ -204,11 +204,11 @@ class PstuiColor {
         return [byte]$bestCubeIdx
     }
 
-    hidden static [PstuiColorKind] RgbToAnsi16([int]$r, [int]$g, [int]$b) {
+    hidden static [PsterminalUiColorKind] RgbToAnsi16([int]$r, [int]$g, [int]$b) {
         $bestIdx = 0
         $bestDist = [int]::MaxValue
         for ($i = 0; $i -lt 16; $i++) {
-            $rgb = [PstuiColor]::Ansi16Rgb[$i]
+            $rgb = [PsterminalUiColor]::Ansi16Rgb[$i]
             $dr = $r - $rgb[0]
             $dg = $g - $rgb[1]
             $db = $b - $rgb[2]
@@ -218,85 +218,85 @@ class PstuiColor {
                 $bestIdx = $i
             }
         }
-        return [PstuiColorKind]($bestIdx + 1)
+        return [PsterminalUiColorKind]($bestIdx + 1)
     }
 
-    [PstuiColor] ResolveForDepth([PstuiColorDepth]$depth) {
-        if ($this.Kind -eq [PstuiColorKind]::Reset -or $depth -eq [PstuiColorDepth]::None) {
-            return [PstuiColor]::Reset()
+    [PsterminalUiColor] ResolveForDepth([PsterminalUiColorDepth]$depth) {
+        if ($this.Kind -eq [PsterminalUiColorKind]::Reset -or $depth -eq [PsterminalUiColorDepth]::None) {
+            return [PsterminalUiColor]::Reset()
         }
-        if ($depth -eq [PstuiColorDepth]::TrueColor) {
+        if ($depth -eq [PsterminalUiColorDepth]::TrueColor) {
             return $this
         }
-        if ($depth -eq [PstuiColorDepth]::Ansi256) {
-            if ($this.Kind -eq [PstuiColorKind]::Rgb) {
-                return [PstuiColor]::Indexed([PstuiColor]::RgbToXterm256($this.R, $this.G, $this.B))
+        if ($depth -eq [PsterminalUiColorDepth]::Ansi256) {
+            if ($this.Kind -eq [PsterminalUiColorKind]::Rgb) {
+                return [PsterminalUiColor]::Indexed([PsterminalUiColor]::RgbToXterm256($this.R, $this.G, $this.B))
             }
             return $this
         }
         # Ansi16
-        if ($this.Kind -eq [PstuiColorKind]::Rgb -or $this.Kind -eq [PstuiColorKind]::Indexed) {
+        if ($this.Kind -eq [PsterminalUiColorKind]::Rgb -or $this.Kind -eq [PsterminalUiColorKind]::Indexed) {
             $rgb = $this.ToApproximateRgb()
-            return [PstuiColor]::Named([PstuiColor]::RgbToAnsi16($rgb[0], $rgb[1], $rgb[2]))
+            return [PsterminalUiColor]::Named([PsterminalUiColor]::RgbToAnsi16($rgb[0], $rgb[1], $rgb[2]))
         }
         return $this
     }
 
     [string] ToFgSgr() {
         switch ($this.Kind) {
-            ([PstuiColorKind]::Reset) { return '39' }
-            ([PstuiColorKind]::Black) { return '30' }
-            ([PstuiColorKind]::Red) { return '31' }
-            ([PstuiColorKind]::Green) { return '32' }
-            ([PstuiColorKind]::Yellow) { return '33' }
-            ([PstuiColorKind]::Blue) { return '34' }
-            ([PstuiColorKind]::Magenta) { return '35' }
-            ([PstuiColorKind]::Cyan) { return '36' }
-            ([PstuiColorKind]::Gray) { return '37' }
-            ([PstuiColorKind]::DarkGray) { return '90' }
-            ([PstuiColorKind]::LightRed) { return '91' }
-            ([PstuiColorKind]::LightGreen) { return '92' }
-            ([PstuiColorKind]::LightYellow) { return '93' }
-            ([PstuiColorKind]::LightBlue) { return '94' }
-            ([PstuiColorKind]::LightMagenta) { return '95' }
-            ([PstuiColorKind]::LightCyan) { return '96' }
-            ([PstuiColorKind]::White) { return '97' }
-            ([PstuiColorKind]::Indexed) { return "38;5;$($this.Index)" }
-            ([PstuiColorKind]::Rgb) { return "38;2;$($this.R);$($this.G);$($this.B)" }
+            ([PsterminalUiColorKind]::Reset) { return '39' }
+            ([PsterminalUiColorKind]::Black) { return '30' }
+            ([PsterminalUiColorKind]::Red) { return '31' }
+            ([PsterminalUiColorKind]::Green) { return '32' }
+            ([PsterminalUiColorKind]::Yellow) { return '33' }
+            ([PsterminalUiColorKind]::Blue) { return '34' }
+            ([PsterminalUiColorKind]::Magenta) { return '35' }
+            ([PsterminalUiColorKind]::Cyan) { return '36' }
+            ([PsterminalUiColorKind]::Gray) { return '37' }
+            ([PsterminalUiColorKind]::DarkGray) { return '90' }
+            ([PsterminalUiColorKind]::LightRed) { return '91' }
+            ([PsterminalUiColorKind]::LightGreen) { return '92' }
+            ([PsterminalUiColorKind]::LightYellow) { return '93' }
+            ([PsterminalUiColorKind]::LightBlue) { return '94' }
+            ([PsterminalUiColorKind]::LightMagenta) { return '95' }
+            ([PsterminalUiColorKind]::LightCyan) { return '96' }
+            ([PsterminalUiColorKind]::White) { return '97' }
+            ([PsterminalUiColorKind]::Indexed) { return "38;5;$($this.Index)" }
+            ([PsterminalUiColorKind]::Rgb) { return "38;2;$($this.R);$($this.G);$($this.B)" }
         }
         return '39'
     }
 
     [string] ToBgSgr() {
         switch ($this.Kind) {
-            ([PstuiColorKind]::Reset) { return '49' }
-            ([PstuiColorKind]::Black) { return '40' }
-            ([PstuiColorKind]::Red) { return '41' }
-            ([PstuiColorKind]::Green) { return '42' }
-            ([PstuiColorKind]::Yellow) { return '43' }
-            ([PstuiColorKind]::Blue) { return '44' }
-            ([PstuiColorKind]::Magenta) { return '45' }
-            ([PstuiColorKind]::Cyan) { return '46' }
-            ([PstuiColorKind]::Gray) { return '47' }
-            ([PstuiColorKind]::DarkGray) { return '100' }
-            ([PstuiColorKind]::LightRed) { return '101' }
-            ([PstuiColorKind]::LightGreen) { return '102' }
-            ([PstuiColorKind]::LightYellow) { return '103' }
-            ([PstuiColorKind]::LightBlue) { return '104' }
-            ([PstuiColorKind]::LightMagenta) { return '105' }
-            ([PstuiColorKind]::LightCyan) { return '106' }
-            ([PstuiColorKind]::White) { return '107' }
-            ([PstuiColorKind]::Indexed) { return "48;5;$($this.Index)" }
-            ([PstuiColorKind]::Rgb) { return "48;2;$($this.R);$($this.G);$($this.B)" }
+            ([PsterminalUiColorKind]::Reset) { return '49' }
+            ([PsterminalUiColorKind]::Black) { return '40' }
+            ([PsterminalUiColorKind]::Red) { return '41' }
+            ([PsterminalUiColorKind]::Green) { return '42' }
+            ([PsterminalUiColorKind]::Yellow) { return '43' }
+            ([PsterminalUiColorKind]::Blue) { return '44' }
+            ([PsterminalUiColorKind]::Magenta) { return '45' }
+            ([PsterminalUiColorKind]::Cyan) { return '46' }
+            ([PsterminalUiColorKind]::Gray) { return '47' }
+            ([PsterminalUiColorKind]::DarkGray) { return '100' }
+            ([PsterminalUiColorKind]::LightRed) { return '101' }
+            ([PsterminalUiColorKind]::LightGreen) { return '102' }
+            ([PsterminalUiColorKind]::LightYellow) { return '103' }
+            ([PsterminalUiColorKind]::LightBlue) { return '104' }
+            ([PsterminalUiColorKind]::LightMagenta) { return '105' }
+            ([PsterminalUiColorKind]::LightCyan) { return '106' }
+            ([PsterminalUiColorKind]::White) { return '107' }
+            ([PsterminalUiColorKind]::Indexed) { return "48;5;$($this.Index)" }
+            ([PsterminalUiColorKind]::Rgb) { return "48;2;$($this.R);$($this.G);$($this.B)" }
         }
         return '49'
     }
 
     [string] ToUnderlineSgr() {
         switch ($this.Kind) {
-            ([PstuiColorKind]::Reset) { return '59' }
-            ([PstuiColorKind]::Indexed) { return "58;5;$($this.Index)" }
-            ([PstuiColorKind]::Rgb) { return "58;2;$($this.R);$($this.G);$($this.B)" }
+            ([PsterminalUiColorKind]::Reset) { return '59' }
+            ([PsterminalUiColorKind]::Indexed) { return "58;5;$($this.Index)" }
+            ([PsterminalUiColorKind]::Rgb) { return "58;2;$($this.R);$($this.G);$($this.B)" }
             default {
                 $rgb = $this.ToApproximateRgb()
                 return "58;2;$($rgb[0]);$($rgb[1]);$($rgb[2])"
@@ -306,10 +306,10 @@ class PstuiColor {
     }
 
     [bool] Equals([object]$other) {
-        if ($other -isnot [PstuiColor]) { return $false }
+        if ($other -isnot [PsterminalUiColor]) { return $false }
         if ($this.Kind -ne $other.Kind) { return $false }
-        if ($this.Kind -eq [PstuiColorKind]::Indexed) { return $this.Index -eq $other.Index }
-        if ($this.Kind -eq [PstuiColorKind]::Rgb) {
+        if ($this.Kind -eq [PsterminalUiColorKind]::Indexed) { return $this.Index -eq $other.Index }
+        if ($this.Kind -eq [PsterminalUiColorKind]::Rgb) {
             return $this.R -eq $other.R -and $this.G -eq $other.G -and $this.B -eq $other.B
         }
         return $true
@@ -320,8 +320,8 @@ class PstuiColor {
     }
 
     [string] ToString() {
-        if ($this.Kind -eq [PstuiColorKind]::Indexed) { return "Indexed($($this.Index))" }
-        if ($this.Kind -eq [PstuiColorKind]::Rgb) { return ("#{0:X2}{1:X2}{2:X2}" -f $this.R, $this.G, $this.B) }
+        if ($this.Kind -eq [PsterminalUiColorKind]::Indexed) { return "Indexed($($this.Index))" }
+        if ($this.Kind -eq [PsterminalUiColorKind]::Rgb) { return ("#{0:X2}{1:X2}{2:X2}" -f $this.R, $this.G, $this.B) }
         return $this.Kind.ToString()
     }
 }

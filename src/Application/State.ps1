@@ -1,10 +1,10 @@
 # Stateful widget state containers and notification queue
 
-class PstuiListState {
+class PsterminalUiListState {
     [Nullable[int]]$Selected
     [int]$Offset
 
-    PstuiListState() {
+    PsterminalUiListState() {
         $this.Selected = $null
         $this.Offset = 0
     }
@@ -35,12 +35,12 @@ class PstuiListState {
     }
 }
 
-class PstuiTableState {
+class PsterminalUiTableState {
     [Nullable[int]]$SelectedRow
     [Nullable[int]]$SelectedColumn
     [int]$Offset
 
-    PstuiTableState() {
+    PsterminalUiTableState() {
         $this.SelectedRow = $null
         $this.SelectedColumn = $null
         $this.Offset = 0
@@ -69,18 +69,18 @@ class PstuiTableState {
     }
 }
 
-class PstuiScrollbarState {
+class PsterminalUiScrollbarState {
     [int]$ContentLength
     [int]$Position
     [int]$ViewportContentLength
 
-    PstuiScrollbarState() {
+    PsterminalUiScrollbarState() {
         $this.ContentLength = 0
         $this.Position = 0
         $this.ViewportContentLength = 0
     }
 
-    PstuiScrollbarState([int]$contentLength) {
+    PsterminalUiScrollbarState([int]$contentLength) {
         $this.ContentLength = [Math]::Max(0, $contentLength)
         $this.Position = 0
         $this.ViewportContentLength = 0
@@ -110,22 +110,22 @@ class PstuiScrollbarState {
     }
 }
 
-class PstuiTextInputState {
+class PsterminalUiTextInputState {
     [string]$Text
     [int]$CursorIndex
     [int]$ScrollOffset
     [string]$ValidationError
 
-    PstuiTextInputState() {
+    PsterminalUiTextInputState() {
         $this.Text = ''
         $this.CursorIndex = 0
         $this.ScrollOffset = 0
         $this.ValidationError = ''
     }
 
-    PstuiTextInputState([string]$initialText) {
+    PsterminalUiTextInputState([string]$initialText) {
         $this.Text = if ($null -eq $initialText) { '' } else { $initialText }
-        $graphemes = [PstuiUnicode]::GetGraphemes($this.Text)
+        $graphemes = [PsterminalUiUnicode]::GetGraphemes($this.Text)
         $this.CursorIndex = $graphemes.Count
         $this.ScrollOffset = 0
         $this.ValidationError = ''
@@ -135,8 +135,8 @@ class PstuiTextInputState {
         if ([string]::IsNullOrEmpty($value)) { return }
         $clean = $value -replace "(`r`n|`n|`r)", ''
         if ($clean.Length -eq 0) { return }
-        $graphemes = [PstuiUnicode]::GetGraphemes($this.Text)
-        $added = [PstuiUnicode]::GetGraphemes($clean)
+        $graphemes = [PsterminalUiUnicode]::GetGraphemes($this.Text)
+        $added = [PsterminalUiUnicode]::GetGraphemes($clean)
         $idx = [Math]::Clamp($this.CursorIndex, 0, $graphemes.Count)
         $graphemes.InsertRange($idx, $added)
         $this.Text = [string]::Concat($graphemes)
@@ -145,7 +145,7 @@ class PstuiTextInputState {
 
     [void] Backspace() {
         if ($this.CursorIndex -le 0) { return }
-        $graphemes = [PstuiUnicode]::GetGraphemes($this.Text)
+        $graphemes = [PsterminalUiUnicode]::GetGraphemes($this.Text)
         $idx = [Math]::Clamp($this.CursorIndex, 0, $graphemes.Count)
         if ($idx -gt 0) {
             $graphemes.RemoveAt($idx - 1)
@@ -155,7 +155,7 @@ class PstuiTextInputState {
     }
 
     [void] Delete() {
-        $graphemes = [PstuiUnicode]::GetGraphemes($this.Text)
+        $graphemes = [PsterminalUiUnicode]::GetGraphemes($this.Text)
         $idx = [Math]::Clamp($this.CursorIndex, 0, $graphemes.Count)
         if ($idx -lt $graphemes.Count) {
             $graphemes.RemoveAt($idx)
@@ -168,7 +168,7 @@ class PstuiTextInputState {
     }
 
     [void] MoveRight() {
-        $count = [PstuiUnicode]::GetGraphemes($this.Text).Count
+        $count = [PsterminalUiUnicode]::GetGraphemes($this.Text).Count
         $this.CursorIndex = [Math]::Min($count, $this.CursorIndex + 1)
     }
 
@@ -177,18 +177,18 @@ class PstuiTextInputState {
     }
 
     [void] MoveEnd() {
-        $this.CursorIndex = [PstuiUnicode]::GetGraphemes($this.Text).Count
+        $this.CursorIndex = [PsterminalUiUnicode]::GetGraphemes($this.Text).Count
     }
 }
 
-class PstuiTextAreaState {
+class PsterminalUiTextAreaState {
     [System.Collections.Generic.List[string]]$Lines
     [int]$CursorRow
     [int]$CursorCol
     [int]$ScrollRow
     [int]$ScrollCol
 
-    PstuiTextAreaState() {
+    PsterminalUiTextAreaState() {
         $this.Lines = [System.Collections.Generic.List[string]]::new()
         $this.Lines.Add('')
         $this.CursorRow = 0
@@ -197,7 +197,7 @@ class PstuiTextAreaState {
         $this.ScrollCol = 0
     }
 
-    PstuiTextAreaState([string]$initialText) {
+    PsterminalUiTextAreaState([string]$initialText) {
         $this.Lines = [System.Collections.Generic.List[string]]::new()
         if ([string]::IsNullOrEmpty($initialText)) {
             $this.Lines.Add('')
@@ -222,9 +222,9 @@ class PstuiTextAreaState {
         $normalized = $value.Replace("`r`n", "`n").Replace("`r", "`n")
         $parts = $normalized.Split([char]"`n")
         for ($p = 0; $p -lt $parts.Length; $p++) {
-            $g = [PstuiUnicode]::GetGraphemes($this.Lines[$this.CursorRow])
+            $g = [PsterminalUiUnicode]::GetGraphemes($this.Lines[$this.CursorRow])
             $col = [Math]::Clamp($this.CursorCol, 0, $g.Count)
-            $added = [PstuiUnicode]::GetGraphemes($parts[$p])
+            $added = [PsterminalUiUnicode]::GetGraphemes($parts[$p])
             $g.InsertRange($col, $added)
             $this.Lines[$this.CursorRow] = [string]::Concat($g)
             $this.CursorCol = $col + $added.Count
@@ -235,7 +235,7 @@ class PstuiTextAreaState {
     }
 
     [void] InsertNewline() {
-        $g = [PstuiUnicode]::GetGraphemes($this.Lines[$this.CursorRow])
+        $g = [PsterminalUiUnicode]::GetGraphemes($this.Lines[$this.CursorRow])
         $col = [Math]::Clamp($this.CursorCol, 0, $g.Count)
         $before = [string]::Concat($g.GetRange(0, $col))
         $after = [string]::Concat($g.GetRange($col, $g.Count - $col))
@@ -247,7 +247,7 @@ class PstuiTextAreaState {
 
     [void] Backspace() {
         if ($this.CursorCol -gt 0) {
-            $g = [PstuiUnicode]::GetGraphemes($this.Lines[$this.CursorRow])
+            $g = [PsterminalUiUnicode]::GetGraphemes($this.Lines[$this.CursorRow])
             $col = [Math]::Clamp($this.CursorCol, 0, $g.Count)
             $g.RemoveAt($col - 1)
             $this.Lines[$this.CursorRow] = [string]::Concat($g)
@@ -255,7 +255,7 @@ class PstuiTextAreaState {
         }
         elseif ($this.CursorRow -gt 0) {
             $prevLine = $this.Lines[$this.CursorRow - 1]
-            $prevCount = [PstuiUnicode]::GetGraphemes($prevLine).Count
+            $prevCount = [PsterminalUiUnicode]::GetGraphemes($prevLine).Count
             $this.Lines[$this.CursorRow - 1] = $prevLine + $this.Lines[$this.CursorRow]
             $this.Lines.RemoveAt($this.CursorRow)
             $this.CursorRow--
@@ -264,7 +264,7 @@ class PstuiTextAreaState {
     }
 
     [void] Delete() {
-        $g = [PstuiUnicode]::GetGraphemes($this.Lines[$this.CursorRow])
+        $g = [PsterminalUiUnicode]::GetGraphemes($this.Lines[$this.CursorRow])
         $col = [Math]::Clamp($this.CursorCol, 0, $g.Count)
         if ($col -lt $g.Count) {
             $g.RemoveAt($col)
@@ -279,7 +279,7 @@ class PstuiTextAreaState {
     [void] MoveUp() {
         if ($this.CursorRow -gt 0) {
             $this.CursorRow--
-            $maxC = [PstuiUnicode]::GetGraphemes($this.Lines[$this.CursorRow]).Count
+            $maxC = [PsterminalUiUnicode]::GetGraphemes($this.Lines[$this.CursorRow]).Count
             $this.CursorCol = [Math]::Min($this.CursorCol, $maxC)
         }
     }
@@ -287,7 +287,7 @@ class PstuiTextAreaState {
     [void] MoveDown() {
         if ($this.CursorRow -lt ($this.Lines.Count - 1)) {
             $this.CursorRow++
-            $maxC = [PstuiUnicode]::GetGraphemes($this.Lines[$this.CursorRow]).Count
+            $maxC = [PsterminalUiUnicode]::GetGraphemes($this.Lines[$this.CursorRow]).Count
             $this.CursorCol = [Math]::Min($this.CursorCol, $maxC)
         }
     }
@@ -298,12 +298,12 @@ class PstuiTextAreaState {
         }
         elseif ($this.CursorRow -gt 0) {
             $this.CursorRow--
-            $this.CursorCol = [PstuiUnicode]::GetGraphemes($this.Lines[$this.CursorRow]).Count
+            $this.CursorCol = [PsterminalUiUnicode]::GetGraphemes($this.Lines[$this.CursorRow]).Count
         }
     }
 
     [void] MoveRight() {
-        $maxC = [PstuiUnicode]::GetGraphemes($this.Lines[$this.CursorRow]).Count
+        $maxC = [PsterminalUiUnicode]::GetGraphemes($this.Lines[$this.CursorRow]).Count
         if ($this.CursorCol -lt $maxC) {
             $this.CursorCol++
         }
@@ -314,13 +314,13 @@ class PstuiTextAreaState {
     }
 }
 
-class PstuiDropdownState {
+class PsterminalUiDropdownState {
     [bool]$IsOpen
     [int]$SelectedIndex
     [int]$HighlightedIndex
     [int]$Offset
 
-    PstuiDropdownState() {
+    PsterminalUiDropdownState() {
         $this.IsOpen = $false
         $this.SelectedIndex = 0
         $this.HighlightedIndex = 0
@@ -328,11 +328,11 @@ class PstuiDropdownState {
     }
 }
 
-class PstuiViewportState {
+class PsterminalUiViewportState {
     [int]$OffsetX
     [int]$OffsetY
 
-    PstuiViewportState() {
+    PsterminalUiViewportState() {
         $this.OffsetX = 0
         $this.OffsetY = 0
     }
@@ -343,14 +343,14 @@ class PstuiViewportState {
     }
 }
 
-class PstuiNotificationItem {
+class PsterminalUiNotificationItem {
     [string]$Title
     [string]$Message
-    [PstuiStatusLevel]$Level
+    [PsterminalUiStatusLevel]$Level
     [System.DateTimeOffset]$CreatedAt
     [double]$DurationSeconds
 
-    PstuiNotificationItem([string]$title, [string]$message, [PstuiStatusLevel]$level, [double]$durationSeconds) {
+    PsterminalUiNotificationItem([string]$title, [string]$message, [PsterminalUiStatusLevel]$level, [double]$durationSeconds) {
         $this.Title = $title
         $this.Message = $message
         $this.Level = $level

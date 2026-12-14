@@ -1,8 +1,8 @@
 ---
 title: Focus Management
-description: Focus rings, Tab/Shift+Tab traversal, programmatic focus selection, and modal focus trapping via PstuiFocusManager.
+description: Focus rings, Tab/Shift+Tab traversal, programmatic focus selection, and modal focus trapping via PsterminalUiFocusManager.
 keywords:
-  - PstuiFocusManager
+  - PsterminalUiFocusManager
   - Tab focus navigation
   - modal focus trap
   - accessible terminal focus
@@ -10,7 +10,7 @@ keywords:
 
 # Focus Management
 
-`PstuiFocusManager` maintains an ordered list of focusable component IDs and handles `Tab` / `Shift+Tab` (`BackTab`) transitions automatically.
+`PsterminalUiFocusManager` maintains an ordered list of focusable component IDs and handles `Tab` / `Shift+Tab` (`BackTab`) transitions automatically.
 
 ## Configuring Focus Order
 

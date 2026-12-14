@@ -1,11 +1,11 @@
 # Focus ring and modal focus trapping manager
 
-class PstuiFocusManager {
+class PsterminalUiFocusManager {
     [System.Collections.Generic.List[string]]$RegisteredIds
     [string]$FocusedId
     hidden [System.Collections.Generic.Stack[hashtable]]$TrapStack
 
-    PstuiFocusManager() {
+    PsterminalUiFocusManager() {
         $this.RegisteredIds = [System.Collections.Generic.List[string]]::new()
         $this.FocusedId = ''
         $this.TrapStack = [System.Collections.Generic.Stack[hashtable]]::new()
@@ -123,13 +123,13 @@ class PstuiFocusManager {
         return $this.FocusedId
     }
 
-    [bool] HandleFocusKey([PstuiKeyEvent]$keyEvent) {
+    [bool] HandleFocusKey([PsterminalUiKeyEvent]$keyEvent) {
         if ($null -eq $keyEvent) { return $false }
-        if ($keyEvent.Key -eq [PstuiKey]::Tab -and (-not $keyEvent.HasShift())) {
+        if ($keyEvent.Key -eq [PsterminalUiKey]::Tab -and (-not $keyEvent.HasShift())) {
             $null = $this.FocusNext()
             return $true
         }
-        if ($keyEvent.Key -eq [PstuiKey]::BackTab -or ($keyEvent.Key -eq [PstuiKey]::Tab -and $keyEvent.HasShift())) {
+        if ($keyEvent.Key -eq [PsterminalUiKey]::BackTab -or ($keyEvent.Key -eq [PsterminalUiKey]::Tab -and $keyEvent.HasShift())) {
             $null = $this.FocusPrevious()
             return $true
         }

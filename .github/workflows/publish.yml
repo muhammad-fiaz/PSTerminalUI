@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   publish:
-    name: Validate and Publish PSTUI
+    name: Validate and Publish PSTerminalUI
     runs-on: windows-latest
     defaults:
       run:
@@ -43,8 +43,8 @@ jobs:
           $ErrorActionPreference = 'Stop'
           Set-StrictMode -Version Latest
           $moduleRoot = (Resolve-Path -LiteralPath '.').Path
-          $manifestPath = Join-Path $moduleRoot 'PSTUI.psd1'
-          $rootModulePath = Join-Path $moduleRoot 'PSTUI.psm1'
+          $manifestPath = Join-Path $moduleRoot 'PSTerminalUI.psd1'
+          $rootModulePath = Join-Path $moduleRoot 'PSTerminalUI.psm1'
           $srcPath = Join-Path $moduleRoot 'src'
           foreach ($requiredPath in @($manifestPath, $rootModulePath, $srcPath)) {
             if (-not (Test-Path -LiteralPath $requiredPath)) {
@@ -78,31 +78,31 @@ jobs:
           if (-not [System.Management.Automation.SemanticVersion]::TryParse($normalizedTag, [ref]$parsedReleaseVersion)) {
             throw "Release tag '$rawTag' is not a valid semantic version (expected e.g. '0.1.0' or 'v0.1.0')."
           }
-          $manifestData = Import-PowerShellDataFile -Path './PSTUI.psd1'
+          $manifestData = Import-PowerShellDataFile -Path './PSTerminalUI.psd1'
           $manifestVersionRaw = [string]$manifestData.ModuleVersion
           $parsedManifestVersion = $null
           if (-not [System.Management.Automation.SemanticVersion]::TryParse($manifestVersionRaw, [ref]$parsedManifestVersion)) {
-            throw "PSTUI.psd1 ModuleVersion '$manifestVersionRaw' is not a valid semantic version."
+            throw "PSTerminalUI.psd1 ModuleVersion '$manifestVersionRaw' is not a valid semantic version."
           }
           if ($parsedReleaseVersion -ne $parsedManifestVersion) {
-            throw "Release tag '$rawTag' (normalized: '$parsedReleaseVersion') does not match PSTUI.psd1 ModuleVersion '$parsedManifestVersion'."
+            throw "Release tag '$rawTag' (normalized: '$parsedReleaseVersion') does not match PSTerminalUI.psd1 ModuleVersion '$parsedManifestVersion'."
           }
-          Write-Host "Release tag '$rawTag' matches PSTUI.psd1 ModuleVersion '$parsedManifestVersion'."
+          Write-Host "Release tag '$rawTag' matches PSTerminalUI.psd1 ModuleVersion '$parsedManifestVersion'."
 
       - name: Validate module manifest and metadata
         run: |
           $ErrorActionPreference = 'Stop'
           Set-StrictMode -Version Latest
-          $manifest = Test-ModuleManifest -Path './PSTUI.psd1' -ErrorAction Stop
+          $manifest = Test-ModuleManifest -Path './PSTerminalUI.psd1' -ErrorAction Stop
           Write-Host "Validated manifest: $($manifest.Name) v$($manifest.Version) (PS $($manifest.PowerShellVersion)+)"
 
       - name: Import and validate module
         run: |
           $ErrorActionPreference = 'Stop'
           Set-StrictMode -Version Latest
-          Import-Module './PSTUI.psd1' -Force -ErrorAction Stop
-          $commands = @(Get-Command -Module PSTUI)
-          Write-Host "Imported PSTUI with $($commands.Count) exported command(s)."
+          Import-Module './PSTerminalUI.psd1' -Force -ErrorAction Stop
+          $commands = @(Get-Command -Module PSTerminalUI)
+          Write-Host "Imported PSTerminalUI with $($commands.Count) exported command(s)."
           if ($commands.Count -lt 70) {
             throw "Expected at least 70 exported commands, found $($commands.Count)."
           }
@@ -122,7 +122,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           Set-StrictMode -Version Latest
           $issues = @()
-          foreach ($target in @('./PSTUI.psd1', './PSTUI.psm1', './src', './examples')) {
+          foreach ($target in @('./PSTerminalUI.psd1', './PSTerminalUI.psm1', './src', './examples')) {
             $res = Invoke-ScriptAnalyzer -Path $target -Recurse -Settings './PSScriptAnalyzerSettings.psd1' |
               Where-Object { $_.RuleName -ne 'TypeNotFound' }
             if ($res) { $issues += $res }
@@ -133,35 +133,35 @@ jobs:
           }
           Write-Host 'PSScriptAnalyzer passed with 0 blocking issues.'
 
-      - name: Publish PSTUI to PowerShell Gallery
+      - name: Publish PSTerminalUI to PowerShell Gallery
         run: |
           $ErrorActionPreference = 'Stop'
           Set-StrictMode -Version Latest
-          $manifest = Test-ModuleManifest -Path './PSTUI.psd1' -ErrorAction Stop
+          $manifest = Test-ModuleManifest -Path './PSTerminalUI.psd1' -ErrorAction Stop
           $targetVersion = $manifest.Version.ToString()
 
-          $existing = Find-Module -Name 'PSTUI' -Repository 'PSGallery' -RequiredVersion $targetVersion -ErrorAction SilentlyContinue
+          $existing = Find-Module -Name 'PSTerminalUI' -Repository 'PSGallery' -RequiredVersion $targetVersion -ErrorAction SilentlyContinue
           if ($null -ne $existing) {
-            throw "PSTUI version '$targetVersion' is already published on PowerShell Gallery. Gallery versions are immutable and cannot be overwritten."
+            throw "PSTerminalUI version '$targetVersion' is already published on PowerShell Gallery. Gallery versions are immutable and cannot be overwritten."
           }
 
-          $stagingRoot = Join-Path $env:RUNNER_TEMP 'pstui-publish'
-          $publishPath = Join-Path $stagingRoot 'PSTUI'
+          $stagingRoot = Join-Path $env:RUNNER_TEMP 'psterminalui-publish'
+          $publishPath = Join-Path $stagingRoot 'PSTerminalUI'
           if (Test-Path -LiteralPath $stagingRoot) {
             Remove-Item -LiteralPath $stagingRoot -Recurse -Force
           }
           $null = New-Item -ItemType Directory -Path $publishPath -Force
 
-          foreach ($item in @('PSTUI.psd1', 'PSTUI.psm1', 'LICENSE', 'README.md')) {
+          foreach ($item in @('PSTerminalUI.psd1', 'PSTerminalUI.psm1', 'LICENSE', 'README.md')) {
             Copy-Item -LiteralPath (Join-Path '.' $item) -Destination $publishPath -Force
           }
           Copy-Item -LiteralPath './src' -Destination (Join-Path $publishPath 'src') -Recurse -Force
 
-          Write-Host "Publishing PSTUI v$targetVersion from staged module directory: $publishPath"
+          Write-Host "Publishing PSTerminalUI v$targetVersion from staged module directory: $publishPath"
           Publish-Module `
             -Path $publishPath `
             -Repository 'PSGallery' `
             -NuGetApiKey $env:PSGALLERY_API_KEY `
             -Verbose `
             -ErrorAction Stop
-          Write-Host "Successfully published PSTUI v$targetVersion to PowerShell Gallery."
+          Write-Host "Successfully published PSTerminalUI v$targetVersion to PowerShell Gallery."

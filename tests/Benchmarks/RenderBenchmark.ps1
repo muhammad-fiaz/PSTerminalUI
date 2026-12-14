@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Repeatable performance benchmark for PSTUI buffer, diff, layout, ANSI encoding, and widget rendering.
+    Repeatable performance benchmark for PSTerminalUI buffer, diff, layout, ANSI encoding, and widget rendering.
 .PARAMETER Iterations
     Number of benchmark iterations per workload (default: 100).
 .PARAMETER Width
@@ -26,9 +26,9 @@ param(
 )
 
 $repoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-Import-Module (Join-Path $repoRoot 'PSTUI.psd1') -Force
+Import-Module (Join-Path $repoRoot 'PSTerminalUI.psd1') -Force
 
-function Measure-PSTUIBenchmark {
+function Measure-PSTerminalUIBenchmark {
     param(
         [string]$Name,
         [int]$Count,
@@ -55,75 +55,75 @@ function Measure-PSTUIBenchmark {
 }
 
 $results = [System.Collections.Generic.List[object]]::new()
-$area = New-PSTUIRect -X 0 -Y 0 -Width $Width -Height $Height
-$style = New-PSTUIStyle -Foreground Cyan -Background '#0F172A' -Bold
+$area = New-PSTerminalUIRect -X 0 -Y 0 -Width $Width -Height $Height
+$style = New-PSTerminalUIStyle -Foreground Cyan -Background '#0F172A' -Bold
 
 # 1. Buffer ASCII SetStringN across rows
-$bufAscii = New-PSTUIBuffer -Area $area
+$bufAscii = New-PSTerminalUIBuffer -Area $area
 $sampleAscii = ('X' * [Math]::Min($Width, 100))
-$results.Add((Measure-PSTUIBenchmark -Name "Buffer SetStringN ASCII (${Width}x${Height})" -Count $Iterations -Work {
+$results.Add((Measure-PSTerminalUIBenchmark -Name "Buffer SetStringN ASCII (${Width}x${Height})" -Count $Iterations -Work {
     for ($r = 0; $r -lt $Height; $r++) {
         $null = $bufAscii.SetStringN(0, $r, $sampleAscii, $Width, $style)
     }
 }))
 
 # 2. Buffer Diff: 0% changed (idle frame)
-$bufA = New-PSTUIBuffer -Area $area
-$bufB = New-PSTUIBuffer -Area $area
+$bufA = New-PSTerminalUIBuffer -Area $area
+$bufB = New-PSTerminalUIBuffer -Area $area
 for ($r = 0; $r -lt $Height; $r++) {
     $null = $bufA.SetStringN(0, $r, "Row $r payload text benchmark line", $Width, $style)
     $null = $bufB.SetStringN(0, $r, "Row $r payload text benchmark line", $Width, $style)
 }
-$results.Add((Measure-PSTUIBenchmark -Name "Buffer Diff 0% dirty (${Width}x${Height})" -Count $Iterations -Work {
+$results.Add((Measure-PSTerminalUIBenchmark -Name "Buffer Diff 0% dirty (${Width}x${Height})" -Count $Iterations -Work {
     $null = $bufA.Diff($bufB)
 }))
 
 # 3. Buffer Diff: 10% rows dirty + ANSI batch encode
-$bufDirty = New-PSTUIBuffer -Area $area
+$bufDirty = New-PSTerminalUIBuffer -Area $area
 for ($r = 0; $r -lt $Height; $r++) {
     $txt = if (($r % 10) -eq 0) { "Row $r UPDATED live metric 99.4%" } else { "Row $r payload text benchmark line" }
     $null = $bufDirty.SetStringN(0, $r, $txt, $Width, $style)
 }
-$caps = Get-PSTUICapability -Environment @{ TERM = 'xterm-256color'; COLORTERM = 'truecolor' }
-$results.Add((Measure-PSTUIBenchmark -Name "Buffer Diff + ANSI 10% dirty (${Width}x${Height})" -Count $Iterations -Work {
+$caps = Get-PSTerminalUICapability -Environment @{ TERM = 'xterm-256color'; COLORTERM = 'truecolor' }
+$results.Add((Measure-PSTerminalUIBenchmark -Name "Buffer Diff + ANSI 10% dirty (${Width}x${Height})" -Count $Iterations -Work {
     $u = $bufA.Diff($bufDirty)
-    $null = [PstuiAnsiProtocol]::RenderDiffBatch($u, $caps)
+    $null = [PsterminalUiAnsiProtocol]::RenderDiffBatch($u, $caps)
 }))
 
 # 4. Layout calculation (cache cleared vs cached)
-$layout = New-PSTUILayout -Direction Vertical -Spacing 1 -Constraints @(
-    (New-PSTUIConstraint -Length 3),
-    (New-PSTUIConstraint -Min 8),
-    (New-PSTUIConstraint -Fill 1),
-    (New-PSTUIConstraint -Length 1)
+$layout = New-PSTerminalUILayout -Direction Vertical -Spacing 1 -Constraints @(
+    (New-PSTerminalUIConstraint -Length 3),
+    (New-PSTerminalUIConstraint -Min 8),
+    (New-PSTerminalUIConstraint -Fill 1),
+    (New-PSTerminalUIConstraint -Length 1)
 )
-$results.Add((Measure-PSTUIBenchmark -Name 'Layout Split (Uncached)' -Count $Iterations -Work {
-    [PstuiLayout]::ClearCache()
+$results.Add((Measure-PSTerminalUIBenchmark -Name 'Layout Split (Uncached)' -Count $Iterations -Work {
+    [PsterminalUiLayout]::ClearCache()
     $null = $layout.Split($area)
 }))
-$results.Add((Measure-PSTUIBenchmark -Name 'Layout Split (Cached)' -Count $Iterations -Work {
+$results.Add((Measure-PSTerminalUIBenchmark -Name 'Layout Split (Cached)' -Count $Iterations -Work {
     $null = $layout.Split($area)
 }))
 
 # 5. Full headless dashboard frame render via TestBackend
-$backend = New-PSTUITestBackend -Width $Width -Height $Height
-$terminal = [PstuiTerminal]::new($backend)
+$backend = New-PSTerminalUITestBackend -Width $Width -Height $Height
+$terminal = [PsterminalUiTerminal]::new($backend)
 $rows = for ($i = 1; $i -le 15; $i++) { ,@("worker-$i", 'Healthy', "$((10 + $i * 3) % 95)%", "$($i * 12) ms") }
-$table = New-PSTUITable -Header @('Service', 'State', 'CPU', 'Latency') -Rows $rows -Widths @(
-    (New-PSTUIConstraint -Fill 2),
-    (New-PSTUIConstraint -Length 12),
-    (New-PSTUIConstraint -Length 8),
-    (New-PSTUIConstraint -Length 12)
-) -Block (New-PSTUIBlock -Title 'Services' -BorderType Rounded)
-$gauge = New-PSTUIGauge -Percent 72.5 -UseUnicode -Block (New-PSTUIBlock -Title 'Cluster Load')
-$spark = New-PSTUISparkline -Data @(12, 18, 15, 25, 42, 38, 60, 55, 72, 68) -Block (New-PSTUIBlock -Title 'Throughput')
-$outerLayout = New-PSTUILayout -Direction Vertical -Constraints @(
-    (New-PSTUIConstraint -Length 3),
-    (New-PSTUIConstraint -Fill 1),
-    (New-PSTUIConstraint -Length 4)
+$table = New-PSTerminalUITable -Header @('Service', 'State', 'CPU', 'Latency') -Rows $rows -Widths @(
+    (New-PSTerminalUIConstraint -Fill 2),
+    (New-PSTerminalUIConstraint -Length 12),
+    (New-PSTerminalUIConstraint -Length 8),
+    (New-PSTerminalUIConstraint -Length 12)
+) -Block (New-PSTerminalUIBlock -Title 'Services' -BorderType Rounded)
+$gauge = New-PSTerminalUIGauge -Percent 72.5 -UseUnicode -Block (New-PSTerminalUIBlock -Title 'Cluster Load')
+$spark = New-PSTerminalUISparkline -Data @(12, 18, 15, 25, 42, 38, 60, 55, 72, 68) -Block (New-PSTerminalUIBlock -Title 'Throughput')
+$outerLayout = New-PSTerminalUILayout -Direction Vertical -Constraints @(
+    (New-PSTerminalUIConstraint -Length 3),
+    (New-PSTerminalUIConstraint -Fill 1),
+    (New-PSTerminalUIConstraint -Length 4)
 )
 $tick = 0
-$results.Add((Measure-PSTUIBenchmark -Name "Full Composite Dashboard Render (${Width}x${Height})" -Count $Iterations -Work {
+$results.Add((Measure-PSTerminalUIBenchmark -Name "Full Composite Dashboard Render (${Width}x${Height})" -Count $Iterations -Work {
     $script:benchTick = ($script:benchTick + 1) % 100
     $gauge.SetPercent([double]$script:benchTick)
     $null = $terminal.Draw({

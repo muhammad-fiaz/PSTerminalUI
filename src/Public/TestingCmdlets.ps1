@@ -1,9 +1,9 @@
 # Public testing, buffer, event simulation, and focus management cmdlets
 
-function New-PSTUITestBackend {
+function New-PSTerminalUITestBackend {
     <#
     .SYNOPSIS
-        Creates an in-memory PstuiTestBackend for deterministic testing without a real terminal.
+        Creates an in-memory PsterminalUiTestBackend for deterministic testing without a real terminal.
     .DESCRIPTION
         Provides an isolated terminal backend recording cell updates, ANSI output, cursor moves,
         and simulated input/resize events.
@@ -12,22 +12,22 @@ function New-PSTUITestBackend {
     .PARAMETER Height
         Initial screen height in rows.
     .PARAMETER Capabilities
-        Optional custom PstuiTerminalCapabilities instance.
+        Optional custom PsterminalUiTerminalCapabilities instance.
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiTestBackend
+        PsterminalUiTestBackend
     .EXAMPLE
-        $backend = New-PSTUITestBackend -Width 40 -Height 12
+        $backend = New-PSTerminalUITestBackend -Width 40 -Height 12
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/testing
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/testing
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiTestBackend])]
+    [OutputType([PsterminalUiTestBackend])]
     param(
         [Parameter(Position = 0)]
         [ValidateRange(0, 2000)]
@@ -38,19 +38,19 @@ function New-PSTUITestBackend {
         [int]$Height = 24,
 
         [Parameter()]
-        [PstuiTerminalCapabilities]$Capabilities
+        [PsterminalUiTerminalCapabilities]$Capabilities
     )
 
     if ($null -ne $Capabilities) {
-        return [PstuiTestBackend]::new($Width, $Height, $Capabilities)
+        return [PsterminalUiTestBackend]::new($Width, $Height, $Capabilities)
     }
-    return [PstuiTestBackend]::new($Width, $Height)
+    return [PsterminalUiTestBackend]::new($Width, $Height)
 }
 
-function New-PSTUIBuffer {
+function New-PSTerminalUIBuffer {
     <#
     .SYNOPSIS
-        Creates an off-screen PstuiBuffer for unit testing or direct cell rendering.
+        Creates an off-screen PsterminalUiBuffer for unit testing or direct cell rendering.
     .DESCRIPTION
         Constructs a cell buffer for the given area or from an array of initial text lines.
     .PARAMETER Area
@@ -60,39 +60,39 @@ function New-PSTUIBuffer {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiBuffer
+        PsterminalUiBuffer
     .EXAMPLE
-        $buf = New-PSTUIBuffer -Area (New-PSTUIRect 0 0 20 5)
+        $buf = New-PSTerminalUIBuffer -Area (New-PSTerminalUIRect 0 0 20 5)
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/testing
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/testing
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding(DefaultParameterSetName = 'Area')]
-    [OutputType([PstuiBuffer])]
+    [OutputType([PsterminalUiBuffer])]
     param(
         [Parameter(ParameterSetName = 'Area', Position = 0)]
-        [PstuiRect]$Area,
+        [PsterminalUiRect]$Area,
 
         [Parameter(Mandatory, ParameterSetName = 'Lines')]
         [string[]]$Lines
     )
 
     if ($PSCmdlet.ParameterSetName -eq 'Lines') {
-        return [PstuiBuffer]::WithLines($Lines)
+        return [PsterminalUiBuffer]::WithLines($Lines)
     }
-    $target = if ($null -ne $Area) { $Area } else { [PstuiRect]::new(0, 0, 80, 24) }
-    return [PstuiBuffer]::Empty($target)
+    $target = if ($null -ne $Area) { $Area } else { [PsterminalUiRect]::new(0, 0, 80, 24) }
+    return [PsterminalUiBuffer]::Empty($target)
 }
 
-function New-PSTUIKeyEvent {
+function New-PSTerminalUIKeyEvent {
     <#
     .SYNOPSIS
-        Creates a PstuiKeyEvent for simulating keyboard input in tests or components.
+        Creates a PsterminalUiKeyEvent for simulating keyboard input in tests or components.
     .DESCRIPTION
-        Constructs a key event from a PstuiKey enum value, optional character, and key modifiers.
+        Constructs a key event from a PsterminalUiKey enum value, optional character, and key modifiers.
     .PARAMETER Key
         Key code (defaults to Character when Character is provided).
     .PARAMETER Character
@@ -102,43 +102,43 @@ function New-PSTUIKeyEvent {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiKeyEvent
+        PsterminalUiKeyEvent
     .EXAMPLE
-        New-PSTUIKeyEvent -Key Enter
+        New-PSTerminalUIKeyEvent -Key Enter
     .EXAMPLE
-        New-PSTUIKeyEvent -Character 'q'
+        New-PSTerminalUIKeyEvent -Character 'q'
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/testing
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/testing
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiKeyEvent])]
+    [OutputType([PsterminalUiKeyEvent])]
     param(
         [Parameter(Position = 0)]
-        [PstuiKey]$Key = [PstuiKey]::None,
+        [PsterminalUiKey]$Key = [PsterminalUiKey]::None,
 
         [Parameter()]
         [string]$Character = '',
 
         [Parameter()]
-        [PstuiKeyModifiers]$Modifiers = [PstuiKeyModifiers]::None
+        [PsterminalUiKeyModifiers]$Modifiers = [PsterminalUiKeyModifiers]::None
     )
 
     $resolvedKey = $Key
-    if ($resolvedKey -eq [PstuiKey]::None -and (-not [string]::IsNullOrEmpty($Character))) {
-        if ($Character -eq ' ') { $resolvedKey = [PstuiKey]::Space }
-        else { $resolvedKey = [PstuiKey]::Character }
+    if ($resolvedKey -eq [PsterminalUiKey]::None -and (-not [string]::IsNullOrEmpty($Character))) {
+        if ($Character -eq ' ') { $resolvedKey = [PsterminalUiKey]::Space }
+        else { $resolvedKey = [PsterminalUiKey]::Character }
     }
-    return [PstuiKeyEvent]::new($resolvedKey, $Character, $Modifiers)
+    return [PsterminalUiKeyEvent]::new($resolvedKey, $Character, $Modifiers)
 }
 
-function New-PSTUIMouseEvent {
+function New-PSTerminalUIMouseEvent {
     <#
     .SYNOPSIS
-        Creates a PstuiMouseEvent for testing mouse interactions.
+        Creates a PsterminalUiMouseEvent for testing mouse interactions.
     .DESCRIPTION
         Constructs a mouse event with action, button, 0-based (X, Y) coordinates, and modifiers.
     .PARAMETER Action
@@ -154,24 +154,24 @@ function New-PSTUIMouseEvent {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiMouseEvent
+        PsterminalUiMouseEvent
     .EXAMPLE
-        New-PSTUIMouseEvent -Action Down -Button Left -X 5 -Y 2
+        New-PSTerminalUIMouseEvent -Action Down -Button Left -X 5 -Y 2
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/testing
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/testing
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiMouseEvent])]
+    [OutputType([PsterminalUiMouseEvent])]
     param(
         [Parameter(Mandatory)]
-        [PstuiMouseAction]$Action,
+        [PsterminalUiMouseAction]$Action,
 
         [Parameter()]
-        [PstuiMouseButton]$Button = [PstuiMouseButton]::Left,
+        [PsterminalUiMouseButton]$Button = [PsterminalUiMouseButton]::Left,
 
         [Parameter(Mandatory)]
         [ValidateRange(0, 65535)]
@@ -182,16 +182,16 @@ function New-PSTUIMouseEvent {
         [int]$Y,
 
         [Parameter()]
-        [PstuiKeyModifiers]$Modifiers = [PstuiKeyModifiers]::None
+        [PsterminalUiKeyModifiers]$Modifiers = [PsterminalUiKeyModifiers]::None
     )
 
-    return [PstuiMouseEvent]::new($Action, $Button, $X, $Y, $Modifiers)
+    return [PsterminalUiMouseEvent]::new($Action, $Button, $X, $Y, $Modifiers)
 }
 
-function New-PSTUIFocusManager {
+function New-PSTerminalUIFocusManager {
     <#
     .SYNOPSIS
-        Creates a PstuiFocusManager for managing Tab/Shift+Tab focus cycling and modal focus traps.
+        Creates a PsterminalUiFocusManager for managing Tab/Shift+Tab focus cycling and modal focus traps.
     .DESCRIPTION
         Initializes a focus manager optionally pre-populated with focusable widget IDs.
     .PARAMETER FocusOrder
@@ -199,38 +199,38 @@ function New-PSTUIFocusManager {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiFocusManager
+        PsterminalUiFocusManager
     .EXAMPLE
-        $focus = New-PSTUIFocusManager -FocusOrder @('nameInput', 'emailInput', 'submitBtn')
+        $focus = New-PSTerminalUIFocusManager -FocusOrder @('nameInput', 'emailInput', 'submitBtn')
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/testing
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/testing
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiFocusManager])]
+    [OutputType([PsterminalUiFocusManager])]
     param(
         [Parameter(Position = 0)]
         [string[]]$FocusOrder
     )
 
-    $fm = [PstuiFocusManager]::new()
+    $fm = [PsterminalUiFocusManager]::new()
     if ($null -ne $FocusOrder) {
         $fm.SetFocusOrder($FocusOrder)
     }
     return $fm
 }
 
-function Export-PSTUIBufferText {
+function Export-PSTerminalUIBufferText {
     <#
     .SYNOPSIS
-        Exports a PstuiBuffer or PstuiTestBackend screen content as plain text lines or a single string.
+        Exports a PsterminalUiBuffer or PsterminalUiTestBackend screen content as plain text lines or a single string.
     .DESCRIPTION
         Converts cell buffer contents into human-readable lines or joined text for assertions and snapshots.
     .PARAMETER Source
-        PstuiBuffer, PstuiTestBackend, or PstuiCompletedFrame to export.
+        PsterminalUiBuffer, PsterminalUiTestBackend, or PsterminalUiCompletedFrame to export.
     .PARAMETER AsLines
         Returns an array of strings (one per row) instead of a single newline-joined string.
     .INPUTS
@@ -238,13 +238,13 @@ function Export-PSTUIBufferText {
     .OUTPUTS
         System.String or System.String[]
     .EXAMPLE
-        Export-PSTUIBufferText -Source $backend -AsLines
+        Export-PSTerminalUIBufferText -Source $backend -AsLines
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/testing
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/testing
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
     [OutputType([string], [string[]])]
@@ -258,17 +258,17 @@ function Export-PSTUIBufferText {
     )
 
     process {
-        $buf = if ($Source -is [PstuiBuffer]) {
+        $buf = if ($Source -is [PsterminalUiBuffer]) {
             $Source
         }
-        elseif ($Source -is [PstuiTestBackend]) {
+        elseif ($Source -is [PsterminalUiTestBackend]) {
             $Source.Buffer
         }
-        elseif ($Source -is [PstuiCompletedFrame]) {
+        elseif ($Source -is [PsterminalUiCompletedFrame]) {
             $Source.Buffer
         }
         else {
-            throw [System.ArgumentException]::new("Expected PstuiBuffer, PstuiTestBackend, or PstuiCompletedFrame.")
+            throw [System.ArgumentException]::new("Expected PsterminalUiBuffer, PsterminalUiTestBackend, or PsterminalUiCompletedFrame.")
         }
 
         if ($AsLines) {

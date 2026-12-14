@@ -1,8 +1,8 @@
 ---
 title: Performance & Benchmarks
-description: Optimizing rendering loops, buffer comparisons, layout caching, and running PSTUI's benchmark suite.
+description: Optimizing rendering loops, buffer comparisons, layout caching, and running PSTerminalUI's benchmark suite.
 keywords:
-  - PSTUI performance
+  - PSTerminalUI performance
   - PowerShell rendering benchmark
   - layout cache buffer diff
   - minimize VT output
@@ -14,10 +14,10 @@ Because PowerShell executes interpreted/JIT scriptblocks alongside .NET BCL coll
 
 ## Built-In Optimizations
 
-- **ASCII Printable Fast Path**: `PstuiBuffer.SetStringN` bypasses grapheme enumeration on pure printable ASCII (`0x20..0x7E`).
-- **Singleton Reset Colors & Width Caching**: `PstuiColor.Reset()` returns a shared immutable color instance, `PstuiCell` caches grapheme width in `.CachedWidth`, and `EqualsCell` uses `[object]::ReferenceEquals` fast paths.
-- **Differential ANSI Batching**: `PstuiAnsiProtocol.RenderDiffBatch` elides contiguous horizontal cursor jumps and skips redundant SGR codes between cells sharing identical attributes.
-- **Bounded Layout Cache**: `PstuiLayout` caches split solutions (default capacity `500`) keyed by area + direction + flex + spacing + constraints.
+- **ASCII Printable Fast Path**: `PsterminalUiBuffer.SetStringN` bypasses grapheme enumeration on pure printable ASCII (`0x20..0x7E`).
+- **Singleton Reset Colors & Width Caching**: `PsterminalUiColor.Reset()` returns a shared immutable color instance, `PsterminalUiCell` caches grapheme width in `.CachedWidth`, and `EqualsCell` uses `[object]::ReferenceEquals` fast paths.
+- **Differential ANSI Batching**: `PsterminalUiAnsiProtocol.RenderDiffBatch` elides contiguous horizontal cursor jumps and skips redundant SGR codes between cells sharing identical attributes.
+- **Bounded Layout Cache**: `PsterminalUiLayout` caches split solutions (default capacity `500`) keyed by area + direction + flex + spacing + constraints.
 
 ## Running the Benchmark Suite
 

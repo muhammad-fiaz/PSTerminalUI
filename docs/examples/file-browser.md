@@ -3,7 +3,7 @@ title: Interactive File Browser Tutorial
 description: Build a real PowerShell terminal file explorer with directory traversal, file metadata inspection, and text preview using List and Paragraph.
 keywords:
   - PowerShell file browser TUI
-  - PSTUI filesystem navigation
+  - PSTerminalUI filesystem navigation
   - List Paragraph split pane
   - terminal directory viewer
 ---
@@ -17,10 +17,10 @@ This tutorial creates a functional filesystem explorer that reads live directori
 Save as `file-browser.ps1`:
 
 ```powershell
-Import-Module .\PSTUI.psd1 -Force
+Import-Module .\PSTerminalUI.psd1 -Force
 
 $startDir = (Get-Location).Path
-$list = New-PSTUIList -Items @() -Focused -HighlightSymbol '> ' -Block (New-PSTUIBlock -Title (Split-Path $startDir -Leaf))
+$list = New-PSTerminalUIList -Items @() -Focused -HighlightSymbol '> ' -Block (New-PSTerminalUIBlock -Title (Split-Path $startDir -Leaf))
 
 $state = @{
     CurrentDir = $startDir
@@ -38,7 +38,7 @@ $loadDirectory = {
     $parent = Split-Path -Path $dirPath -Parent
     if (-not [string]::IsNullOrEmpty($parent)) {
         $st.Entries.Add([PSCustomObject]@{ Name = '..'; IsDir = $true; FullName = $parent; Length = 0; LastWriteTime = $null })
-        $st.List.Items.Add([PstuiListItem]::new('[DIR]  ..'))
+        $st.List.Items.Add([PsterminalUiListItem]::new('[DIR]  ..'))
     }
 
     try {
@@ -53,7 +53,7 @@ $loadDirectory = {
                 LastWriteTime = $entry.LastWriteTime
             })
             $tag = if ($entry.PSIsContainer) { '[DIR]  ' } else { '       ' }
-            $st.List.Items.Add([PstuiListItem]::new("$tag$($entry.Name)"))
+            $st.List.Items.Add([PsterminalUiListItem]::new("$tag$($entry.Name)"))
         }
     }
     catch {
@@ -93,13 +93,13 @@ $refreshPreview = {
 & $loadDirectory $state $startDir
 & $refreshPreview $state
 
-$app = New-PSTUIApplication -Title 'File Browser' -State $state -Update {
+$app = New-PSTerminalUIApplication -Title 'File Browser' -State $state -Update {
     param($st, $ev, $application)
-    if ($ev -is [PstuiKeyEvent]) {
-        if ($ev.Character -eq 'q' -or $ev.Key -eq [PstuiKey]::Escape) {
+    if ($ev -is [PsterminalUiKeyEvent]) {
+        if ($ev.Character -eq 'q' -or $ev.Key -eq [PsterminalUiKey]::Escape) {
             return 'Quit'
         }
-        if ($ev.Key -eq [PstuiKey]::Enter -and $null -ne $st.List.State.Selected) {
+        if ($ev.Key -eq [PsterminalUiKey]::Enter -and $null -ne $st.List.State.Selected) {
             $entry = $st.Entries[[int]$st.List.State.Selected]
             if ($entry.IsDir) {
                 & $loadDirectory $st $entry.FullName
@@ -113,25 +113,25 @@ $app = New-PSTUIApplication -Title 'File Browser' -State $state -Update {
     }
 } -View {
     param($frame, $st, $application)
-    $rows = Split-PSTUILayout -Direction Vertical -Area $frame.Area -Constraints @(
-        (New-PSTUIConstraint -Fill 1),
-        (New-PSTUIConstraint -Length 1)
+    $rows = Split-PSTerminalUILayout -Direction Vertical -Area $frame.Area -Constraints @(
+        (New-PSTerminalUIConstraint -Fill 1),
+        (New-PSTerminalUIConstraint -Length 1)
     )
-    $cols = Split-PSTUILayout -Direction Horizontal -Spacing 1 -Area $rows[0] -Constraints @(
-        (New-PSTUIConstraint -Percentage 42),
-        (New-PSTUIConstraint -Fill 1)
+    $cols = Split-PSTerminalUILayout -Direction Horizontal -Spacing 1 -Area $rows[0] -Constraints @(
+        (New-PSTerminalUIConstraint -Percentage 42),
+        (New-PSTerminalUIConstraint -Fill 1)
     )
 
-    $st.List.Block = New-PSTUIBlock -Title (Split-Path $st.CurrentDir -Leaf)
-    $previewPanel = New-PSTUIPanel -Title 'Metadata & Preview' -Child (New-PSTUIParagraph -Text $st.Preview -Wrap)
-    $footer = New-PSTUIStatus -LeftText $st.CurrentDir -RightText 'Up/Down: Move | Enter: Open | q: Quit'
+    $st.List.Block = New-PSTerminalUIBlock -Title (Split-Path $st.CurrentDir -Leaf)
+    $previewPanel = New-PSTerminalUIPanel -Title 'Metadata & Preview' -Child (New-PSTerminalUIParagraph -Text $st.Preview -Wrap)
+    $footer = New-PSTerminalUIStatus -LeftText $st.CurrentDir -RightText 'Up/Down: Move | Enter: Open | q: Quit'
 
     $frame.RenderWidget($st.List, $cols[0])
     $frame.RenderWidget($previewPanel, $cols[1])
     $frame.RenderWidget($footer, $rows[1])
 }
 
-Start-PSTUIApplication -Application $app
+Start-PSTerminalUIApplication -Application $app
 ```
 
 ## Key Security & Performance Guards

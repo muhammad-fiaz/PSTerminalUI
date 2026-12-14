@@ -1,10 +1,10 @@
 Set-StrictMode -Version Latest
 
-$script:PSTUIModuleRoot = $PSScriptRoot
-$script:PSTUIActiveBackends = [System.Collections.Generic.List[object]]::new()
+$script:PSTerminalUIModuleRoot = $PSScriptRoot
+$script:PSTerminalUIActiveBackends = [System.Collections.Generic.List[object]]::new()
 
 # Ordered loading ensures PowerShell class dependencies resolve cleanly at parse time.
-$script:PSTUISourceFiles = @(
+$script:PSTerminalUISourceFiles = @(
     # Core primitives & capability detection
     'src/Core/Enums.ps1',
     'src/Core/Geometry.ps1',
@@ -88,7 +88,7 @@ $script:PSTUISourceFiles = @(
     'src/Core/TypeRegistry.ps1'
 )
 
-foreach ($relativeFile in $script:PSTUISourceFiles) {
+foreach ($relativeFile in $script:PSTerminalUISourceFiles) {
     $fullPath = [System.IO.Path]::Combine($PSScriptRoot, $relativeFile)
     if (Test-Path -LiteralPath $fullPath) {
         . $fullPath
@@ -97,7 +97,7 @@ foreach ($relativeFile in $script:PSTUISourceFiles) {
 
 # Ensure any active terminal backends are cleanly restored if the module is removed.
 $MyInvocation.MyCommand.ScriptBlock.Module.OnRemove = {
-    foreach ($backend in @($script:PSTUIActiveBackends)) {
+    foreach ($backend in @($script:PSTerminalUIActiveBackends)) {
         try {
             if ($null -ne $backend -and ($backend.PSObject.Methods.Name -contains 'Restore')) {
                 $backend.Restore()
@@ -108,7 +108,7 @@ $MyInvocation.MyCommand.ScriptBlock.Module.OnRemove = {
             $null = $_
         }
     }
-    $script:PSTUIActiveBackends.Clear()
-    Unregister-PSTUITypeAccelerator
+    $script:PSTerminalUIActiveBackends.Clear()
+    Unregister-PSTerminalUITypeAccelerator
 }
 

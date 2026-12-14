@@ -1,21 +1,21 @@
 ---
 layout: home
 title: Native PowerShell Terminal UI Framework
-titleTemplate: PSTUI - :title
+titleTemplate: PSTerminalUI - :title
 description: Build beautiful, interactive terminal applications natively in PowerShell across Windows, Linux, and macOS with responsive layouts, modular widgets, and differential rendering.
 keywords:
-  - PSTUI
+  - PSTerminalUI
   - PowerShell TUI framework
   - PowerShell terminal UI
   - cross-platform terminal widgets
   - PowerShell 7 dashboard
 hero:
-  name: PSTUI
+  name: PSTerminalUI
   text: Terminal UI Framework for PowerShell
   tagline: Build beautiful, interactive terminal applications cleanly in pure native PowerShell across Windows, Linux, and macOS.
   image:
     src: /logo.svg
-    alt: PSTUI Logo
+    alt: PSTerminalUI Logo
   actions:
     - theme: brand
       text: Quick Start
@@ -32,7 +32,7 @@ hero:
 features:
   - icon: 🧩
     title: 29+ Modular Widgets
-    details: Build forms, dashboards, scrollable tables, menus, gauges, Braille charts, and modal dialogs using idiomatic Verb-PSTUI* commands.
+    details: Build forms, dashboards, scrollable tables, menus, gauges, Braille charts, and modal dialogs using idiomatic Verb-PSTerminalUI* commands.
   - icon: 📐
     title: Constraint Layout Engine
     details: Split areas dynamically with Length, Percentage, Ratio, Min, Max, and Fill constraints plus Flex distribution and margins.
@@ -52,33 +52,33 @@ features:
 
 ## Quick Runnable Example
 
-Save the script below as `hello-pstui.ps1` after importing the PSTUI module and run it with `pwsh -NoProfile -File .\hello-pstui.ps1`:
+Save the script below as `hello-psterminalui.ps1` after importing the PSTerminalUI module and run it with `pwsh -NoProfile -File .\hello-psterminalui.ps1`:
 
 ```powershell
-Import-Module .\PSTUI.psd1 -Force
+Import-Module .\PSTerminalUI.psd1 -Force
 
-$app = New-PSTUIApplication -Title 'Hello PSTUI' -Update {
+$app = New-PSTerminalUIApplication -Title 'Hello PSTerminalUI' -Update {
     param($state, $event, $application)
     # Returning 'Quit' exits the loop cleanly and restores terminal state.
-    if ($event -is [PstuiKeyEvent] -and ($event.Character -eq 'q' -or $event.Key -eq [PstuiKey]::Escape)) {
+    if ($event -is [PsterminalUiKeyEvent] -and ($event.Character -eq 'q' -or $event.Key -eq [PsterminalUiKey]::Escape)) {
         return 'Quit'
     }
 } -View {
     param($frame, $state, $application)
-    $block = New-PSTUIBlock -Title ' PSTUI ' -BottomTitle ' q / Esc: Exit ' -BorderType Rounded -TitleAlignment Center
-    $body = New-PSTUIParagraph -Text "Hello from PSTUI!`nViewport: $($frame.Area.Width)x$($frame.Area.Height)" -Alignment Center -Wrap -Block $block
+    $block = New-PSTerminalUIBlock -Title ' PSTerminalUI ' -BottomTitle ' q / Esc: Exit ' -BorderType Rounded -TitleAlignment Center
+    $body = New-PSTerminalUIParagraph -Text "Hello from PSTerminalUI!`nViewport: $($frame.Area.Width)x$($frame.Area.Height)" -Alignment Center -Wrap -Block $block
     $frame.RenderWidget($body, $frame.Area)
 }
 
-Start-PSTUIApplication -Application $app
+Start-PSTerminalUIApplication -Application $app
 ```
 
 Illustrative terminal output on a 46x7 viewport:
 
 ```text
-╭────────────────── PSTUI ───────────────────╮
+╭────────────────── PSTerminalUI ───────────────────╮
 │                                            │
-│              Hello from PSTUI!             │
+│              Hello from PSTerminalUI!             │
 │              Viewport: 46x7                │
 │                                            │
 │                                            │

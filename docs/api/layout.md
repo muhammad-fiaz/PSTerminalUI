@@ -1,22 +1,22 @@
 ---
 title: Layout & Geometry API
-description: Cmdlet reference for New-PSTUIRect, New-PSTUIPadding, New-PSTUIMargin, New-PSTUIConstraint, New-PSTUILayout, and Split-PSTUILayout.
+description: Cmdlet reference for New-PSTerminalUIRect, New-PSTerminalUIPadding, New-PSTerminalUIMargin, New-PSTerminalUIConstraint, New-PSTerminalUILayout, and Split-PSTerminalUILayout.
 keywords:
-  - New-PSTUIRect New-PSTUIConstraint
-  - New-PSTUILayout Split-PSTUILayout
-  - New-PSTUIPadding New-PSTUIMargin
+  - New-PSTerminalUIRect New-PSTerminalUIConstraint
+  - New-PSTerminalUILayout Split-PSTerminalUILayout
+  - New-PSTerminalUIPadding New-PSTerminalUIMargin
 ---
 
 # Layout & Geometry API
 
 ## Geometry Cmdlets
 
-- `New-PSTUIRect [-X <Int32>] [-Y <Int32>] [-Width <Int32>] [-Height <Int32>]` -> `PstuiRect`
-- `New-PSTUIPadding [-Uniform <Int32>] [-Horizontal <Int32>] [-Vertical <Int32>] [-Left <Int32>] [-Right <Int32>] [-Top <Int32>] [-Bottom <Int32>]` -> `PstuiPadding`
-- `New-PSTUIMargin [-Uniform <Int32>] [-Horizontal <Int32>] [-Vertical <Int32>]` -> `PstuiMargin`
+- `New-PSTerminalUIRect [-X <Int32>] [-Y <Int32>] [-Width <Int32>] [-Height <Int32>]` -> `PsterminalUiRect`
+- `New-PSTerminalUIPadding [-Uniform <Int32>] [-Horizontal <Int32>] [-Vertical <Int32>] [-Left <Int32>] [-Right <Int32>] [-Top <Int32>] [-Bottom <Int32>]` -> `PsterminalUiPadding`
+- `New-PSTerminalUIMargin [-Uniform <Int32>] [-Horizontal <Int32>] [-Vertical <Int32>]` -> `PsterminalUiMargin`
 
 ## Constraint & Layout Cmdlets
 
-- `New-PSTUIConstraint` (`-Length`, `-Percentage`, `-Min`, `-Max`, `-Fill`, or `-Numerator` + `-Denominator`) -> `PstuiConstraint`
-- `New-PSTUILayout [-Direction <Horizontal|Vertical>] [-Constraints <PstuiConstraint[]>] [-Flex <PstuiFlex>] [-Spacing <Int32>] [-Margin <PstuiMargin>]` -> `PstuiLayout`
-- `Split-PSTUILayout -Area <PstuiRect> -Layout <PstuiLayout> [-IncludeSpacers]` or `-Area <PstuiRect> -Direction <PstuiDirection> -Constraints <PstuiConstraint[]> [-Flex <PstuiFlex>] [-Spacing <Int32>] [-Margin <PstuiMargin>] [-IncludeSpacers]` -> `PstuiRect[]` or `PstuiLayoutSolution`
+- `New-PSTerminalUIConstraint` (`-Length`, `-Percentage`, `-Min`, `-Max`, `-Fill`, or `-Numerator` + `-Denominator`) -> `PsterminalUiConstraint`
+- `New-PSTerminalUILayout [-Direction <Horizontal|Vertical>] [-Constraints <PsterminalUiConstraint[]>] [-Flex <PsterminalUiFlex>] [-Spacing <Int32>] [-Margin <PsterminalUiMargin>]` -> `PsterminalUiLayout`
+- `Split-PSTerminalUILayout -Area <PsterminalUiRect> -Layout <PsterminalUiLayout> [-IncludeSpacers]` or `-Area <PsterminalUiRect> -Direction <PsterminalUiDirection> -Constraints <PsterminalUiConstraint[]> [-Flex <PsterminalUiFlex>] [-Spacing <Int32>] [-Margin <PsterminalUiMargin>] [-IncludeSpacers]` -> `PsterminalUiRect[]` or `PsterminalUiLayoutSolution`

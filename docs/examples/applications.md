@@ -4,8 +4,8 @@ description: Build complete terminal system resource dashboards and live OS proc
 keywords:
   - PowerShell system monitor TUI
   - PowerShell process monitor table
-  - New-PSTUIGauge Sparkline Table
-  - PSTUI monitoring tutorial
+  - New-PSTerminalUIGauge Sparkline Table
+  - PSTerminalUI monitoring tutorial
 ---
 
 # Building System & Process Monitors
@@ -16,17 +16,17 @@ Terminal dashboards excel at pairing real-time PowerShell cmdlet outputs (`Get-P
 
 ## Tutorial 1: System & Runtime Telemetry Dashboard
 
-This script displays live PowerShell process memory inside a Unicode 8-step `Gauge`, host capabilities via `Get-PSTUICapability`, and a rolling synthetic throughput chart using `New-PSTUISparkline`.
+This script displays live PowerShell process memory inside a Unicode 8-step `Gauge`, host capabilities via `Get-PSTerminalUICapability`, and a rolling synthetic throughput chart using `New-PSTerminalUISparkline`.
 
 > **Note on Simulated Telemetry**: Host memory, CPU core count, OS, and terminal capabilities come live from `.NET` and PowerShell. The rolling throughput sparkline uses synthetic test samples clearly labeled `Simulated`.
 
 Save as `system-dashboard.ps1`:
 
 ```powershell
-Import-Module .\PSTUI.psd1 -Force
+Import-Module .\PSTerminalUI.psd1 -Force
 
 $proc = Get-Process -Id $PID
-$caps = Get-PSTUICapability
+$caps = Get-PSTerminalUICapability
 
 $state = @{
     Throughput = [System.Collections.Generic.List[double]]@(18, 26, 21, 35, 48, 42, 55, 51)
@@ -36,12 +36,12 @@ $state = @{
     TickCount  = 0
 }
 
-$app = New-PSTUIApplication -Title 'System & Runtime Dashboard' -TickRateMs 250 -State $state -Update {
+$app = New-PSTerminalUIApplication -Title 'System & Runtime Dashboard' -TickRateMs 250 -State $state -Update {
     param($st, $ev, $application)
-    if ($ev -is [PstuiKeyEvent] -and ($ev.Character -eq 'q' -or $ev.Key -eq [PstuiKey]::Escape)) {
+    if ($ev -is [PsterminalUiKeyEvent] -and ($ev.Character -eq 'q' -or $ev.Key -eq [PsterminalUiKey]::Escape)) {
         return 'Quit'
     }
-    if ($ev -is [PstuiTickEvent]) {
+    if ($ev -is [PsterminalUiTickEvent]) {
         $st.TickCount++
         $p = Get-Process -Id $PID
         $st.WorkingMb = [Math]::Round($p.WorkingSet64 / 1MB, 1)
@@ -55,39 +55,39 @@ $app = New-PSTUIApplication -Title 'System & Runtime Dashboard' -TickRateMs 250 
     }
 } -View {
     param($frame, $st, $application)
-    $rows = Split-PSTUILayout -Direction Vertical -Area $frame.Area -Constraints @(
-        (New-PSTUIConstraint -Length 3),
-        (New-PSTUIConstraint -Fill 1),
-        (New-PSTUIConstraint -Length 1)
+    $rows = Split-PSTerminalUILayout -Direction Vertical -Area $frame.Area -Constraints @(
+        (New-PSTerminalUIConstraint -Length 3),
+        (New-PSTerminalUIConstraint -Fill 1),
+        (New-PSTerminalUIConstraint -Length 1)
     )
 
-    $header = New-PSTUIPanel -Title ' PSTUI System & Runtime Dashboard ' -Child (
-        New-PSTUITextWidget -Text "PowerShell $($PSVersionTable.PSVersion) | OS: $($caps.OperatingSystem) | Logical CPUs: $([Environment]::ProcessorCount)" -Alignment Center
+    $header = New-PSTerminalUIPanel -Title ' PSTerminalUI System & Runtime Dashboard ' -Child (
+        New-PSTerminalUITextWidget -Text "PowerShell $($PSVersionTable.PSVersion) | OS: $($caps.OperatingSystem) | Logical CPUs: $([Environment]::ProcessorCount)" -Alignment Center
     )
     $frame.RenderWidget($header, $rows[0])
 
-    $cols = Split-PSTUILayout -Direction Horizontal -Spacing 1 -Area $rows[1] -Constraints @(
-        (New-PSTUIConstraint -Percentage 45),
-        (New-PSTUIConstraint -Fill 1)
+    $cols = Split-PSTerminalUILayout -Direction Horizontal -Spacing 1 -Area $rows[1] -Constraints @(
+        (New-PSTerminalUIConstraint -Percentage 45),
+        (New-PSTerminalUIConstraint -Fill 1)
     )
-    $leftRows = Split-PSTUILayout -Direction Vertical -Spacing 1 -Area $cols[0] -Constraints @(
-        (New-PSTUIConstraint -Length 3),
-        (New-PSTUIConstraint -Fill 1)
+    $leftRows = Split-PSTerminalUILayout -Direction Vertical -Spacing 1 -Area $cols[0] -Constraints @(
+        (New-PSTerminalUIConstraint -Length 3),
+        (New-PSTerminalUIConstraint -Fill 1)
     )
 
-    $gauge = New-PSTUIGauge -Ratio $st.GaugeRatio -UseUnicode -Label "PID $PID Memory: $($st.WorkingMb) MB" -Block (New-PSTUIBlock -Title 'Process Memory (Live)')
-    $info = New-PSTUIPanel -Title 'Terminal Capabilities' -Child (
-        New-PSTUIParagraph -Text "Terminal: $($caps.Term)`nColorDepth: $($caps.ColorDepth)`nUnicode: $($caps.SupportsUnicode)`nGC Heap: $($st.GcMb) MB" -Wrap
+    $gauge = New-PSTerminalUIGauge -Ratio $st.GaugeRatio -UseUnicode -Label "PID $PID Memory: $($st.WorkingMb) MB" -Block (New-PSTerminalUIBlock -Title 'Process Memory (Live)')
+    $info = New-PSTerminalUIPanel -Title 'Terminal Capabilities' -Child (
+        New-PSTerminalUIParagraph -Text "Terminal: $($caps.Term)`nColorDepth: $($caps.ColorDepth)`nUnicode: $($caps.SupportsUnicode)`nGC Heap: $($st.GcMb) MB" -Wrap
     )
-    $spark = New-PSTUISparkline -Data $st.Throughput.ToArray() -Max 100 -Block (New-PSTUIBlock -Title 'Throughput History (Simulated)')
+    $spark = New-PSTerminalUISparkline -Data $st.Throughput.ToArray() -Max 100 -Block (New-PSTerminalUIBlock -Title 'Throughput History (Simulated)')
 
     $frame.RenderWidget($gauge, $leftRows[0])
     $frame.RenderWidget($info, $leftRows[1])
     $frame.RenderWidget($spark, $cols[1])
-    $frame.RenderWidget((New-PSTUIStatus -LeftText "Frame: $($frame.FrameCount)" -RightText 'q / Esc: Quit' -Level Info), $rows[2])
+    $frame.RenderWidget((New-PSTerminalUIStatus -LeftText "Frame: $($frame.FrameCount)" -RightText 'q / Esc: Quit' -Level Info), $rows[2])
 }
 
-Start-PSTUIApplication -Application $app
+Start-PSTerminalUIApplication -Application $app
 ```
 
 Run it:
@@ -99,7 +99,7 @@ pwsh -NoProfile -File .\system-dashboard.ps1
 Illustrative screen preview (84x14 terminal):
 
 ```text
-╭─────────────────────── PSTUI System & Runtime Dashboard ─────────────────────────╮
+╭─────────────────────── PSTerminalUI System & Runtime Dashboard ─────────────────────────╮
 │             PowerShell 7.7.1 | OS: Windows | Logical CPUs: 16                    │
 ╰──────────────────────────────────────────────────────────────────────────────────╯
 ╭Process Memory (Live)───────────────╮ ╭Throughput History (Simulated)─────────────╮
@@ -121,20 +121,20 @@ This application queries `Get-Process`, renders the top 25 processes by working-
 Save as `process-monitor.ps1`:
 
 ```powershell
-Import-Module .\PSTUI.psd1 -Force
+Import-Module .\PSTerminalUI.psd1 -Force
 
-$table = New-PSTUITable `
+$table = New-PSTerminalUITable `
     -Header @('PID', 'Process Name', 'Memory (MB)', 'CPU (s)') `
     -Rows @() `
     -Widths @(
-        (New-PSTUIConstraint -Length 9),
-        (New-PSTUIConstraint -Fill 1),
-        (New-PSTUIConstraint -Length 13),
-        (New-PSTUIConstraint -Length 10)
+        (New-PSTerminalUIConstraint -Length 9),
+        (New-PSTerminalUIConstraint -Fill 1),
+        (New-PSTerminalUIConstraint -Length 13),
+        (New-PSTerminalUIConstraint -Length 10)
     ) `
     -Focused `
     -HighlightSymbol '> ' `
-    -Block (New-PSTUIBlock -Title ' Process Monitor (r: Refresh | Up/Down: Move | q: Quit) ')
+    -Block (New-PSTerminalUIBlock -Title ' Process Monitor (r: Refresh | Up/Down: Move | q: Quit) ')
 
 $table.State.Select(0)
 
@@ -145,17 +145,17 @@ $refreshProcesses = {
     foreach ($proc in $top) {
         $memMb = [Math]::Round($proc.WorkingSet64 / 1MB, 1)
         $cpuSec = if ($null -ne $proc.CPU) { [Math]::Round($proc.CPU, 1) } else { 0.0 }
-        $tbl.Rows.Add([PstuiTableRow]::new([string[]]@("$($proc.Id)", $proc.ProcessName, "$memMb", "$cpuSec")))
+        $tbl.Rows.Add([PsterminalUiTableRow]::new([string[]]@("$($proc.Id)", $proc.ProcessName, "$memMb", "$cpuSec")))
     }
 }
 
 & $refreshProcesses $table
 $state = @{ Table = $table; ProcessCount = @(Get-Process).Count }
 
-$app = New-PSTUIApplication -Title 'Process Monitor' -State $state -Update {
+$app = New-PSTerminalUIApplication -Title 'Process Monitor' -State $state -Update {
     param($st, $ev, $application)
-    if ($ev -is [PstuiKeyEvent]) {
-        if ($ev.Character -eq 'q' -or $ev.Key -eq [PstuiKey]::Escape) {
+    if ($ev -is [PsterminalUiKeyEvent]) {
+        if ($ev.Character -eq 'q' -or $ev.Key -eq [PsterminalUiKey]::Escape) {
             return 'Quit'
         }
         if ($ev.Character -eq 'r') {
@@ -167,20 +167,20 @@ $app = New-PSTUIApplication -Title 'Process Monitor' -State $state -Update {
     }
 } -View {
     param($frame, $st, $application)
-    $rows = Split-PSTUILayout -Direction Vertical -Area $frame.Area -Constraints @(
-        (New-PSTUIConstraint -Fill 1),
-        (New-PSTUIConstraint -Length 1)
+    $rows = Split-PSTerminalUILayout -Direction Vertical -Area $frame.Area -Constraints @(
+        (New-PSTerminalUIConstraint -Fill 1),
+        (New-PSTerminalUIConstraint -Length 1)
     )
     $frame.RenderWidget($st.Table, $rows[0])
-    $frame.RenderWidget((New-PSTUIStatus -LeftText "OS Processes: $($st.ProcessCount) (Top 25 shown)" -RightText 'r: Refresh | q: Exit'), $rows[1])
+    $frame.RenderWidget((New-PSTerminalUIStatus -LeftText "OS Processes: $($st.ProcessCount) (Top 25 shown)" -RightText 'r: Refresh | q: Exit'), $rows[1])
 }
 
-Start-PSTUIApplication -Application $app
+Start-PSTerminalUIApplication -Application $app
 ```
 
 ### Architecture Notes & Pitfalls Avoided
 
-- Always pass strongly typed `[string[]]` cells into `[PstuiTableRow]::new(...)` when updating rows dynamically in loops to avoid unwanted array unrolling under `Set-StrictMode`.
+- Always pass strongly typed `[string[]]` cells into `[PsterminalUiTableRow]::new(...)` when updating rows dynamically in loops to avoid unwanted array unrolling under `Set-StrictMode`.
 - Keep heavy `Get-Process` snapshots triggered either on user key (`r`) or throttled ticks rather than inside the `-View` callback so frame redraws remain responsive while scrolling.
 
 - Continue to [Interactive Task Manager](/examples/task-manager)

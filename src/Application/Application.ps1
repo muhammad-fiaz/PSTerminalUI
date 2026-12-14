@@ -1,17 +1,17 @@
 # Application lifecycle, TEA/event-loop runner, and guaranteed terminal restoration
 
-class PstuiApplication {
+class PsterminalUiApplication {
     [string]$Title
     [object]$State
-    [PstuiTheme]$Theme
-    [PstuiFocusManager]$Focus
-    [PstuiKeyMap]$KeyMap
-    [PstuiNotificationStack]$Notifications
-    [PstuiBackend]$Backend
-    [PstuiTerminal]$Terminal
-    [PstuiViewportMode]$ViewportMode
+    [PsterminalUiTheme]$Theme
+    [PsterminalUiFocusManager]$Focus
+    [PsterminalUiKeyMap]$KeyMap
+    [PsterminalUiNotificationStack]$Notifications
+    [PsterminalUiBackend]$Backend
+    [PsterminalUiTerminal]$Terminal
+    [PsterminalUiViewportMode]$ViewportMode
     [int]$InlineHeight
-    [PstuiRect]$FixedArea
+    [PsterminalUiRect]$FixedArea
     [bool]$AlternateScreen
     [bool]$EnableMouse
     [bool]$EnableBracketedPaste
@@ -26,18 +26,18 @@ class PstuiApplication {
     [scriptblock]$OnStart
     [scriptblock]$OnStop
 
-    PstuiApplication() {
-        $this.Title = 'PSTUI Application'
+    PsterminalUiApplication() {
+        $this.Title = 'PSTerminalUI Application'
         $this.State = @{}
-        $this.Theme = $script:PSTUICurrentTheme
-        $this.Focus = [PstuiFocusManager]::new()
-        $this.KeyMap = [PstuiKeyMap]::new()
-        $this.Notifications = [PstuiNotificationStack]::new()
+        $this.Theme = $script:PSTerminalUICurrentTheme
+        $this.Focus = [PsterminalUiFocusManager]::new()
+        $this.KeyMap = [PsterminalUiKeyMap]::new()
+        $this.Notifications = [PsterminalUiNotificationStack]::new()
         $this.Backend = $null
         $this.Terminal = $null
-        $this.ViewportMode = [PstuiViewportMode]::Fullscreen
+        $this.ViewportMode = [PsterminalUiViewportMode]::Fullscreen
         $this.InlineHeight = 10
-        $this.FixedArea = [PstuiRect]::Zero()
+        $this.FixedArea = [PsterminalUiRect]::Zero()
         $this.AlternateScreen = $true
         $this.EnableMouse = $false
         $this.EnableBracketedPaste = $true
@@ -61,16 +61,16 @@ class PstuiApplication {
         $this.IsRunning = $false
     }
 
-    [void] Notify([string]$title, [string]$message, [PstuiStatusLevel]$level, [double]$durationSeconds) {
+    [void] Notify([string]$title, [string]$message, [PsterminalUiStatusLevel]$level, [double]$durationSeconds) {
         $this.Notifications.Push($title, $message, $level, $durationSeconds)
     }
 
-    [PstuiCompletedFrame] RenderOnce() {
+    [PsterminalUiCompletedFrame] RenderOnce() {
         if ($null -eq $this.Terminal) {
             if ($null -eq $this.Backend) {
-                $this.Backend = [PstuiConsoleBackend]::new()
+                $this.Backend = [PsterminalUiConsoleBackend]::new()
             }
-            $this.Terminal = [PstuiTerminal]::new($this.Backend, $this.ViewportMode, $this.InlineHeight, $this.FixedArea)
+            $this.Terminal = [PsterminalUiTerminal]::new($this.Backend, $this.ViewportMode, $this.InlineHeight, $this.FixedArea)
             $this.Terminal.Theme = $this.Theme
         }
 
@@ -88,10 +88,10 @@ class PstuiApplication {
         return $completed
     }
 
-    [void] DispatchEvent([PstuiEvent]$event) {
+    [void] DispatchEvent([PsterminalUiEvent]$event) {
         if ($null -eq $event) { return }
 
-        if ($this.QuitOnCtrlC -and $event -is [PstuiKeyEvent] -and $event.HasCtrl() -and $event.Character -eq 'c') {
+        if ($this.QuitOnCtrlC -and $event -is [PsterminalUiKeyEvent] -and $event.HasCtrl() -and $event.Character -eq 'c') {
             $this.Stop()
             $event.Handled = $true
             return
@@ -110,7 +110,7 @@ class PstuiApplication {
             if ($event.Handled) { return }
         }
 
-        if ($event -is [PstuiKeyEvent]) {
+        if ($event -is [PsterminalUiKeyEvent]) {
             if ($this.KeyMap.Dispatch($event, $this.State, $this)) {
                 $event.Handled = $true
                 return
@@ -124,15 +124,15 @@ class PstuiApplication {
 
     [void] Run() {
         if ($null -eq $this.Backend) {
-            $this.Backend = [PstuiConsoleBackend]::new()
+            $this.Backend = [PsterminalUiConsoleBackend]::new()
         }
-        $useAlt = $this.AlternateScreen -and ($this.ViewportMode -eq [PstuiViewportMode]::Fullscreen)
+        $useAlt = $this.AlternateScreen -and ($this.ViewportMode -eq [PsterminalUiViewportMode]::Fullscreen)
 
         $this.Backend.Initialize($useAlt, $this.EnableMouse, $this.EnableBracketedPaste)
         if (-not [string]::IsNullOrEmpty($this.Title)) {
             $this.Backend.SetTitle($this.Title)
         }
-        $this.Terminal = [PstuiTerminal]::new($this.Backend, $this.ViewportMode, $this.InlineHeight, $this.FixedArea)
+        $this.Terminal = [PsterminalUiTerminal]::new($this.Backend, $this.ViewportMode, $this.InlineHeight, $this.FixedArea)
         $this.Terminal.Theme = $this.Theme
 
         $appRef = $this
@@ -178,7 +178,7 @@ class PstuiApplication {
                 elseif ($tickWatch.ElapsedMilliseconds -ge $this.TickRateMs) {
                     $dt = $tickWatch.Elapsed.TotalSeconds
                     $tickWatch.Restart()
-                    $this.DispatchEvent([PstuiTickEvent]::new($this.RenderedFrames, $dt))
+                    $this.DispatchEvent([PsterminalUiTickEvent]::new($this.RenderedFrames, $dt))
                 }
             }
         }
@@ -189,7 +189,7 @@ class PstuiApplication {
                     & $this.OnStop $this.State $this
                 }
                 catch {
-                    Write-PSTUIDiagnosticInternal -Category 'Application' -Message 'OnStop handler threw an exception.' -Level ([PstuiDiagnosticLevel]::Warning) -Data @{ Error = $_.Exception.Message }
+                    Write-PSTerminalUIDiagnosticInternal -Category 'Application' -Message 'OnStop handler threw an exception.' -Level ([PsterminalUiDiagnosticLevel]::Warning) -Data @{ Error = $_.Exception.Message }
                 }
             }
             if ($null -ne $exitingSub) {

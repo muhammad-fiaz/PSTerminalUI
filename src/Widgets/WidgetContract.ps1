@@ -1,32 +1,32 @@
 # Base widget contract and frame/block rendering helpers
 
-class PstuiWidget {
+class PsterminalUiWidget {
     [string]$Id
-    [PstuiStyle]$Style
+    [PsterminalUiStyle]$Style
     [bool]$Visible
     [bool]$Focusable
     [bool]$Disabled
-    [PstuiRect]$LastRenderedArea
+    [PsterminalUiRect]$LastRenderedArea
 
-    PstuiWidget() {
+    PsterminalUiWidget() {
         $this.Id = ''
-        $this.Style = [PstuiStyle]::Default()
+        $this.Style = [PsterminalUiStyle]::Default()
         $this.Visible = $true
         $this.Focusable = $false
         $this.Disabled = $false
-        $this.LastRenderedArea = [PstuiRect]::Zero()
+        $this.LastRenderedArea = [PsterminalUiRect]::Zero()
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         $this.LastRenderedArea = $area
     }
 
-    [void] RenderInFrame([PstuiRect]$area, [PstuiFrame]$frame) {
+    [void] RenderInFrame([PsterminalUiRect]$area, [PsterminalUiFrame]$frame) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $frame) { return }
         $this.Render($area, $frame.Buffer)
     }
 
-    [bool] HandleEvent([PstuiEvent]$event, [object]$context) {
+    [bool] HandleEvent([PsterminalUiEvent]$event, [object]$context) {
         return $false
     }
 
@@ -35,28 +35,28 @@ class PstuiWidget {
     }
 }
 
-class PstuiWidgetHelper {
-    static [void] RenderChild([object]$widget, [PstuiRect]$area, [PstuiBuffer]$buffer, [PstuiFrame]$frame) {
+class PsterminalUiWidgetHelper {
+    static [void] RenderChild([object]$widget, [PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer, [PsterminalUiFrame]$frame) {
         if ($null -eq $widget -or $null -eq $area -or $area.IsEmpty()) { return }
         if ($null -ne $frame) {
             $frame.RenderWidget($widget, $area)
             return
         }
         if ($widget -is [string]) {
-            $buffer.SetString($area.X, $area.Y, $widget, [PstuiStyle]::Default())
+            $buffer.SetString($area.X, $area.Y, $widget, [PsterminalUiStyle]::Default())
             return
         }
-        if ($widget -is [PstuiLine]) {
-            $buffer.RenderTextLine($widget, $area, [PstuiStyle]::Default())
+        if ($widget -is [PsterminalUiLine]) {
+            $buffer.RenderTextLine($widget, $area, [PsterminalUiStyle]::Default())
             return
         }
-        if ($widget -is [PstuiText]) {
+        if ($widget -is [PsterminalUiText]) {
             $clipped = $buffer.Area.Intersection($area)
             if ($clipped.IsEmpty()) { return }
             $buffer.SetStyle($clipped, $widget.Style)
             $maxLines = [Math]::Min($widget.Lines.Count, $clipped.Height)
             for ($i = 0; $i -lt $maxLines; $i++) {
-                $lineRect = [PstuiRect]::new($clipped.X, $clipped.Y + $i, $clipped.Width, 1)
+                $lineRect = [PsterminalUiRect]::new($clipped.X, $clipped.Y + $i, $clipped.Width, 1)
                 $buffer.RenderTextLine($widget.Lines[$i], $lineRect, $widget.Style)
             }
             return
@@ -66,7 +66,7 @@ class PstuiWidgetHelper {
         }
     }
 
-    static [bool] DispatchChildEvent([object]$widget, [PstuiEvent]$event, [object]$context) {
+    static [bool] DispatchChildEvent([object]$widget, [PsterminalUiEvent]$event, [object]$context) {
         if ($null -eq $widget -or $null -eq $event) { return $false }
         if ($widget.PSObject.Methods.Name -contains 'HandleEvent') {
             return [bool]$widget.HandleEvent($event, $context)

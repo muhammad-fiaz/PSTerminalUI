@@ -6,10 +6,10 @@ BeforeAll {
     $script:ExamplesDir = Join-Path $script:RepoRoot 'examples'
 }
 
-Describe 'Categorized PSTUI Examples Smoke Suite' {
+Describe 'Categorized PSTerminalUI Examples Smoke Suite' {
     $cases = @(
-        @{ RelPath = 'basic\hello-world.ps1'; Expect = 'Hello from PSTUI!' },
-        @{ RelPath = 'basic\text-and-styles.ps1'; Expect = 'PSTUI' },
+        @{ RelPath = 'basic\hello-world.ps1'; Expect = 'Hello from PSTerminalUI!' },
+        @{ RelPath = 'basic\text-and-styles.ps1'; Expect = 'PSTerminalUI' },
         @{ RelPath = 'basic\colors-and-modifiers.ps1'; Expect = 'Colors & Modifiers' },
         @{ RelPath = 'basic\borders-and-separators.ps1'; Expect = 'Section Divider' },
         @{ RelPath = 'basic\panels-and-containers.ps1'; Expect = 'Status Card' },
@@ -30,7 +30,7 @@ Describe 'Categorized PSTUI Examples Smoke Suite' {
         @{ RelPath = 'widgets\paragraph.ps1'; Expect = 'Paragraph' },
         @{ RelPath = 'widgets\button.ps1'; Expect = 'Increment Counter' },
         @{ RelPath = 'widgets\text-input.ps1'; Expect = 'Search Query' },
-        @{ RelPath = 'widgets\text-area.ps1'; Expect = 'Welcome to PSTUI TextArea' },
+        @{ RelPath = 'widgets\text-area.ps1'; Expect = 'Welcome to PSTerminalUI TextArea' },
         @{ RelPath = 'widgets\checkbox.ps1'; Expect = 'Enable Diagnostic Telemetry' },
         @{ RelPath = 'widgets\radio-group.ps1'; Expect = 'Development' },
         @{ RelPath = 'widgets\select.ps1'; Expect = 'US-East' },
@@ -67,7 +67,7 @@ Describe 'Categorized PSTUI Examples Smoke Suite' {
         @{ RelPath = 'advanced\application-lifecycle.ps1'; Expect = 'Inline Viewport Lifecycle: Running' },
         @{ RelPath = 'advanced\error-handling-and-cleanup.ps1'; Expect = 'Safe Error Recovery' },
         @{ RelPath = 'applications\system-dashboard.ps1'; Expect = 'Process Memory' },
-        @{ RelPath = 'applications\task-manager.ps1'; Expect = 'Review PSTUI rendering tests' },
+        @{ RelPath = 'applications\task-manager.ps1'; Expect = 'Review PSTerminalUI rendering tests' },
         @{ RelPath = 'applications\file-browser.ps1'; Expect = 'Metadata & Preview' },
         @{ RelPath = 'applications\process-monitor.ps1'; Expect = 'Process Monitor' },
         @{ RelPath = 'applications\interactive-calculator.ps1'; Expect = 'Result: 42' },
@@ -79,11 +79,11 @@ Describe 'Categorized PSTUI Examples Smoke Suite' {
     It 'Executes <RelPath> cleanly against TestBackend and restores state' -ForEach $cases {
         $fullPath = Join-Path $script:ExamplesDir ($RelPath.Replace('\', [System.IO.Path]::DirectorySeparatorChar))
         Test-Path -LiteralPath $fullPath | Should -BeTrue
-        $tb = New-PSTUITestBackend -Width 100 -Height 30
+        $tb = New-PSTerminalUITestBackend -Width 100 -Height 30
         & $fullPath -Backend $tb -MaxFrames 2
         $tb.IsInitialized | Should -BeFalse
         $tb.CursorVisible | Should -BeTrue
-        (Export-PSTUIBufferText -Source $tb) | Should -Match ([regex]::Escape($Expect))
+        (Export-PSTerminalUIBufferText -Source $tb) | Should -Match ([regex]::Escape($Expect))
     }
 
     It 'Passes AST syntax validation cleanly across all example scripts' {

@@ -1,5 +1,5 @@
 name: Question / Get Help
-description: Request help using PSTUI after checking the documentation and searching GitHub Discussions.
+description: Request help using PSTerminalUI after checking the documentation and searching GitHub Discussions.
 title: "[Question]: "
 labels:
   - question
@@ -7,10 +7,10 @@ body:
   - type: markdown
     attributes:
       value: |
-        Need help building an application with **PSTUI**?
+        Need help building an application with **PSTerminalUI**?
 
-        1. First review the [PSTUI Documentation](https://muhammad-fiaz.github.io/PSTUI/) and runnable scripts in `examples/`.
-        2. Check and search [GitHub Discussions](https://github.com/muhammad-fiaz/PSTUI/discussions), which is the preferred channel for general Q&A, architecture tips, and usage questions.
+        1. First review the [PSTerminalUI Documentation](https://muhammad-fiaz.github.io/PSTerminalUI/) and runnable scripts in `examples/`.
+        2. Check and search [GitHub Discussions](https://github.com/muhammad-fiaz/PSTerminalUI/discussions), which is the preferred channel for general Q&A, architecture tips, and usage questions.
         3. If you still need assistance or have a reproducible usage problem, complete the fields below so maintainers and community members can help quickly.
 
   - type: checkboxes
@@ -18,7 +18,7 @@ body:
     attributes:
       label: Before Asking
       options:
-        - label: I consulted the PSTUI documentation and searched existing GitHub Discussions first.
+        - label: I consulted the PSTerminalUI documentation and searched existing GitHub Discussions first.
           required: true
 
   - type: dropdown
@@ -70,7 +70,7 @@ body:
     id: expected_behavior
     attributes:
       label: Expected Behavior
-      description: Optional description of what you expected PSTUI to render or do.
+      description: Optional description of what you expected PSTerminalUI to render or do.
     validations:
       required: false
 

@@ -1,17 +1,17 @@
 # Spacer and Separator widgets
 
-class PstuiSpacer : PstuiWidget {
+class PsterminalUiSpacer : PsterminalUiWidget {
     [int]$Size
 
-    PstuiSpacer() : base() {
+    PsterminalUiSpacer() : base() {
         $this.Size = 1
     }
 
-    PstuiSpacer([int]$size) : base() {
+    PsterminalUiSpacer([int]$size) : base() {
         $this.Size = [Math]::Max(0, $size)
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
@@ -21,30 +21,30 @@ class PstuiSpacer : PstuiWidget {
     }
 }
 
-class PstuiSeparator : PstuiWidget {
-    [PstuiOrientation]$Orientation
+class PsterminalUiSeparator : PsterminalUiWidget {
+    [PsterminalUiOrientation]$Orientation
     [string]$Label
-    [PstuiAlignment]$LabelAlignment
+    [PsterminalUiAlignment]$LabelAlignment
     [string]$Symbol
-    [PstuiStyle]$LabelStyle
+    [PsterminalUiStyle]$LabelStyle
     [bool]$Unicode
 
-    PstuiSeparator() : base() {
-        $this.Orientation = [PstuiOrientation]::Horizontal
+    PsterminalUiSeparator() : base() {
+        $this.Orientation = [PsterminalUiOrientation]::Horizontal
         $this.Label = ''
-        $this.LabelAlignment = [PstuiAlignment]::Center
+        $this.LabelAlignment = [PsterminalUiAlignment]::Center
         $this.Symbol = ''
-        $this.LabelStyle = [PstuiStyle]::Default().WithModifier([PstuiModifier]::Bold)
+        $this.LabelStyle = [PsterminalUiStyle]::Default().WithModifier([PsterminalUiModifier]::Bold)
         $this.Unicode = $true
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
         if ($clipped.IsEmpty()) { return }
 
-        if ($this.Orientation -eq [PstuiOrientation]::Vertical) {
+        if ($this.Orientation -eq [PsterminalUiOrientation]::Vertical) {
             $sym = if (-not [string]::IsNullOrEmpty($this.Symbol)) { $this.Symbol } elseif ($this.Unicode) { '│' } else { '|' }
             $x = $clipped.X
             for ($y = $clipped.Top(); $y -lt $clipped.Bottom(); $y++) {
@@ -63,10 +63,10 @@ class PstuiSeparator : PstuiWidget {
 
         if (-not [string]::IsNullOrWhiteSpace($this.Label) -and $clipped.Width -ge 4) {
             $padded = " $($this.Label.Trim()) "
-            $lw = [Math]::Min([PstuiUnicode]::GetDisplayWidth($padded), $clipped.Width)
+            $lw = [Math]::Min([PsterminalUiUnicode]::GetDisplayWidth($padded), $clipped.Width)
             $lx = switch ($this.LabelAlignment) {
-                ([PstuiAlignment]::Left) { $clipped.X + [Math]::Min(1, $clipped.Width - $lw) }
-                ([PstuiAlignment]::Right) { $clipped.Right() - $lw - [Math]::Min(1, $clipped.Width - $lw) }
+                ([PsterminalUiAlignment]::Left) { $clipped.X + [Math]::Min(1, $clipped.Width - $lw) }
+                ([PsterminalUiAlignment]::Right) { $clipped.Right() - $lw - [Math]::Min(1, $clipped.Width - $lw) }
                 default { $clipped.X + [int][Math]::Floor(($clipped.Width - $lw) / 2.0) }
             }
             $null = $buffer.SetStringN($lx, $y, $padded, $lw, $this.Style.Patch($this.LabelStyle))

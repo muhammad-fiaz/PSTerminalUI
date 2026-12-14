@@ -8,7 +8,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you for helping shape **PSTUI**. Please focus first on the **problem you are trying to solve** and the developer workflow it unlocks, rather than jumping straight to internal implementation details.
+        Thank you for helping shape **PSTerminalUI**. Please focus first on the **problem you are trying to solve** and the developer workflow it unlocks, rather than jumping straight to internal implementation details.
 
   - type: checkboxes
     id: preflight_checks
@@ -22,7 +22,7 @@ body:
     id: problem_motivation
     attributes:
       label: Problem or Motivation
-      description: Describe the use case, limitation, or missing workflow in PSTUI that motivates this request.
+      description: Describe the use case, limitation, or missing workflow in PSTerminalUI that motivates this request.
     validations:
       required: true
 
@@ -30,7 +30,7 @@ body:
     id: proposed_solution
     attributes:
       label: Proposed Solution
-      description: Explain how you envision PSTUI solving this problem cleanly for application authors.
+      description: Explain how you envision PSTerminalUI solving this problem cleanly for application authors.
     validations:
       required: true
 
@@ -55,7 +55,7 @@ body:
     id: proposed_api
     attributes:
       label: Proposed Public API
-      description: "Optional: suggest `Verb-PSTUI*` cmdlet names, parameters, or `Pstui*` types/methods if applicable."
+      description: "Optional: suggest `Verb-PSTerminalUI*` cmdlet names, parameters, or `PsterminalUi*` types/methods if applicable."
       render: powershell
     validations:
       required: false
@@ -64,7 +64,7 @@ body:
     id: alternatives
     attributes:
       label: Alternatives Considered
-      description: "Optional: mention workarounds using existing PSTUI widgets, layouts, or custom `[PstuiWidget]` subclasses."
+      description: "Optional: mention workarounds using existing PSTerminalUI widgets, layouts, or custom `[PsterminalUiWidget]` subclasses."
     validations:
       required: false
 
@@ -87,7 +87,7 @@ body:
         - Linux
         - macOS
         - ANSI/VT Console Backend
-        - Headless PstuiTestBackend
+        - Headless PsterminalUiTestBackend
         - Documentation and Examples
         - Unknown / Needs Evaluation
     validations:

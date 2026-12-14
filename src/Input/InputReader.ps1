@@ -1,67 +1,67 @@
 # Console input reader bridging System.Console.ReadKey, VT sequence bursts, and window resize polling
 
-class PstuiInputReader {
-    hidden [PstuiSize]$LastSize
-    hidden [PstuiVtInputParser]$VtParser
-    hidden [System.Collections.Generic.Queue[PstuiEvent]]$Pending
+class PsterminalUiInputReader {
+    hidden [PsterminalUiSize]$LastSize
+    hidden [PsterminalUiVtInputParser]$VtParser
+    hidden [System.Collections.Generic.Queue[PsterminalUiEvent]]$Pending
 
-    PstuiInputReader() {
-        $this.LastSize = Get-PSTUISafeConsoleSize
-        $this.VtParser = [PstuiVtInputParser]::new()
-        $this.Pending = [System.Collections.Generic.Queue[PstuiEvent]]::new()
+    PsterminalUiInputReader() {
+        $this.LastSize = Get-PSTerminalUISafeConsoleSize
+        $this.VtParser = [PsterminalUiVtInputParser]::new()
+        $this.Pending = [System.Collections.Generic.Queue[PsterminalUiEvent]]::new()
     }
 
-    static [PstuiKeyEvent] ConvertConsoleKeyInfo([System.ConsoleKeyInfo]$keyInfo) {
-        $mods = [int][PstuiKeyModifiers]::None
+    static [PsterminalUiKeyEvent] ConvertConsoleKeyInfo([System.ConsoleKeyInfo]$keyInfo) {
+        $mods = [int][PsterminalUiKeyModifiers]::None
         if (($keyInfo.Modifiers -band [System.ConsoleModifiers]::Shift) -ne 0) {
-            $mods = $mods -bor [int][PstuiKeyModifiers]::Shift
+            $mods = $mods -bor [int][PsterminalUiKeyModifiers]::Shift
         }
         if (($keyInfo.Modifiers -band [System.ConsoleModifiers]::Alt) -ne 0) {
-            $mods = $mods -bor [int][PstuiKeyModifiers]::Alt
+            $mods = $mods -bor [int][PsterminalUiKeyModifiers]::Alt
         }
         if (($keyInfo.Modifiers -band [System.ConsoleModifiers]::Control) -ne 0) {
-            $mods = $mods -bor [int][PstuiKeyModifiers]::Control
+            $mods = $mods -bor [int][PsterminalUiKeyModifiers]::Control
         }
-        $pMods = [PstuiKeyModifiers]$mods
+        $pMods = [PsterminalUiKeyModifiers]$mods
 
         $mapped = switch ($keyInfo.Key) {
-            ([System.ConsoleKey]::Enter) { [PstuiKey]::Enter }
-            ([System.ConsoleKey]::Escape) { [PstuiKey]::Escape }
-            ([System.ConsoleKey]::Backspace) { [PstuiKey]::Backspace }
+            ([System.ConsoleKey]::Enter) { [PsterminalUiKey]::Enter }
+            ([System.ConsoleKey]::Escape) { [PsterminalUiKey]::Escape }
+            ([System.ConsoleKey]::Backspace) { [PsterminalUiKey]::Backspace }
             ([System.ConsoleKey]::Tab) {
-                if (($mods -band [int][PstuiKeyModifiers]::Shift) -ne 0) { [PstuiKey]::BackTab } else { [PstuiKey]::Tab }
+                if (($mods -band [int][PsterminalUiKeyModifiers]::Shift) -ne 0) { [PsterminalUiKey]::BackTab } else { [PsterminalUiKey]::Tab }
             }
-            ([System.ConsoleKey]::Spacebar) { [PstuiKey]::Space }
-            ([System.ConsoleKey]::Delete) { [PstuiKey]::Delete }
-            ([System.ConsoleKey]::Insert) { [PstuiKey]::Insert }
-            ([System.ConsoleKey]::Home) { [PstuiKey]::Home }
-            ([System.ConsoleKey]::End) { [PstuiKey]::End }
-            ([System.ConsoleKey]::PageUp) { [PstuiKey]::PageUp }
-            ([System.ConsoleKey]::PageDown) { [PstuiKey]::PageDown }
-            ([System.ConsoleKey]::UpArrow) { [PstuiKey]::Up }
-            ([System.ConsoleKey]::DownArrow) { [PstuiKey]::Down }
-            ([System.ConsoleKey]::LeftArrow) { [PstuiKey]::Left }
-            ([System.ConsoleKey]::RightArrow) { [PstuiKey]::Right }
-            ([System.ConsoleKey]::F1) { [PstuiKey]::F1 }
-            ([System.ConsoleKey]::F2) { [PstuiKey]::F2 }
-            ([System.ConsoleKey]::F3) { [PstuiKey]::F3 }
-            ([System.ConsoleKey]::F4) { [PstuiKey]::F4 }
-            ([System.ConsoleKey]::F5) { [PstuiKey]::F5 }
-            ([System.ConsoleKey]::F6) { [PstuiKey]::F6 }
-            ([System.ConsoleKey]::F7) { [PstuiKey]::F7 }
-            ([System.ConsoleKey]::F8) { [PstuiKey]::F8 }
-            ([System.ConsoleKey]::F9) { [PstuiKey]::F9 }
-            ([System.ConsoleKey]::F10) { [PstuiKey]::F10 }
-            ([System.ConsoleKey]::F11) { [PstuiKey]::F11 }
-            ([System.ConsoleKey]::F12) { [PstuiKey]::F12 }
-            default { [PstuiKey]::Character }
+            ([System.ConsoleKey]::Spacebar) { [PsterminalUiKey]::Space }
+            ([System.ConsoleKey]::Delete) { [PsterminalUiKey]::Delete }
+            ([System.ConsoleKey]::Insert) { [PsterminalUiKey]::Insert }
+            ([System.ConsoleKey]::Home) { [PsterminalUiKey]::Home }
+            ([System.ConsoleKey]::End) { [PsterminalUiKey]::End }
+            ([System.ConsoleKey]::PageUp) { [PsterminalUiKey]::PageUp }
+            ([System.ConsoleKey]::PageDown) { [PsterminalUiKey]::PageDown }
+            ([System.ConsoleKey]::UpArrow) { [PsterminalUiKey]::Up }
+            ([System.ConsoleKey]::DownArrow) { [PsterminalUiKey]::Down }
+            ([System.ConsoleKey]::LeftArrow) { [PsterminalUiKey]::Left }
+            ([System.ConsoleKey]::RightArrow) { [PsterminalUiKey]::Right }
+            ([System.ConsoleKey]::F1) { [PsterminalUiKey]::F1 }
+            ([System.ConsoleKey]::F2) { [PsterminalUiKey]::F2 }
+            ([System.ConsoleKey]::F3) { [PsterminalUiKey]::F3 }
+            ([System.ConsoleKey]::F4) { [PsterminalUiKey]::F4 }
+            ([System.ConsoleKey]::F5) { [PsterminalUiKey]::F5 }
+            ([System.ConsoleKey]::F6) { [PsterminalUiKey]::F6 }
+            ([System.ConsoleKey]::F7) { [PsterminalUiKey]::F7 }
+            ([System.ConsoleKey]::F8) { [PsterminalUiKey]::F8 }
+            ([System.ConsoleKey]::F9) { [PsterminalUiKey]::F9 }
+            ([System.ConsoleKey]::F10) { [PsterminalUiKey]::F10 }
+            ([System.ConsoleKey]::F11) { [PsterminalUiKey]::F11 }
+            ([System.ConsoleKey]::F12) { [PsterminalUiKey]::F12 }
+            default { [PsterminalUiKey]::Character }
         }
 
-        if ($mapped -eq [PstuiKey]::Space) {
-            return [PstuiKeyEvent]::new([PstuiKey]::Space, ' ', $pMods)
+        if ($mapped -eq [PsterminalUiKey]::Space) {
+            return [PsterminalUiKeyEvent]::new([PsterminalUiKey]::Space, ' ', $pMods)
         }
-        if ($mapped -ne [PstuiKey]::Character) {
-            return [PstuiKeyEvent]::new($mapped, '', $pMods)
+        if ($mapped -ne [PsterminalUiKey]::Character) {
+            return [PsterminalUiKeyEvent]::new($mapped, '', $pMods)
         }
 
         $ch = $keyInfo.KeyChar
@@ -69,19 +69,19 @@ class PstuiInputReader {
             # Fallback to letter when Control modifier produces NUL or non-printable keychar
             $keyStr = $keyInfo.Key.ToString()
             if ($keyStr.Length -eq 1) {
-                $chStr = if (($mods -band [int][PstuiKeyModifiers]::Shift) -ne 0) { $keyStr } else { $keyStr.ToLowerInvariant() }
-                return [PstuiKeyEvent]::new([PstuiKey]::Character, $chStr, $pMods)
+                $chStr = if (($mods -band [int][PsterminalUiKeyModifiers]::Shift) -ne 0) { $keyStr } else { $keyStr.ToLowerInvariant() }
+                return [PsterminalUiKeyEvent]::new([PsterminalUiKey]::Character, $chStr, $pMods)
             }
-            return [PstuiKeyEvent]::new([PstuiKey]::None, '', $pMods)
+            return [PsterminalUiKeyEvent]::new([PsterminalUiKey]::None, '', $pMods)
         }
-        if ([int]$ch -ge 1 -and [int]$ch -le 26 -and ($mods -band [int][PstuiKeyModifiers]::Control) -ne 0) {
+        if ([int]$ch -ge 1 -and [int]$ch -le 26 -and ($mods -band [int][PsterminalUiKeyModifiers]::Control) -ne 0) {
             $letter = [string][char]([int][char]'a' + [int]$ch - 1)
-            return [PstuiKeyEvent]::new([PstuiKey]::Character, $letter, $pMods)
+            return [PsterminalUiKeyEvent]::new([PsterminalUiKey]::Character, $letter, $pMods)
         }
-        return [PstuiKeyEvent]::new([PstuiKey]::Character, [string]$ch, $pMods)
+        return [PsterminalUiKeyEvent]::new([PsterminalUiKey]::Character, [string]$ch, $pMods)
     }
 
-    [PstuiEvent] ReadConsoleEvent([int]$timeoutMs) {
+    [PsterminalUiEvent] ReadConsoleEvent([int]$timeoutMs) {
         if ($this.Pending.Count -gt 0) {
             return $this.Pending.Dequeue()
         }
@@ -89,10 +89,10 @@ class PstuiInputReader {
         $sw = [System.Diagnostics.Stopwatch]::StartNew()
         while ($true) {
             # Check terminal resize first
-            $curSize = Get-PSTUISafeConsoleSize
+            $curSize = Get-PSTerminalUISafeConsoleSize
             if (-not $curSize.Equals($this.LastSize)) {
                 $this.LastSize = $curSize
-                return [PstuiResizeEvent]::new($curSize.Width, $curSize.Height)
+                return [PsterminalUiResizeEvent]::new($curSize.Width, $curSize.Height)
             }
 
             try {
@@ -118,11 +118,11 @@ class PstuiInputReader {
                             return $this.Pending.Dequeue()
                         }
                     }
-                    return [PstuiInputReader]::ConvertConsoleKeyInfo($keyInfo)
+                    return [PsterminalUiInputReader]::ConvertConsoleKeyInfo($keyInfo)
                 }
             }
             catch {
-                Write-PSTUIDiagnosticInternal -Category 'InputReader' -Message 'Console input poll error.' -Level ([PstuiDiagnosticLevel]::Debug) -Data @{ Error = $_.Exception.Message }
+                Write-PSTerminalUIDiagnosticInternal -Category 'InputReader' -Message 'Console input poll error.' -Level ([PsterminalUiDiagnosticLevel]::Debug) -Data @{ Error = $_.Exception.Message }
                 return $null
             }
 

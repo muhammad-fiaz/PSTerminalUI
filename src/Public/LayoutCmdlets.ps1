@@ -1,9 +1,9 @@
 # Public geometry and layout cmdlets
 
-function New-PSTUIRect {
+function New-PSTerminalUIRect {
     <#
     .SYNOPSIS
-        Creates a PstuiRect rectangle in terminal cell coordinates.
+        Creates a PsterminalUiRect rectangle in terminal cell coordinates.
     .DESCRIPTION
         Constructs a rectangle defined by top-left (X, Y) coordinates and (Width, Height) dimensions.
     .PARAMETER X
@@ -17,18 +17,18 @@ function New-PSTUIRect {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiRect
+        PsterminalUiRect
     .EXAMPLE
-        New-PSTUIRect -X 0 -Y 0 -Width 80 -Height 24
+        New-PSTerminalUIRect -X 0 -Y 0 -Width 80 -Height 24
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/layout
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/layout
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiRect])]
+    [OutputType([PsterminalUiRect])]
     param(
         [Parameter(Position = 0)]
         [ValidateRange(0, 65535)]
@@ -47,13 +47,13 @@ function New-PSTUIRect {
         [int]$Height = 0
     )
 
-    return [PstuiRect]::new($X, $Y, $Width, $Height)
+    return [PsterminalUiRect]::new($X, $Y, $Width, $Height)
 }
 
-function New-PSTUIPadding {
+function New-PSTerminalUIPadding {
     <#
     .SYNOPSIS
-        Creates a PstuiPadding object for inner widget spacing.
+        Creates a PsterminalUiPadding object for inner widget spacing.
     .DESCRIPTION
         Defines left, right, top, and bottom padding in terminal cells.
     .PARAMETER Uniform
@@ -73,18 +73,18 @@ function New-PSTUIPadding {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiPadding
+        PsterminalUiPadding
     .EXAMPLE
-        New-PSTUIPadding -Horizontal 2 -Vertical 1
+        New-PSTerminalUIPadding -Horizontal 2 -Vertical 1
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/layout
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/layout
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding(DefaultParameterSetName = 'Sides')]
-    [OutputType([PstuiPadding])]
+    [OutputType([PsterminalUiPadding])]
     param(
         [Parameter(Mandatory, ParameterSetName = 'Uniform')]
         [ValidateRange(0, 1000)]
@@ -116,17 +116,17 @@ function New-PSTUIPadding {
     )
 
     switch ($PSCmdlet.ParameterSetName) {
-        'Uniform' { return [PstuiPadding]::Uniform($Uniform) }
-        'Symmetric' { return [PstuiPadding]::Symmetric($Horizontal, $Vertical) }
-        default { return [PstuiPadding]::new($Left, $Right, $Top, $Bottom) }
+        'Uniform' { return [PsterminalUiPadding]::Uniform($Uniform) }
+        'Symmetric' { return [PsterminalUiPadding]::Symmetric($Horizontal, $Vertical) }
+        default { return [PsterminalUiPadding]::new($Left, $Right, $Top, $Bottom) }
     }
-    return [PstuiPadding]::new()
+    return [PsterminalUiPadding]::new()
 }
 
-function New-PSTUIMargin {
+function New-PSTerminalUIMargin {
     <#
     .SYNOPSIS
-        Creates a PstuiMargin object for outer layout spacing.
+        Creates a PsterminalUiMargin object for outer layout spacing.
     .DESCRIPTION
         Defines horizontal and vertical margins around a layout area.
     .PARAMETER Uniform
@@ -138,18 +138,18 @@ function New-PSTUIMargin {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiMargin
+        PsterminalUiMargin
     .EXAMPLE
-        New-PSTUIMargin -Horizontal 2 -Vertical 1
+        New-PSTerminalUIMargin -Horizontal 2 -Vertical 1
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/layout
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/layout
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding(DefaultParameterSetName = 'Axes')]
-    [OutputType([PstuiMargin])]
+    [OutputType([PsterminalUiMargin])]
     param(
         [Parameter(Mandatory, ParameterSetName = 'Uniform')]
         [ValidateRange(0, 1000)]
@@ -165,15 +165,15 @@ function New-PSTUIMargin {
     )
 
     if ($PSCmdlet.ParameterSetName -eq 'Uniform') {
-        return [PstuiMargin]::Uniform($Uniform)
+        return [PsterminalUiMargin]::Uniform($Uniform)
     }
-    return [PstuiMargin]::new($Horizontal, $Vertical)
+    return [PsterminalUiMargin]::new($Horizontal, $Vertical)
 }
 
-function New-PSTUIConstraint {
+function New-PSTerminalUIConstraint {
     <#
     .SYNOPSIS
-        Creates a PstuiConstraint for dividing layout space.
+        Creates a PsterminalUiConstraint for dividing layout space.
     .DESCRIPTION
         Supports Fixed Length, Percentage, Ratio (Numerator/Denominator), Min, Max, and proportional Fill constraints.
     .PARAMETER Length
@@ -193,20 +193,20 @@ function New-PSTUIConstraint {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiConstraint
+        PsterminalUiConstraint
     .EXAMPLE
-        New-PSTUIConstraint -Fill 1
+        New-PSTerminalUIConstraint -Fill 1
     .EXAMPLE
-        New-PSTUIConstraint -Numerator 1 -Denominator 3
+        New-PSTerminalUIConstraint -Numerator 1 -Denominator 3
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/layout
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/layout
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding(DefaultParameterSetName = 'Fill')]
-    [OutputType([PstuiConstraint])]
+    [OutputType([PsterminalUiConstraint])]
     param(
         [Parameter(Mandatory, ParameterSetName = 'Length')]
         [ValidateRange(0, 65535)]
@@ -238,27 +238,27 @@ function New-PSTUIConstraint {
     )
 
     switch ($PSCmdlet.ParameterSetName) {
-        'Length' { return [PstuiConstraint]::Length($Length) }
-        'Percentage' { return [PstuiConstraint]::Percentage($Percentage) }
-        'Min' { return [PstuiConstraint]::Min($Min) }
-        'Max' { return [PstuiConstraint]::Max($Max) }
-        'Ratio' { return [PstuiConstraint]::Ratio($Numerator, $Denominator) }
-        default { return [PstuiConstraint]::Fill($Fill) }
+        'Length' { return [PsterminalUiConstraint]::Length($Length) }
+        'Percentage' { return [PsterminalUiConstraint]::Percentage($Percentage) }
+        'Min' { return [PsterminalUiConstraint]::Min($Min) }
+        'Max' { return [PsterminalUiConstraint]::Max($Max) }
+        'Ratio' { return [PsterminalUiConstraint]::Ratio($Numerator, $Denominator) }
+        default { return [PsterminalUiConstraint]::Fill($Fill) }
     }
-    return [PstuiConstraint]::Fill(1)
+    return [PsterminalUiConstraint]::Fill(1)
 }
 
-function New-PSTUILayout {
+function New-PSTerminalUILayout {
     <#
     .SYNOPSIS
-        Creates a configured PstuiLayout solver.
+        Creates a configured PsterminalUiLayout solver.
     .DESCRIPTION
         Constructs a horizontal or vertical constraint-based layout with flex distribution,
         spacing/overlap, and margins.
     .PARAMETER Direction
         Layout axis: Vertical or Horizontal.
     .PARAMETER Constraints
-        Array of PstuiConstraint objects.
+        Array of PsterminalUiConstraint objects.
     .PARAMETER Flex
         Space distribution mode when excess space remains.
     .PARAMETER Spacing
@@ -268,53 +268,53 @@ function New-PSTUILayout {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiLayout
+        PsterminalUiLayout
     .EXAMPLE
-        New-PSTUILayout -Direction Horizontal -Constraints @(New-PSTUIConstraint -Length 20; New-PSTUIConstraint -Fill 1) -Spacing 1
+        New-PSTerminalUILayout -Direction Horizontal -Constraints @(New-PSTerminalUIConstraint -Length 20; New-PSTerminalUIConstraint -Fill 1) -Spacing 1
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/layout
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/layout
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiLayout])]
+    [OutputType([PsterminalUiLayout])]
     param(
         [Parameter()]
-        [PstuiDirection]$Direction = [PstuiDirection]::Vertical,
+        [PsterminalUiDirection]$Direction = [PsterminalUiDirection]::Vertical,
 
         [Parameter(Mandatory)]
         [ValidateNotNull()]
-        [PstuiConstraint[]]$Constraints,
+        [PsterminalUiConstraint[]]$Constraints,
 
         [Parameter()]
-        [PstuiFlex]$Flex = [PstuiFlex]::Start,
+        [PsterminalUiFlex]$Flex = [PsterminalUiFlex]::Start,
 
         [Parameter()]
         [int]$Spacing = 0,
 
         [Parameter()]
-        [PstuiMargin]$Margin
+        [PsterminalUiMargin]$Margin
     )
 
-    $layout = [PstuiLayout]::new($Direction, $Constraints).WithFlex($Flex).WithSpacing($Spacing)
+    $layout = [PsterminalUiLayout]::new($Direction, $Constraints).WithFlex($Flex).WithSpacing($Spacing)
     if ($null -ne $Margin) {
         $layout = $layout.WithMargin($Margin.Horizontal, $Margin.Vertical)
     }
     return $layout
 }
 
-function Split-PSTUILayout {
+function Split-PSTerminalUILayout {
     <#
     .SYNOPSIS
-        Splits a PstuiRect area using a PstuiLayout or inline constraint parameters.
+        Splits a PsterminalUiRect area using a PsterminalUiLayout or inline constraint parameters.
     .DESCRIPTION
         Computes sub-rectangles for the target area according to direction, constraints, flex, spacing, and margin.
     .PARAMETER Area
-        Source PstuiRect to subdivide.
+        Source PsterminalUiRect to subdivide.
     .PARAMETER Layout
-        Pre-built PstuiLayout object.
+        Pre-built PsterminalUiLayout object.
     .PARAMETER Direction
         Layout direction when specifying inline constraints.
     .PARAMETER Constraints
@@ -326,49 +326,49 @@ function Split-PSTUILayout {
     .PARAMETER Margin
         Outer margin around the area.
     .PARAMETER IncludeSpacers
-        When specified, returns a PstuiLayoutSolution containing both Areas and Spacers.
+        When specified, returns a PsterminalUiLayoutSolution containing both Areas and Spacers.
     .INPUTS
         Object (Area)
     .OUTPUTS
-        PstuiRect[] or PstuiLayoutSolution
+        PsterminalUiRect[] or PsterminalUiLayoutSolution
     .EXAMPLE
-        $top, $main = Split-PSTUILayout -Area $frame.Area -Direction Vertical -Constraints @(
-            New-PSTUIConstraint -Length 3
-            New-PSTUIConstraint -Fill 1
+        $top, $main = Split-PSTerminalUILayout -Area $frame.Area -Direction Vertical -Constraints @(
+            New-PSTerminalUIConstraint -Length 3
+            New-PSTerminalUIConstraint -Fill 1
         )
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/layout
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/layout
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding(DefaultParameterSetName = 'Inline')]
-    [OutputType([PstuiRect[]])]
+    [OutputType([PsterminalUiRect[]])]
     param(
         [Parameter(Mandatory, Position = 0, ValueFromPipeline)]
         [ValidateNotNull()]
-        [PstuiRect]$Area,
+        [PsterminalUiRect]$Area,
 
         [Parameter(Mandatory, ParameterSetName = 'LayoutObject')]
         [ValidateNotNull()]
-        [PstuiLayout]$Layout,
+        [PsterminalUiLayout]$Layout,
 
         [Parameter(ParameterSetName = 'Inline')]
-        [PstuiDirection]$Direction = [PstuiDirection]::Vertical,
+        [PsterminalUiDirection]$Direction = [PsterminalUiDirection]::Vertical,
 
         [Parameter(Mandatory, ParameterSetName = 'Inline')]
         [ValidateNotNull()]
-        [PstuiConstraint[]]$Constraints,
+        [PsterminalUiConstraint[]]$Constraints,
 
         [Parameter(ParameterSetName = 'Inline')]
-        [PstuiFlex]$Flex = [PstuiFlex]::Start,
+        [PsterminalUiFlex]$Flex = [PsterminalUiFlex]::Start,
 
         [Parameter(ParameterSetName = 'Inline')]
         [int]$Spacing = 0,
 
         [Parameter(ParameterSetName = 'Inline')]
-        [PstuiMargin]$Margin,
+        [PsterminalUiMargin]$Margin,
 
         [Parameter()]
         [switch]$IncludeSpacers
@@ -379,7 +379,7 @@ function Split-PSTUILayout {
             $Layout
         }
         else {
-            $l = [PstuiLayout]::new($Direction, $Constraints).WithFlex($Flex).WithSpacing($Spacing)
+            $l = [PsterminalUiLayout]::new($Direction, $Constraints).WithFlex($Flex).WithSpacing($Spacing)
             if ($null -ne $Margin) { $l = $l.WithMargin($Margin.Horizontal, $Margin.Vertical) }
             $l
         }

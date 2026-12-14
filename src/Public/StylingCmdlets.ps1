@@ -1,11 +1,11 @@
 # Public Color, Style, and Theme cmdlets
 
-function New-PSTUIColor {
+function New-PSTerminalUIColor {
     <#
     .SYNOPSIS
-        Creates a PstuiColor from a named color, hex string, RGB components, or 256-color index.
+        Creates a PsterminalUiColor from a named color, hex string, RGB components, or 256-color index.
     .DESCRIPTION
-        Produces a PstuiColor object supporting named 16 colors, 8-bit indexed colors, 24-bit RGB,
+        Produces a PsterminalUiColor object supporting named 16 colors, 8-bit indexed colors, 24-bit RGB,
         hex codes (#RGB / #RRGGBB), and automatic terminal capability downsampling.
     .PARAMETER Name
         Named or string color specification (e.g. 'Cyan', 'bright red', '#38BDF8', 'rgb(10,20,30)').
@@ -22,20 +22,20 @@ function New-PSTUIColor {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiColor
+        PsterminalUiColor
     .EXAMPLE
-        New-PSTUIColor -Hex '#38BDF8'
+        New-PSTerminalUIColor -Hex '#38BDF8'
     .EXAMPLE
-        New-PSTUIColor -Name 'LightCyan'
+        New-PSTerminalUIColor -Name 'LightCyan'
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/styling
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/styling
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding(DefaultParameterSetName = 'Name')]
-    [OutputType([PstuiColor])]
+    [OutputType([PsterminalUiColor])]
     param(
         [Parameter(Position = 0, ParameterSetName = 'Name')]
         [string]$Name = 'Reset',
@@ -62,27 +62,27 @@ function New-PSTUIColor {
     )
 
     switch ($PSCmdlet.ParameterSetName) {
-        'Rgb' { return [PstuiColor]::Rgb($R, $G, $B) }
-        'Indexed' { return [PstuiColor]::Indexed($Index) }
-        'Hex' { return [PstuiColor]::FromHex($Hex) }
-        default { return [PstuiColor]::Parse($Name) }
+        'Rgb' { return [PsterminalUiColor]::Rgb($R, $G, $B) }
+        'Indexed' { return [PsterminalUiColor]::Indexed($Index) }
+        'Hex' { return [PsterminalUiColor]::FromHex($Hex) }
+        default { return [PsterminalUiColor]::Parse($Name) }
     }
-    return [PstuiColor]::Reset()
+    return [PsterminalUiColor]::Reset()
 }
 
-function New-PSTUIStyle {
+function New-PSTerminalUIStyle {
     <#
     .SYNOPSIS
-        Creates a PstuiStyle combining foreground, background, underline colors, and text modifiers.
+        Creates a PsterminalUiStyle combining foreground, background, underline colors, and text modifiers.
     .DESCRIPTION
-        Builds an incremental PstuiStyle supporting foreground/background colors (strings, hex, or PstuiColor)
+        Builds an incremental PsterminalUiStyle supporting foreground/background colors (strings, hex, or PsterminalUiColor)
         plus text modifiers (Bold, Dim, Italic, Underlined, Reversed, CrossedOut, etc.).
     .PARAMETER Foreground
-        Foreground color (PstuiColor or color string).
+        Foreground color (PsterminalUiColor or color string).
     .PARAMETER Background
-        Background color (PstuiColor or color string).
+        Background color (PsterminalUiColor or color string).
     .PARAMETER UnderlineColor
-        Underline color (PstuiColor or color string).
+        Underline color (PsterminalUiColor or color string).
     .PARAMETER Bold
         Enables bold text modifier.
     .PARAMETER Dim
@@ -96,26 +96,26 @@ function New-PSTUIStyle {
     .PARAMETER CrossedOut
         Enables strikethrough text modifier.
     .PARAMETER Modifier
-        Explicit PstuiModifier bitmask to add.
+        Explicit PsterminalUiModifier bitmask to add.
     .PARAMETER RemoveModifier
-        Explicit PstuiModifier bitmask to subtract when patching.
+        Explicit PsterminalUiModifier bitmask to subtract when patching.
     .PARAMETER Reset
         Creates a reset style clearing colors and modifiers.
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiStyle
+        PsterminalUiStyle
     .EXAMPLE
-        New-PSTUIStyle -Foreground Cyan -Background '#0F172A' -Bold
+        New-PSTerminalUIStyle -Foreground Cyan -Background '#0F172A' -Bold
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/styling
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/styling
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiStyle])]
+    [OutputType([PsterminalUiStyle])]
     param(
         [Parameter()]
         [object]$Foreground,
@@ -145,26 +145,26 @@ function New-PSTUIStyle {
         [switch]$CrossedOut,
 
         [Parameter()]
-        [PstuiModifier]$Modifier = [PstuiModifier]::None,
+        [PsterminalUiModifier]$Modifier = [PsterminalUiModifier]::None,
 
         [Parameter()]
-        [PstuiModifier]$RemoveModifier = [PstuiModifier]::None,
+        [PsterminalUiModifier]$RemoveModifier = [PsterminalUiModifier]::None,
 
         [Parameter()]
         [switch]$Reset
     )
 
     if ($Reset) {
-        return [PstuiStyle]::Reset()
+        return [PsterminalUiStyle]::Reset()
     }
 
     $resolveColor = {
         param([object]$val)
-        if ($val -is [PstuiColor]) { return $val }
-        return [PstuiColor]::Parse([string]$val)
+        if ($val -is [PsterminalUiColor]) { return $val }
+        return [PsterminalUiColor]::Parse([string]$val)
     }
 
-    $style = [PstuiStyle]::Default()
+    $style = [PsterminalUiStyle]::Default()
     if ($null -ne $Foreground) {
         $style = $style.WithFg((& $resolveColor $Foreground))
     }
@@ -176,26 +176,26 @@ function New-PSTUIStyle {
     }
 
     $addBits = [int]$Modifier
-    if ($Bold) { $addBits = $addBits -bor [int][PstuiModifier]::Bold }
-    if ($Dim) { $addBits = $addBits -bor [int][PstuiModifier]::Dim }
-    if ($Italic) { $addBits = $addBits -bor [int][PstuiModifier]::Italic }
-    if ($Underlined) { $addBits = $addBits -bor [int][PstuiModifier]::Underlined }
-    if ($Reversed) { $addBits = $addBits -bor [int][PstuiModifier]::Reversed }
-    if ($CrossedOut) { $addBits = $addBits -bor [int][PstuiModifier]::CrossedOut }
+    if ($Bold) { $addBits = $addBits -bor [int][PsterminalUiModifier]::Bold }
+    if ($Dim) { $addBits = $addBits -bor [int][PsterminalUiModifier]::Dim }
+    if ($Italic) { $addBits = $addBits -bor [int][PsterminalUiModifier]::Italic }
+    if ($Underlined) { $addBits = $addBits -bor [int][PsterminalUiModifier]::Underlined }
+    if ($Reversed) { $addBits = $addBits -bor [int][PsterminalUiModifier]::Reversed }
+    if ($CrossedOut) { $addBits = $addBits -bor [int][PsterminalUiModifier]::CrossedOut }
 
     if ($addBits -ne 0) {
-        $style = $style.WithModifier([PstuiModifier]$addBits)
+        $style = $style.WithModifier([PsterminalUiModifier]$addBits)
     }
-    if ($RemoveModifier -ne [PstuiModifier]::None) {
+    if ($RemoveModifier -ne [PsterminalUiModifier]::None) {
         $style = $style.WithoutModifier($RemoveModifier)
     }
     return $style
 }
 
-function New-PSTUITheme {
+function New-PSTerminalUITheme {
     <#
     .SYNOPSIS
-        Creates a custom PstuiTheme cloned from a base preset with optional token overrides.
+        Creates a custom PsterminalUiTheme cloned from a base preset with optional token overrides.
     .DESCRIPTION
         Builds a reusable theme with semantic style tokens (Primary, Border, Title, Selection,
         Input, Button, Info, Success, Warning, Error, etc.) and registers it if named.
@@ -204,24 +204,24 @@ function New-PSTUITheme {
     .PARAMETER BasePreset
         Base theme preset to clone ('Default', 'Dark', 'Light', 'HighContrast').
     .PARAMETER Tokens
-        Hashtable mapping PstuiTheme property names (or custom token keys) to PstuiStyle values.
+        Hashtable mapping PsterminalUiTheme property names (or custom token keys) to PsterminalUiStyle values.
     .PARAMETER Register
         Registers the theme in the module theme catalog.
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiTheme
+        PsterminalUiTheme
     .EXAMPLE
-        $theme = New-PSTUITheme -Name 'Ocean' -BasePreset Dark -Tokens @{ Primary = (New-PSTUIStyle -Foreground '#22D3EE' -Bold) } -Register
+        $theme = New-PSTerminalUITheme -Name 'Ocean' -BasePreset Dark -Tokens @{ Primary = (New-PSTerminalUIStyle -Foreground '#22D3EE' -Bold) } -Register
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/styling
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/styling
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiTheme])]
+    [OutputType([PsterminalUiTheme])]
     param(
         [Parameter(Mandatory)]
         [ValidateNotNullOrEmpty()]
@@ -239,10 +239,10 @@ function New-PSTUITheme {
     )
 
     $theme = switch ($BasePreset) {
-        'Dark' { [PstuiTheme]::CreateDark() }
-        'Light' { [PstuiTheme]::CreateLight() }
-        'HighContrast' { [PstuiTheme]::CreateHighContrast() }
-        default { [PstuiTheme]::new() }
+        'Dark' { [PsterminalUiTheme]::CreateDark() }
+        'Light' { [PsterminalUiTheme]::CreateLight() }
+        'HighContrast' { [PsterminalUiTheme]::CreateHighContrast() }
+        default { [PsterminalUiTheme]::new() }
     }
     $theme.Name = $Name
 
@@ -259,15 +259,15 @@ function New-PSTUITheme {
     }
 
     if ($Register) {
-        $script:PSTUIThemes[$Name] = $theme
+        $script:PSTerminalUIThemes[$Name] = $theme
     }
     return $theme
 }
 
-function Get-PSTUITheme {
+function Get-PSTerminalUITheme {
     <#
     .SYNOPSIS
-        Retrieves the active PSTUI theme or a named preset/registered theme.
+        Retrieves the active PSTerminalUI theme or a named preset/registered theme.
     .DESCRIPTION
         Returns the current global default theme or looks up a theme by name from the theme registry.
     .PARAMETER Name
@@ -277,18 +277,18 @@ function Get-PSTUITheme {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiTheme
+        PsterminalUiTheme
     .EXAMPLE
-        Get-PSTUITheme -Name Dark
+        Get-PSTerminalUITheme -Name Dark
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/styling
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/styling
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiTheme])]
+    [OutputType([PsterminalUiTheme])]
     param(
         [Parameter(Position = 0)]
         [string]$Name,
@@ -298,40 +298,40 @@ function Get-PSTUITheme {
     )
 
     if ($ListAvailable) {
-        return @($script:PSTUIThemes.Values)
+        return @($script:PSTerminalUIThemes.Values)
     }
     if ([string]::IsNullOrWhiteSpace($Name)) {
-        return $script:PSTUICurrentTheme
+        return $script:PSTerminalUICurrentTheme
     }
-    if ($script:PSTUIThemes.ContainsKey($Name)) {
-        return $script:PSTUIThemes[$Name]
+    if ($script:PSTerminalUIThemes.ContainsKey($Name)) {
+        return $script:PSTerminalUIThemes[$Name]
     }
-    throw (New-PSTUIErrorRecord -Message "Theme '$Name' was not found." -ErrorId 'PSTUI.ThemeNotFound' -Category ObjectNotFound -TargetObject $Name)
+    throw (New-PSTerminalUIErrorRecord -Message "Theme '$Name' was not found." -ErrorId 'PSTerminalUI.ThemeNotFound' -Category ObjectNotFound -TargetObject $Name)
 }
 
-function Set-PSTUITheme {
+function Set-PSTerminalUITheme {
     <#
     .SYNOPSIS
-        Sets the active default PSTUI theme.
+        Sets the active default PSTerminalUI theme.
     .DESCRIPTION
-        Selects an existing theme by name or sets a custom PstuiTheme object as the active theme.
+        Selects an existing theme by name or sets a custom PsterminalUiTheme object as the active theme.
     .PARAMETER Theme
-        A PstuiTheme instance or registered theme name.
+        A PsterminalUiTheme instance or registered theme name.
     .INPUTS
         Object (Theme)
     .OUTPUTS
-        PstuiTheme
+        PsterminalUiTheme
     .EXAMPLE
-        Set-PSTUITheme -Theme 'Dark'
+        Set-PSTerminalUITheme -Theme 'Dark'
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/styling
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/styling
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding(SupportsShouldProcess)]
-    [OutputType([PstuiTheme])]
+    [OutputType([PsterminalUiTheme])]
     param(
         [Parameter(Mandatory, Position = 0, ValueFromPipeline)]
         [ValidateNotNull()]
@@ -339,18 +339,18 @@ function Set-PSTUITheme {
     )
 
     process {
-        $resolved = if ($Theme -is [PstuiTheme]) {
+        $resolved = if ($Theme -is [PsterminalUiTheme]) {
             $Theme
         }
-        elseif ($script:PSTUIThemes.ContainsKey([string]$Theme)) {
-            $script:PSTUIThemes[[string]$Theme]
+        elseif ($script:PSTerminalUIThemes.ContainsKey([string]$Theme)) {
+            $script:PSTerminalUIThemes[[string]$Theme]
         }
         else {
-            throw (New-PSTUIErrorRecord -Message "Theme '$Theme' was not found." -ErrorId 'PSTUI.ThemeNotFound' -Category ObjectNotFound -TargetObject $Theme)
+            throw (New-PSTerminalUIErrorRecord -Message "Theme '$Theme' was not found." -ErrorId 'PSTerminalUI.ThemeNotFound' -Category ObjectNotFound -TargetObject $Theme)
         }
 
-        if ($PSCmdlet.ShouldProcess($resolved.Name, 'Set active PSTUI theme')) {
-            $script:PSTUICurrentTheme = $resolved
+        if ($PSCmdlet.ShouldProcess($resolved.Name, 'Set active PSTerminalUI theme')) {
+            $script:PSTerminalUICurrentTheme = $resolved
             return $resolved
         }
     }
