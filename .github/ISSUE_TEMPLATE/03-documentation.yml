@@ -1,0 +1,91 @@
+name: Documentation Issue
+description: Report inaccurate examples, unclear guides, missing API docs, broken links, or documentation improvements.
+title: "[Docs]: "
+type: Task
+labels:
+  - documentation
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping improve **PSTUI** documentation. You do **not** need to write a complete replacement section to file a useful documentation report; pointing out where something was unclear or inaccurate is enough.
+
+  - type: dropdown
+    id: doc_category
+    attributes:
+      label: Documentation Issue Category
+      description: Select one or more categories that best describe the issue.
+      multiple: true
+      options:
+        - Incorrect documentation
+        - Missing documentation
+        - Unclear explanation
+        - Incorrect PowerShell example
+        - Incorrect API reference
+        - Broken internal link
+        - Incorrect installation instructions
+        - Missing sample or tutorial
+        - Other documentation improvement
+    validations:
+      required: true
+
+  - type: input
+    id: doc_location
+    attributes:
+      label: Documentation Page URL or Path
+      description: Specify the documentation URL or page path (for example, `https://muhammad-fiaz.github.io/PSTUI/guide/layouts.html` or `guide/layouts.md`).
+      placeholder: "e.g., docs/guide/quick-start.md"
+    validations:
+      required: true
+
+  - type: input
+    id: relevant_section
+    attributes:
+      label: Relevant Section or Heading
+      description: Optional heading, cmdlet name, or anchor link on that page.
+      placeholder: "e.g., ## Focus Navigation or New-PSTUITable"
+    validations:
+      required: false
+
+  - type: textarea
+    id: current_explanation
+    attributes:
+      label: Current Explanation or Behavior
+      description: Describe what the page currently says, omits, or demonstrates incorrectly.
+    validations:
+      required: true
+
+  - type: textarea
+    id: what_to_correct
+    attributes:
+      label: What Should Be Corrected
+      description: Explain what readers need instead, or which parameter/behavior did not match the actual PSTUI module.
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggested_wording
+    attributes:
+      label: Suggested Wording or Example
+      description: Optional proposed wording, corrected snippet, or example outline.
+      render: markdown
+    validations:
+      required: false
+
+  - type: textarea
+    id: repro_steps
+    attributes:
+      label: Reproduction Steps for Incorrect Examples
+      description: "Optional: if a documented PowerShell snippet failed, note the command you ran, your PowerShell version, and any error output."
+      render: powershell
+    validations:
+      required: false
+
+  - type: upload
+    id: attachments
+    attributes:
+      label: Screenshots or Additional References
+      description: "Optional: attach screenshots showing broken rendering, navigation issues, or terminal output."
+    validations:
+      required: false
+      accept: ".png,.jpg,.jpeg,.gif,.webp,.txt,.log"

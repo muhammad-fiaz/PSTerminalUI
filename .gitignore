@@ -1,0 +1,17 @@
+# PowerShell / Pester / Build outputs
+*.xml
+test-results.xml
+coverage.xml
+*.log
+
+# Documentation generated output & caches
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+docs/node_modules/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and Community Support (GitHub Discussions)
+    url: https://github.com/muhammad-fiaz/PSTUI/discussions
+    about: Ask general usage questions, share application ideas, and search community Q&A before opening an issue.
+  - name: PSTUI Documentation
+    url: https://muhammad-fiaz.github.io/PSTUI/
+    about: Read guides, widget tutorials, and the public PowerShell API reference.
+  - name: Security Vulnerability Reporting
+    url: https://github.com/muhammad-fiaz/PSTUI/security
+    about: Report security vulnerabilities privately instead of filing a public issue.

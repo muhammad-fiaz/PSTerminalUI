@@ -1,0 +1,102 @@
+name: Feature Request
+description: Propose a new widget, layout capability, styling option, backend feature, or public PowerShell API.
+title: "[Feature]: "
+type: Feature
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping shape **PSTUI**. Please focus first on the **problem you are trying to solve** and the developer workflow it unlocks, rather than jumping straight to internal implementation details.
+
+  - type: checkboxes
+    id: preflight_checks
+    attributes:
+      label: Pre-submission Checks
+      options:
+        - label: I searched existing issues and GitHub Discussions to confirm this proposal is not already tracked.
+          required: true
+
+  - type: textarea
+    id: problem_motivation
+    attributes:
+      label: Problem or Motivation
+      description: Describe the use case, limitation, or missing workflow in PSTUI that motivates this request.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed_solution
+    attributes:
+      label: Proposed Solution
+      description: Explain how you envision PSTUI solving this problem cleanly for application authors.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_behavior
+    attributes:
+      label: Expected Behavior
+      description: "Optional: describe runtime behavior, layout/resize behavior, keyboard or mouse interactions, or state updates."
+    validations:
+      required: false
+
+  - type: textarea
+    id: example_usage
+    attributes:
+      label: Example PowerShell Usage
+      description: "Optional: show how an application developer would call this capability in PowerShell."
+      render: powershell
+    validations:
+      required: false
+
+  - type: textarea
+    id: proposed_api
+    attributes:
+      label: Proposed Public API
+      description: "Optional: suggest `Verb-PSTUI*` cmdlet names, parameters, or `Pstui*` types/methods if applicable."
+      render: powershell
+    validations:
+      required: false
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: "Optional: mention workarounds using existing PSTUI widgets, layouts, or custom `[PstuiWidget]` subclasses."
+    validations:
+      required: false
+
+  - type: textarea
+    id: compatibility_considerations
+    attributes:
+      label: Compatibility Considerations
+      description: "Optional: note PowerShell 7.4+ compatibility, strict mode implications, or any potential breaking changes to existing APIs."
+    validations:
+      required: false
+
+  - type: dropdown
+    id: cross_platform_impact
+    attributes:
+      label: Cross-Platform and Component Impact
+      description: Select any platforms or subsystems you expect this feature to affect.
+      multiple: true
+      options:
+        - Windows
+        - Linux
+        - macOS
+        - ANSI/VT Console Backend
+        - Headless PstuiTestBackend
+        - Documentation and Examples
+        - Unknown / Needs Evaluation
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional_context
+    attributes:
+      label: Additional Context or References
+      description: Optional mockups, terminal layout sketches, screenshots, or design notes.
+    validations:
+      required: false

@@ -1,0 +1,41 @@
+@{
+    IncludeRules = @(
+        'PSAvoidDefaultValueForMandatoryParameter',
+        'PSAvoidDefaultValueSwitchParameter',
+        'PSAvoidGlobalAliases',
+        'PSAvoidGlobalFunctions',
+        'PSAvoidGlobalVars',
+        'PSAvoidInvokingEmptyMembers',
+        'PSAvoidNullOrEmptyHelpMessageAttribute',
+        'PSAvoidOverwritingBuiltInCmdlets',
+        'PSAvoidTrailingWhitespace',
+        'PSAvoidUsingCmdletAliases',
+        'PSAvoidUsingConvertToSecureStringWithPlainText',
+        'PSAvoidUsingEmptyCatchBlock',
+        'PSAvoidUsingInvokeExpression',
+        'PSAvoidUsingPlainTextForPassword',
+        'PSAvoidUsingPositionalParameters',
+        'PSAvoidUsingUsernameAndPasswordParams',
+        'PSAvoidUsingWMICmdlet',
+        'PSMisleadingBacktick',
+        'PSMissingModuleManifestField',
+        'PSPlaceCloseBrace',
+        'PSPlaceOpenBrace',
+        'PSPossibleIncorrectComparisonWithNull',
+        'PSPossibleIncorrectUsageOfAssignmentOperator',
+        'PSReservedCmdletChar',
+        'PSReservedParams',
+        'PSShouldProcess',
+        'PSUseApprovedVerbs',
+        'PSUseCmdletCorrectly',
+        'PSUseConsistentIndentation',
+        'PSUseDeclaredVarsMoreThanAssignments',
+        'PSUseLiteralInitializerForHashtable',
+        'PSUseOutputTypeAttribute',
+        'PSUseSingularNouns',
+        'PSUseUTF8EncodingForHelpFile'
+    )
+    ExcludeRules = @(
+        'PSReviewUnusedParameter'
+    )
+}
