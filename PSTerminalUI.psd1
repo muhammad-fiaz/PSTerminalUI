@@ -1,11 +1,11 @@
 @{
     RootModule        = 'PSTerminalUI.psm1'
-    ModuleVersion     = '0.1.0'
+    ModuleVersion     = '0.1.1'
     GUID              = 'b8d9a342-6f4b-4b88-9c6e-14f9a7c2e831'
     Author            = 'Muhammad Fiaz'
     CompanyName       = 'Muhammad Fiaz'
-    Copyright         = '(c) 2026 Muhammad Fiaz. All rights reserved.'
-    Description       = 'PSTerminalUI is a modern, native PowerShell framework for building interactive, responsive, and visually appealing terminal applications across Windows, Linux, and macOS.'
+    Copyright         = 'Copyright (c) 2026 Muhammad Fiaz'
+    Description       = 'PSTerminalUI is a modern, native PowerShell framework for building interactive, responsive, and visually appealing terminal user interfaces across Windows, Linux, and macOS.'
     PowerShellVersion    = '7.4'
     CompatiblePSEditions = @('Core')
     FunctionsToExport = @(
@@ -116,19 +116,23 @@
                 'PSTerminalUI',
                 'TUI',
                 'TerminalUI',
-                'ConsoleUI',
-                'ANSI',
-                'Framework',
-                'CrossPlatform',
-                'Widgets',
-                'DeveloperTools',
                 'Terminal',
                 'Console',
-                'Dashboard'
+                'ConsoleUI',
+                'CLI',
+                'Framework',
+                'Interactive',
+                'Widgets',
+                'Layout',
+                'Rendering',
+                'CrossPlatform',
+                'Dashboard',
+                'ANSI'
             )
-            LicenseUri   = 'https://github.com/muhammad-fiaz/PSTerminalUI/blob/main/LICENSE'
-            ProjectUri   = 'https://github.com/muhammad-fiaz/PSTerminalUI'
-            ReleaseNotes = 'Initial release of PSTerminalUI native cross-platform PowerShell TUI framework.'
+            LicenseUri               = 'https://github.com/muhammad-fiaz/PSTerminalUI/blob/main/LICENSE'
+            ProjectUri               = 'https://github.com/muhammad-fiaz/PSTerminalUI'
+            RequireLicenseAcceptance = $false
+            ReleaseNotes             = 'Initial release of PSTerminalUI native cross-platform PowerShell TUI framework.'
         }
     }
 }
