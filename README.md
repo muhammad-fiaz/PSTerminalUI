@@ -105,7 +105,7 @@
 
 | Requirement | Version | Notes |
 | --- | --- | --- |
-| **PowerShell** | **7.4+** (tested on **7.7.1**) | Cross-platform PowerShell Core edition |
+| **PowerShell** | **7.4+** | Cross-platform PowerShell Core edition |
 | **Terminal** | ANSI/VT-compatible | Or headless `PstuiTestBackend` for CI/tests |
 | **Dev Tools** *(optional)* | `Pester` 5.5+, `PSScriptAnalyzer`, `Bun` | Only needed for contributors and docs builds |
 
@@ -116,12 +116,12 @@
 
 | Operating System | Runtime Target | Status & Notes |
 | --- | --- | --- |
-| **Windows** | PowerShell 7.4+ (tested on 7.7.1) | **Verified locally** on Windows Terminal / ConPTY and headless CI simulation |
-| **Linux** | PowerShell 7.4+ | **CI-configured** (`ubuntu-latest` GitHub Actions workflow using `PstuiTestBackend`) |
-| **macOS** | PowerShell 7.4+ | **CI-configured** (`macos-latest` workflow; automatically caps Apple Terminal.app to 256 colors) |
+| **Windows** | PowerShell 7.4+ | Verified on Windows Terminal / ConPTY and GitHub Actions (`windows-latest`) |
+| **Linux** | PowerShell 7.4+ | Verified via GitHub Actions (`ubuntu-latest`) using `PstuiTestBackend` |
+| **macOS** | PowerShell 7.4+ | Verified via GitHub Actions (`macos-latest`; caps Apple Terminal.app to 256 colors) |
 
-> [!WARNING]
-> Live interactive visual verification on physical Linux and macOS terminals awaits running in those interactive environments; automated CI exercises all non-interactive logic via `PstuiTestBackend`.
+> [!NOTE]
+> Automated CI runs the full Pester and PSScriptAnalyzer suite across Windows, Linux, and macOS on every push and pull request to `main`.
 
 </details>
 
