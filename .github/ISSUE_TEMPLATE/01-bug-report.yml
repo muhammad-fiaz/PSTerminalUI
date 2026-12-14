@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report a bug, rendering defect, input issue, crash, or terminal state cleanup failure in PSTUI.
+description: Report a bug, rendering defect, input issue, crash, or terminal state cleanup failure in PSTerminalUI.
 title: "[Bug]: "
 type: Bug
 labels:
@@ -8,11 +8,11 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you for reporting a bug in **PSTUI**. Clear environment details and a small reproduction script help us isolate terminal, layout, Unicode, or state issues quickly.
+        Thank you for reporting a bug in **PSTerminalUI**. Clear environment details and a small reproduction script help us isolate terminal, layout, Unicode, or state issues quickly.
 
-        - For general usage help or troubleshooting questions, check [GitHub Discussions](https://github.com/muhammad-fiaz/PSTUI/discussions).
+        - For general usage help or troubleshooting questions, check [GitHub Discussions](https://github.com/muhammad-fiaz/PSTerminalUI/discussions).
         - For documentation errors or missing guides, use the **Documentation Issue** form instead.
-        - Please do not post undisclosed security vulnerabilities here; report them via the [Security Policy](https://github.com/muhammad-fiaz/PSTUI/security).
+        - Please do not post undisclosed security vulnerabilities here; report them via the [Security Policy](https://github.com/muhammad-fiaz/PSTerminalUI/security).
 
   - type: checkboxes
     id: preflight_checks
@@ -37,7 +37,7 @@ body:
     id: current_behavior
     attributes:
       label: Current Behavior
-      description: Describe what PSTUI currently does, including any incorrect layout, output, key handling, or terminal artifact.
+      description: Describe what PSTerminalUI currently does, including any incorrect layout, output, key handling, or terminal artifact.
     validations:
       required: true
 
@@ -55,7 +55,7 @@ body:
       label: Reproduction Steps
       description: List the exact steps needed to reproduce the issue.
       placeholder: |
-        1. Import PSTUI (`Import-Module .\PSTUI.psd1 -Force`)
+        1. Import PSTerminalUI (`Import-Module .\PSTerminalUI.psd1 -Force`)
         2. Run script or interact with widget '...'
         3. Resize terminal / press key '...'
         4. Observe behavior
@@ -66,20 +66,20 @@ body:
     id: minimal_repro
     attributes:
       label: Minimal Reproducible PowerShell Script
-      description: "Optional but strongly recommended: share a minimal standalone PowerShell snippet using public `*-PSTUI*` APIs (or `New-PSTUITestBackend`) that demonstrates the problem."
+      description: "Optional but strongly recommended: share a minimal standalone PowerShell snippet using public `*-PSTerminalUI*` APIs (or `New-PSTerminalUITestBackend`) that demonstrates the problem."
       placeholder: |
-        Import-Module .\PSTUI.psd1 -Force
-        $backend = New-PSTUITestBackend -Width 40 -Height 10
+        Import-Module .\PSTerminalUI.psd1 -Force
+        $backend = New-PSTerminalUITestBackend -Width 40 -Height 10
         ...
       render: powershell
     validations:
       required: false
 
   - type: input
-    id: pstui_version
+    id: psterminalui_version
     attributes:
-      label: PSTUI Version or Git Commit
-      description: Run `(Get-Module PSTUI).Version` or `git rev-parse --short HEAD`.
+      label: PSTerminalUI Version or Git Commit
+      description: Run `(Get-Module PSTerminalUI).Version` or `git rev-parse --short HEAD`.
       placeholder: "e.g., 0.1.0 or commit SHA"
     validations:
       required: true
@@ -88,7 +88,7 @@ body:
     id: pwsh_version
     attributes:
       label: PowerShell Version
-      description: Run `$PSVersionTable.PSVersion.ToString()` (PSTUI targets PowerShell 7.4+).
+      description: Run `$PSVersionTable.PSVersion.ToString()` (PSTerminalUI targets PowerShell 7.4+).
       placeholder: "e.g., 7.7.1"
     validations:
       required: true
@@ -134,7 +134,7 @@ body:
     id: terminal_capabilities
     attributes:
       label: Terminal Capabilities and Backend Details
-      description: "Optional: include output from `Get-PSTUICapability`, whether you are using `PstuiConsoleBackend` or `PstuiTestBackend`, current terminal size, and relevant environment variables (`TERM`, `COLORTERM`, `NO_COLOR`)."
+      description: "Optional: include output from `Get-PSTerminalUICapability`, whether you are using `PsterminalUiConsoleBackend` or `PsterminalUiTestBackend`, current terminal size, and relevant environment variables (`TERM`, `COLORTERM`, `NO_COLOR`)."
       render: text
     validations:
       required: false
@@ -143,7 +143,7 @@ body:
     id: error_logs
     attributes:
       label: Error Messages, Stack Traces, and Diagnostics
-      description: "Optional: paste full PowerShell error records (`$Error[0] | Format-List -Force`) or `Get-PSTUIDiagnostic` entries."
+      description: "Optional: paste full PowerShell error records (`$Error[0] | Format-List -Force`) or `Get-PSTerminalUIDiagnostic` entries."
       render: powershell
     validations:
       required: false

@@ -1,6 +1,6 @@
 # Cross-platform operating system and terminal capability detection
 
-class PstuiTerminalCapabilities {
+class PsterminalUiTerminalCapabilities {
     [string]$OperatingSystem
     [string]$TerminalProgram
     [string]$Term
@@ -17,33 +17,33 @@ class PstuiTerminalCapabilities {
     [bool]$SupportsBracketedPaste
     [bool]$SupportsSynchronizedOutput
     [bool]$NoColor
-    [PstuiColorDepth]$ColorDepth
-    [PstuiSize]$DetectedSize
+    [PsterminalUiColorDepth]$ColorDepth
+    [PsterminalUiSize]$DetectedSize
 
-    PstuiTerminalCapabilities() {
+    PsterminalUiTerminalCapabilities() {
         $this.OperatingSystem = 'Unknown'
         $this.TerminalProgram = ''
         $this.Term = ''
-        $this.ColorDepth = [PstuiColorDepth]::Ansi16
-        $this.DetectedSize = [PstuiSize]::new(80, 24)
+        $this.ColorDepth = [PsterminalUiColorDepth]::Ansi16
+        $this.DetectedSize = [PsterminalUiSize]::new(80, 24)
     }
 
     [bool] HasTrueColor() {
-        return $this.ColorDepth -eq [PstuiColorDepth]::TrueColor
+        return $this.ColorDepth -eq [PsterminalUiColorDepth]::TrueColor
     }
 
     [bool] Has256Colors() {
-        return [int]$this.ColorDepth -ge [int][PstuiColorDepth]::Ansi256
+        return [int]$this.ColorDepth -ge [int][PsterminalUiColorDepth]::Ansi256
     }
 
     [bool] HasColor() {
-        return $this.ColorDepth -ne [PstuiColorDepth]::None
+        return $this.ColorDepth -ne [PsterminalUiColorDepth]::None
     }
 }
 
-function Get-PSTUISafeConsoleSize {
+function Get-PSTerminalUISafeConsoleSize {
     [CmdletBinding()]
-    [OutputType([PstuiSize])]
+    [OutputType([PsterminalUiSize])]
     param(
         [Parameter()]
         [int]$FallbackWidth = 80,
@@ -57,28 +57,28 @@ function Get-PSTUISafeConsoleSize {
             $w = [System.Console]::WindowWidth
             $h = [System.Console]::WindowHeight
             if ($w -gt 0 -and $h -gt 0) {
-                return [PstuiSize]::new($w, $h)
+                return [PsterminalUiSize]::new($w, $h)
             }
         }
     }
     catch {
-        Write-PSTUIDiagnosticInternal -Category 'Capabilities' -Message 'Console WindowWidth/WindowHeight query failed; using fallback dimensions.' -Level ([PstuiDiagnosticLevel]::Debug) -Data @{ Error = $_.Exception.Message }
+        Write-PSTerminalUIDiagnosticInternal -Category 'Capabilities' -Message 'Console WindowWidth/WindowHeight query failed; using fallback dimensions.' -Level ([PsterminalUiDiagnosticLevel]::Debug) -Data @{ Error = $_.Exception.Message }
     }
 
     $envCols = 0
     $envLines = 0
     if ([int]::TryParse($env:COLUMNS, [ref]$envCols) -and [int]::TryParse($env:LINES, [ref]$envLines)) {
         if ($envCols -gt 0 -and $envLines -gt 0) {
-            return [PstuiSize]::new($envCols, $envLines)
+            return [PsterminalUiSize]::new($envCols, $envLines)
         }
     }
 
-    return [PstuiSize]::new($FallbackWidth, $FallbackHeight)
+    return [PsterminalUiSize]::new($FallbackWidth, $FallbackHeight)
 }
 
-function Resolve-PSTUITerminalCapability {
+function Resolve-PSTerminalUITerminalCapability {
     [CmdletBinding()]
-    [OutputType([PstuiTerminalCapabilities])]
+    [OutputType([PsterminalUiTerminalCapabilities])]
     param(
         [Parameter()]
         [hashtable]$EnvironmentOverride,
@@ -104,7 +104,7 @@ function Resolve-PSTUITerminalCapability {
         return [System.Environment]::GetEnvironmentVariable($name)
     }
 
-    $caps = [PstuiTerminalCapabilities]::new()
+    $caps = [PsterminalUiTerminalCapabilities]::new()
     $caps.IsWindows = [System.OperatingSystem]::IsWindows()
     $caps.IsLinux = [System.OperatingSystem]::IsLinux()
     $caps.IsMacOS = [System.OperatingSystem]::IsMacOS()
@@ -185,11 +185,11 @@ function Resolve-PSTUITerminalCapability {
 
     # Determine color depth
     if ($caps.NoColor -or $isDumbTerm -or (-not $caps.SupportsAnsiVt)) {
-        $caps.ColorDepth = [PstuiColorDepth]::None
+        $caps.ColorDepth = [PsterminalUiColorDepth]::None
     }
     elseif ($caps.TerminalProgram -eq 'Apple_Terminal') {
         # macOS Terminal.app does not reliably render 24-bit TrueColor; 256-color is the safe upper bound.
-        $caps.ColorDepth = [PstuiColorDepth]::Ansi256
+        $caps.ColorDepth = [PsterminalUiColorDepth]::Ansi256
     }
     elseif ($colorTerm -match '^(truecolor|24bit)$' -or
         (-not [string]::IsNullOrWhiteSpace($wtSession)) -or
@@ -197,22 +197,22 @@ function Resolve-PSTUITerminalCapability {
         (-not [string]::IsNullOrWhiteSpace($weztermPane)) -or
         ($caps.TerminalProgram -match '^(iTerm\.app|WezTerm|vscode|Alacritty|ghostty|rio|WarpTerminal)$') -or
         ($caps.Term -match '(direct|truecolor)')) {
-        $caps.ColorDepth = [PstuiColorDepth]::TrueColor
+        $caps.ColorDepth = [PsterminalUiColorDepth]::TrueColor
     }
     elseif ($caps.Term -match '256color') {
-        $caps.ColorDepth = [PstuiColorDepth]::Ansi256
+        $caps.ColorDepth = [PsterminalUiColorDepth]::Ansi256
     }
     elseif ($caps.IsWindows -and $caps.SupportsAnsiVt) {
         # Windows 10 1703+ ConPTY supports 24-bit RGB; default to TrueColor if modern Windows console and not disabled.
         if ([System.Environment]::OSVersion.Version.Major -ge 10) {
-            $caps.ColorDepth = [PstuiColorDepth]::TrueColor
+            $caps.ColorDepth = [PsterminalUiColorDepth]::TrueColor
         }
         else {
-            $caps.ColorDepth = [PstuiColorDepth]::Ansi16
+            $caps.ColorDepth = [PsterminalUiColorDepth]::Ansi16
         }
     }
     else {
-        $caps.ColorDepth = [PstuiColorDepth]::Ansi16
+        $caps.ColorDepth = [PsterminalUiColorDepth]::Ansi16
     }
 
     # Unicode support detection
@@ -240,7 +240,7 @@ function Resolve-PSTUITerminalCapability {
         ($caps.TerminalProgram -match 'iTerm\.app|WezTerm|Alacritty|ghostty|vscode')
     )
 
-    $caps.DetectedSize = Get-PSTUISafeConsoleSize
+    $caps.DetectedSize = Get-PSTerminalUISafeConsoleSize
     return $caps
 }
 

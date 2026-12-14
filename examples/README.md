@@ -1,6 +1,6 @@
-# PSTUI Examples Gallery
+# PSTerminalUI Examples Gallery
 
-The `examples/` directory provides runnable, standalone PowerShell 7+ demonstrations showing how to consume **PSTUI** as a reusable library exclusively through its public Verb-Noun cmdlets and exported types.
+The `examples/` directory provides runnable, standalone PowerShell 7+ demonstrations showing how to consume **PSTerminalUI** as a reusable library exclusively through its public Verb-Noun cmdlets and exported types.
 
 ## Prerequisites
 
@@ -11,7 +11,7 @@ The `examples/` directory provides runnable, standalone PowerShell 7+ demonstrat
 
 ### From a Repository Checkout (Development Workflow)
 
-Every script automatically resolves and imports `..\PSTUI.psd1` relative to the repository root:
+Every script automatically resolves and imports `..\PSTerminalUI.psd1` relative to the repository root:
 
 ```powershell
 pwsh -NoProfile -File .\examples\basic\hello-world.ps1
@@ -20,22 +20,22 @@ pwsh -NoProfile -File .\examples\applications\system-dashboard.ps1
 
 ### With an Installed Module
 
-Once PSTUI is installed on your `$env:PSModulePath`, you can run scripts after importing the module cleanly:
+Once PSTerminalUI is installed on your `$env:PSModulePath`, you can run scripts after importing the module cleanly:
 
 ```powershell
-Import-Module PSTUI
+Import-Module PSTerminalUI
 pwsh -NoProfile -File .\examples\widgets\table.ps1
 ```
 
 ### Headless Smoke Testing Mode
 
-All examples accept `-Backend` and `-MaxFrames` parameters so CI or Pester can run them against an in-memory `PstuiTestBackend` without requiring a live interactive console:
+All examples accept `-Backend` and `-MaxFrames` parameters so CI or Pester can run them against an in-memory `PsterminalUiTestBackend` without requiring a live interactive console:
 
 ```powershell
-Import-Module .\PSTUI.psd1 -Force
-$backend = New-PSTUITestBackend -Width 100 -Height 30
+Import-Module .\PSTerminalUI.psd1 -Force
+$backend = New-PSTerminalUITestBackend -Width 100 -Height 30
 .\examples\basic\hello-world.ps1 -Backend $backend -MaxFrames 2
-Export-PSTUIBufferText -Source $backend
+Export-PSTerminalUIBufferText -Source $backend
 ```
 
 ---
@@ -46,23 +46,23 @@ Export-PSTUIBufferText -Source $backend
 
 | Script | Description | Key Concepts |
 | --- | --- | --- |
-| [`hello-world.ps1`](./basic/hello-world.ps1) | Minimal application loop with bordered greeting | `New-PSTUIApplication`, `Start-PSTUIApplication`, `New-PSTUIBlock` |
-| [`text-and-styles.ps1`](./basic/text-and-styles.ps1) | Styled spans, multi-line rich text, ANSI conversion | `New-PSTUISpan`, `New-PSTUILine`, `ConvertFrom-PSTUIAnsi` |
-| [`colors-and-modifiers.ps1`](./basic/colors-and-modifiers.ps1) | Named 16, Indexed 256, Hex RGB colors and text modifiers | `New-PSTUIColor`, `New-PSTUIStyle` |
-| [`borders-and-separators.ps1`](./basic/borders-and-separators.ps1) | Side-by-side border sets and horizontal dividers | `PstuiBorderType`, `New-PSTUISeparator` |
-| [`panels-and-containers.ps1`](./basic/panels-and-containers.ps1) | Framing widgets with padded Panels and centered Containers | `New-PSTUIPanel`, `New-PSTUIContainer` |
+| [`hello-world.ps1`](./basic/hello-world.ps1) | Minimal application loop with bordered greeting | `New-PSTerminalUIApplication`, `Start-PSTerminalUIApplication`, `New-PSTerminalUIBlock` |
+| [`text-and-styles.ps1`](./basic/text-and-styles.ps1) | Styled spans, multi-line rich text, ANSI conversion | `New-PSTerminalUISpan`, `New-PSTerminalUILine`, `ConvertFrom-PSTerminalUIAnsi` |
+| [`colors-and-modifiers.ps1`](./basic/colors-and-modifiers.ps1) | Named 16, Indexed 256, Hex RGB colors and text modifiers | `New-PSTerminalUIColor`, `New-PSTerminalUIStyle` |
+| [`borders-and-separators.ps1`](./basic/borders-and-separators.ps1) | Side-by-side border sets and horizontal dividers | `PsterminalUiBorderType`, `New-PSTerminalUISeparator` |
+| [`panels-and-containers.ps1`](./basic/panels-and-containers.ps1) | Framing widgets with padded Panels and centered Containers | `New-PSTerminalUIPanel`, `New-PSTerminalUIContainer` |
 
 ### 2. Layouts (`examples/layouts/`)
 
 | Script | Description | Key Concepts |
 | --- | --- | --- |
-| [`horizontal-layout.ps1`](./layouts/horizontal-layout.ps1) | Horizontal pane splitting with Length, Percentage, Fill | `New-PSTUILayout`, `Split-PSTUILayout` |
-| [`vertical-layout.ps1`](./layouts/vertical-layout.ps1) | Header/Body/Footer vertical proportions | `New-PSTUIConstraint` |
-| [`grid-layout.ps1`](./layouts/grid-layout.ps1) | 2D constraint Grid supporting `RowSpan` and `ColumnSpan` | `New-PSTUIGrid` |
-| [`flex-layout.ps1`](./layouts/flex-layout.ps1) | Comparison of `Start`, `Center`, `SpaceBetween`, `SpaceEvenly` | `New-PSTUIFlex`, `PstuiFlex` |
-| [`nested-layout.ps1`](./layouts/nested-layout.ps1) | Composing `Row` and `Column` widgets recursively | `New-PSTUIRow`, `New-PSTUIColumn` |
+| [`horizontal-layout.ps1`](./layouts/horizontal-layout.ps1) | Horizontal pane splitting with Length, Percentage, Fill | `New-PSTerminalUILayout`, `Split-PSTerminalUILayout` |
+| [`vertical-layout.ps1`](./layouts/vertical-layout.ps1) | Header/Body/Footer vertical proportions | `New-PSTerminalUIConstraint` |
+| [`grid-layout.ps1`](./layouts/grid-layout.ps1) | 2D constraint Grid supporting `RowSpan` and `ColumnSpan` | `New-PSTerminalUIGrid` |
+| [`flex-layout.ps1`](./layouts/flex-layout.ps1) | Comparison of `Start`, `Center`, `SpaceBetween`, `SpaceEvenly` | `New-PSTerminalUIFlex`, `PsterminalUiFlex` |
+| [`nested-layout.ps1`](./layouts/nested-layout.ps1) | Composing `Row` and `Column` widgets recursively | `New-PSTerminalUIRow`, `New-PSTerminalUIColumn` |
 | [`responsive-layout.ps1`](./layouts/responsive-layout.ps1) | Breakpoint switching across Compact, Medium, Wide viewports | Dynamic `$frame.Area` adaptation |
-| [`padding-and-spacing.ps1`](./layouts/padding-and-spacing.ps1) | Comparing Margin, Padding, and inter-widget Spacing | `New-PSTUIMargin`, `New-PSTUIPadding` |
+| [`padding-and-spacing.ps1`](./layouts/padding-and-spacing.ps1) | Comparing Margin, Padding, and inter-widget Spacing | `New-PSTerminalUIMargin`, `New-PSTerminalUIPadding` |
 | [`alignment-and-sizing.ps1`](./layouts/alignment-and-sizing.ps1) | `Min`, `Max`, and `Ratio` constraints alongside alignment | Constraint solver priority |
 
 ### 3. Widgets (`examples/widgets/`)
@@ -78,7 +78,7 @@ Export-PSTUIBufferText -Source $backend
 | [`radio-group.ps1`](./widgets/radio-group.ps1) | `RadioGroup` | Exclusive vertical/horizontal choice |
 | [`select.ps1`](./widgets/select.ps1) | `Select` | Compact inline option cycler |
 | [`dropdown.ps1`](./widgets/dropdown.ps1) | `Dropdown` | Expandable floating option menu |
-| [`list.ps1`](./widgets/list.ps1) | `List` | Scrollable list with `PstuiListState` |
+| [`list.ps1`](./widgets/list.ps1) | `List` | Scrollable list with `PsterminalUiListState` |
 | [`table.ps1`](./widgets/table.ps1) | `Table` | Constrained columns, header/footer, row selection |
 | [`tabs.ps1`](./widgets/tabs.ps1) | `Tabs` | Multi-view tabbed navigation header |
 | [`menu.ps1`](./widgets/menu.ps1) | `Menu` | Shortcuts, separators, disabled entries |
@@ -98,7 +98,7 @@ Export-PSTUIBufferText -Source $backend
 
 - [`keyboard-input.ps1`](./interaction/keyboard-input.ps1) - Key codes, modifiers, and `KeyMap` shortcuts
 - [`mouse-input.ps1`](./interaction/mouse-input.ps1) - SGR mouse coordinates, clicks, and button hit-testing
-- [`focus-navigation.ps1`](./interaction/focus-navigation.ps1) - Tab/Shift+Tab cycling via `PstuiFocusManager`
+- [`focus-navigation.ps1`](./interaction/focus-navigation.ps1) - Tab/Shift+Tab cycling via `PsterminalUiFocusManager`
 - [`application-state.ps1`](./interaction/application-state.ps1) - Clean Model-Update-View state loop
 - [`event-handling.ps1`](./interaction/event-handling.ps1) - Event routing and timestamp diagnostics
 - [`form-validation.ps1`](./interaction/form-validation.ps1) - Multi-input form validation and secret masking
@@ -117,7 +117,7 @@ Export-PSTUIBufferText -Source $backend
 - [`custom-widget.ps1`](./advanced/custom-widget.ps1) - Implementing custom widgets via the `Render($area, $buffer)` contract
 - [`custom-layout.ps1`](./advanced/custom-layout.ps1) - Multi-stage golden-ratio layout split helper
 - [`custom-rendering.ps1`](./advanced/custom-rendering.ps1) - Direct buffer cell styling inside frames
-- [`terminal-resize.ps1`](./advanced/terminal-resize.ps1) - Live `PstuiResizeEvent` tracking
+- [`terminal-resize.ps1`](./advanced/terminal-resize.ps1) - Live `PsterminalUiResizeEvent` tracking
 - [`unicode-and-wide-characters.ps1`](./advanced/unicode-and-wide-characters.ps1) - Wide CJK/emoji & combining diacritic display widths
 - [`large-data-table.ps1`](./advanced/large-data-table.ps1) - Differential rendering performance over 500 table rows
 - [`multiple-panels.ps1`](./advanced/multiple-panels.ps1) - Focus-aware active border styling across a 2x2 grid
@@ -137,7 +137,7 @@ Export-PSTUIBufferText -Source $backend
 
 ## Platform Notes
 
-- All examples execute deterministically across Windows, Linux, and macOS via `PstuiTestBackend`.
+- All examples execute deterministically across Windows, Linux, and macOS via `PsterminalUiTestBackend`.
 - Interactive mouse examples (`button.ps1`, `checkbox.ps1`, `mouse-input.ps1`, `interactive-calculator.ps1`) require an SGR mouse-capable terminal emulator when run interactively.
 
 ## Contributing a New Example

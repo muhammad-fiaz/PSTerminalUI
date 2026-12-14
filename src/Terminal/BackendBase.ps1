@@ -1,11 +1,11 @@
 # Backend abstraction and double-buffered Terminal rendering surface
 
-class PstuiBackend {
-    [PstuiTerminalCapabilities]$Capabilities
+class PsterminalUiBackend {
+    [PsterminalUiTerminalCapabilities]$Capabilities
     [bool]$IsInitialized
 
-    PstuiBackend() {
-        $this.Capabilities = [PstuiTerminalCapabilities]::new()
+    PsterminalUiBackend() {
+        $this.Capabilities = [PsterminalUiTerminalCapabilities]::new()
         $this.IsInitialized = $false
     }
 
@@ -17,25 +17,25 @@ class PstuiBackend {
         $this.IsInitialized = $false
     }
 
-    [void] Draw([System.Collections.Generic.List[PstuiDiffUpdate]]$updates) {
+    [void] Draw([System.Collections.Generic.List[PsterminalUiDiffUpdate]]$updates) {
         throw [System.NotImplementedException]::new('Backend must override Draw(updates).')
     }
 
     [void] Flush() {}
 
     [void] Clear() {
-        $this.ClearRegion([PstuiClearType]::All)
+        $this.ClearRegion([PsterminalUiClearType]::All)
     }
 
-    [void] ClearRegion([PstuiClearType]$clearType) {
+    [void] ClearRegion([PsterminalUiClearType]$clearType) {
         throw [System.NotImplementedException]::new('Backend must override ClearRegion(clearType).')
     }
 
     [void] HideCursor() {}
     [void] ShowCursor() {}
 
-    [PstuiPosition] GetCursorPosition() {
-        return [PstuiPosition]::new(0, 0)
+    [PsterminalUiPosition] GetCursorPosition() {
+        return [PsterminalUiPosition]::new(0, 0)
     }
 
     [void] SetCursorPosition([int]$x, [int]$y) {}
@@ -50,11 +50,11 @@ class PstuiBackend {
 
     [void] SetTitle([string]$title) {}
 
-    [PstuiSize] GetSize() {
-        return [PstuiSize]::new(80, 24)
+    [PsterminalUiSize] GetSize() {
+        return [PsterminalUiSize]::new(80, 24)
     }
 
-    [PstuiTerminalCapabilities] GetCapabilities() {
+    [PsterminalUiTerminalCapabilities] GetCapabilities() {
         return $this.Capabilities
     }
 
@@ -63,33 +63,33 @@ class PstuiBackend {
     }
 }
 
-class PstuiTerminal {
-    [PstuiBackend]$Backend
-    [PstuiBuffer[]]$Buffers
+class PsterminalUiTerminal {
+    [PsterminalUiBackend]$Backend
+    [PsterminalUiBuffer[]]$Buffers
     [int]$CurrentIndex
-    [PstuiViewportMode]$ViewportMode
+    [PsterminalUiViewportMode]$ViewportMode
     [int]$InlineHeight
-    [PstuiRect]$ViewportArea
-    [PstuiRect]$LastKnownArea
-    [PstuiPosition]$LastKnownCursorPos
+    [PsterminalUiRect]$ViewportArea
+    [PsterminalUiRect]$LastKnownArea
+    [PsterminalUiPosition]$LastKnownCursorPos
     [Nullable[bool]]$CursorVisible
     [long]$FrameCount
-    [PstuiTheme]$Theme
+    [PsterminalUiTheme]$Theme
 
-    PstuiTerminal([PstuiBackend]$backend) {
-        $this.InitInternal($backend, [PstuiViewportMode]::Fullscreen, 0, [PstuiRect]::Zero(), $null)
+    PsterminalUiTerminal([PsterminalUiBackend]$backend) {
+        $this.InitInternal($backend, [PsterminalUiViewportMode]::Fullscreen, 0, [PsterminalUiRect]::Zero(), $null)
     }
 
-    PstuiTerminal([PstuiBackend]$backend, [PstuiViewportMode]$viewportMode, [int]$inlineHeight, [PstuiRect]$fixedArea) {
+    PsterminalUiTerminal([PsterminalUiBackend]$backend, [PsterminalUiViewportMode]$viewportMode, [int]$inlineHeight, [PsterminalUiRect]$fixedArea) {
         $this.InitInternal($backend, $viewportMode, $inlineHeight, $fixedArea, $null)
     }
 
     hidden [void] InitInternal(
-        [PstuiBackend]$backend,
-        [PstuiViewportMode]$viewportMode,
+        [PsterminalUiBackend]$backend,
+        [PsterminalUiViewportMode]$viewportMode,
         [int]$inlineHeight,
-        [PstuiRect]$fixedArea,
-        [PstuiTheme]$theme
+        [PsterminalUiRect]$fixedArea,
+        [PsterminalUiTheme]$theme
     ) {
         if ($null -eq $backend) {
             throw [System.ArgumentNullException]::new('backend')
@@ -97,27 +97,27 @@ class PstuiTerminal {
         $this.Backend = $backend
         $this.ViewportMode = $viewportMode
         $this.InlineHeight = [Math]::Max(1, $inlineHeight)
-        $this.Theme = if ($null -ne $theme) { $theme } else { $script:PSTUICurrentTheme }
+        $this.Theme = if ($null -ne $theme) { $theme } else { $script:PSTerminalUICurrentTheme }
         $this.CurrentIndex = 0
         $this.CursorVisible = $null
         $this.FrameCount = 0
 
         $size = $backend.GetSize()
-        $fullArea = [PstuiRect]::FromSize($size)
+        $fullArea = [PsterminalUiRect]::FromSize($size)
 
         switch ($viewportMode) {
-            ([PstuiViewportMode]::Fullscreen) {
+            ([PsterminalUiViewportMode]::Fullscreen) {
                 $this.LastKnownArea = $fullArea
                 $this.ViewportArea = $fullArea
-                $this.LastKnownCursorPos = [PstuiPosition]::new(0, 0)
+                $this.LastKnownCursorPos = [PsterminalUiPosition]::new(0, 0)
             }
-            ([PstuiViewportMode]::Fixed) {
+            ([PsterminalUiViewportMode]::Fixed) {
                 $fa = if ($null -ne $fixedArea) { $fixedArea } else { $fullArea }
                 $this.LastKnownArea = $fa
                 $this.ViewportArea = $fa
                 $this.LastKnownCursorPos = $fa.AsPosition()
             }
-            ([PstuiViewportMode]::Inline) {
+            ([PsterminalUiViewportMode]::Inline) {
                 $this.LastKnownArea = $fullArea
                 $res = $this.ComputeInlineArea($size, 0)
                 $this.ViewportArea = $res.Area
@@ -126,12 +126,12 @@ class PstuiTerminal {
         }
 
         $this.Buffers = @(
-            [PstuiBuffer]::Empty($this.ViewportArea),
-            [PstuiBuffer]::Empty($this.ViewportArea)
+            [PsterminalUiBuffer]::Empty($this.ViewportArea),
+            [PsterminalUiBuffer]::Empty($this.ViewportArea)
         )
     }
 
-    hidden [hashtable] ComputeInlineArea([PstuiSize]$size, [int]$offsetInPrev) {
+    hidden [hashtable] ComputeInlineArea([PsterminalUiSize]$size, [int]$offsetInPrev) {
         $pos = $this.Backend.GetCursorPosition()
         $row = $pos.Y
         $maxHeight = [Math]::Min($size.Height, $this.InlineHeight)
@@ -146,21 +146,21 @@ class PstuiTerminal {
         }
         $row = [Math]::Max(0, $row - $offsetInPrev)
         return @{
-            Area      = [PstuiRect]::new(0, $row, $size.Width, $maxHeight)
+            Area      = [PsterminalUiRect]::new(0, $row, $size.Width, $maxHeight)
             CursorPos = $pos
         }
     }
 
-    [PstuiBuffer] CurrentBuffer() {
+    [PsterminalUiBuffer] CurrentBuffer() {
         return $this.Buffers[$this.CurrentIndex]
     }
 
-    [PstuiBuffer] PreviousBuffer() {
+    [PsterminalUiBuffer] PreviousBuffer() {
         return $this.Buffers[1 - $this.CurrentIndex]
     }
 
-    [PstuiFrame] GetFrame() {
-        return [PstuiFrame]::new(
+    [PsterminalUiFrame] GetFrame() {
+        return [PsterminalUiFrame]::new(
             $this.ViewportArea,
             $this.CurrentBuffer(),
             $this.FrameCount,
@@ -175,7 +175,7 @@ class PstuiTerminal {
         $updates = $prev.Diff($curr)
         if ($updates.Count -gt 0) {
             $last = $updates[$updates.Count - 1]
-            $this.LastKnownCursorPos = [PstuiPosition]::new($last.X, $last.Y)
+            $this.LastKnownCursorPos = [PsterminalUiPosition]::new($last.X, $last.Y)
         }
         $this.Backend.Draw($updates)
     }
@@ -186,7 +186,7 @@ class PstuiTerminal {
     }
 
     [void] Clear() {
-        if ($this.ViewportMode -eq [PstuiViewportMode]::Fullscreen) {
+        if ($this.ViewportMode -eq [PsterminalUiViewportMode]::Fullscreen) {
             $this.ClearViewport()
             return
         }
@@ -203,20 +203,20 @@ class PstuiTerminal {
 
     hidden [void] ClearViewport() {
         switch ($this.ViewportMode) {
-            ([PstuiViewportMode]::Fullscreen) {
-                $this.Backend.ClearRegion([PstuiClearType]::All)
+            ([PsterminalUiViewportMode]::Fullscreen) {
+                $this.Backend.ClearRegion([PsterminalUiClearType]::All)
             }
-            ([PstuiViewportMode]::Inline) {
+            ([PsterminalUiViewportMode]::Inline) {
                 $this.Backend.SetCursorPosition($this.ViewportArea.X, $this.ViewportArea.Y)
-                $this.Backend.ClearRegion([PstuiClearType]::AfterCursor)
+                $this.Backend.ClearRegion([PsterminalUiClearType]::AfterCursor)
             }
-            ([PstuiViewportMode]::Fixed) {
+            ([PsterminalUiViewportMode]::Fixed) {
                 if (-not $this.ViewportArea.IsEmpty()) {
-                    $emptyCell = [PstuiCell]::new()
-                    $updates = [System.Collections.Generic.List[PstuiDiffUpdate]]::new([int]$this.ViewportArea.Area())
+                    $emptyCell = [PsterminalUiCell]::new()
+                    $updates = [System.Collections.Generic.List[PsterminalUiDiffUpdate]]::new([int]$this.ViewportArea.Area())
                     for ($y = $this.ViewportArea.Top(); $y -lt $this.ViewportArea.Bottom(); $y++) {
                         for ($x = $this.ViewportArea.Left(); $x -lt $this.ViewportArea.Right(); $x++) {
-                            $updates.Add([PstuiDiffUpdate]::new($x, $y, $emptyCell))
+                            $updates.Add([PsterminalUiDiffUpdate]::new($x, $y, $emptyCell))
                         }
                     }
                     $this.Backend.Draw($updates)
@@ -226,12 +226,12 @@ class PstuiTerminal {
         $this.PreviousBuffer().Reset()
     }
 
-    [void] Resize([PstuiRect]$area) {
+    [void] Resize([PsterminalUiRect]$area) {
         if ($null -eq $area) { return }
         $nextArea = $area
         $restoreCursor = $null
 
-        if ($this.ViewportMode -eq [PstuiViewportMode]::Inline) {
+        if ($this.ViewportMode -eq [PsterminalUiViewportMode]::Inline) {
             $offsetInPrev = [Math]::Max(0, $this.LastKnownCursorPos.Y - $this.ViewportArea.Top())
             $res = $this.ComputeInlineArea($area.AsSize(), $offsetInPrev)
             $nextArea = $res.Area
@@ -239,12 +239,12 @@ class PstuiTerminal {
         }
 
         if ($nextArea.Width -lt $this.ViewportArea.Width) {
-            if ($this.ViewportMode -eq [PstuiViewportMode]::Fullscreen) {
-                $nextArea = [PstuiRect]::new($nextArea.X, 0, $nextArea.Width, $nextArea.Height)
+            if ($this.ViewportMode -eq [PsterminalUiViewportMode]::Fullscreen) {
+                $nextArea = [PsterminalUiRect]::new($nextArea.X, 0, $nextArea.Width, $nextArea.Height)
             }
-            elseif ($this.ViewportMode -eq [PstuiViewportMode]::Fixed) {
-                $nextArea = [PstuiRect]::new($nextArea.X, 0, $nextArea.Width, $nextArea.Height)
-                $this.Backend.ClearRegion([PstuiClearType]::All)
+            elseif ($this.ViewportMode -eq [PsterminalUiViewportMode]::Fixed) {
+                $nextArea = [PsterminalUiRect]::new($nextArea.X, 0, $nextArea.Width, $nextArea.Height)
+                $this.Backend.ClearRegion([PsterminalUiClearType]::All)
             }
         }
 
@@ -260,15 +260,15 @@ class PstuiTerminal {
     }
 
     [void] Autoresize() {
-        if ($this.ViewportMode -eq [PstuiViewportMode]::Fullscreen -or $this.ViewportMode -eq [PstuiViewportMode]::Inline) {
-            $currentArea = [PstuiRect]::FromSize($this.Backend.GetSize())
+        if ($this.ViewportMode -eq [PsterminalUiViewportMode]::Fullscreen -or $this.ViewportMode -eq [PsterminalUiViewportMode]::Inline) {
+            $currentArea = [PsterminalUiRect]::FromSize($this.Backend.GetSize())
             if (-not $currentArea.Equals($this.LastKnownArea)) {
                 $this.Resize($currentArea)
             }
         }
     }
 
-    [PstuiCompletedFrame] Draw([scriptblock]$renderCallback) {
+    [PsterminalUiCompletedFrame] Draw([scriptblock]$renderCallback) {
         if ($null -eq $renderCallback) {
             throw [System.ArgumentNullException]::new('renderCallback')
         }
@@ -296,7 +296,7 @@ class PstuiTerminal {
         $this.Backend.Flush()
         $this.FrameCount++
 
-        return [PstuiCompletedFrame]::new($completedBuf, $this.ViewportArea, $this.FrameCount)
+        return [PsterminalUiCompletedFrame]::new($completedBuf, $this.ViewportArea, $this.FrameCount)
     }
 
     [void] HideCursor() {

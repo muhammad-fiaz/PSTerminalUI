@@ -1,23 +1,23 @@
-# Core enumerations for PSTUI
+# Core enumerations for PSTerminalUI
 
-enum PstuiDirection {
+enum PsterminalUiDirection {
     Vertical = 0
     Horizontal = 1
 }
 
-enum PstuiAlignment {
+enum PsterminalUiAlignment {
     Left = 0
     Center = 1
     Right = 2
 }
 
-enum PstuiVerticalAlignment {
+enum PsterminalUiVerticalAlignment {
     Top = 0
     Middle = 1
     Bottom = 2
 }
 
-enum PstuiFlex {
+enum PsterminalUiFlex {
     Legacy = 0
     Start = 1
     End = 2
@@ -27,7 +27,7 @@ enum PstuiFlex {
     SpaceEvenly = 6
 }
 
-enum PstuiConstraintKind {
+enum PsterminalUiConstraintKind {
     Min = 0
     Max = 1
     Length = 2
@@ -36,7 +36,7 @@ enum PstuiConstraintKind {
     Fill = 5
 }
 
-enum PstuiBorderType {
+enum PsterminalUiBorderType {
     None = 0
     Plain = 1
     Rounded = 2
@@ -52,7 +52,7 @@ enum PstuiBorderType {
 }
 
 [System.Flags()]
-enum PstuiBorders {
+enum PsterminalUiBorders {
     None = 0
     Top = 1
     Right = 2
@@ -61,19 +61,19 @@ enum PstuiBorders {
     All = 15
 }
 
-enum PstuiTitlePosition {
+enum PsterminalUiTitlePosition {
     Top = 0
     Bottom = 1
 }
 
-enum PstuiColorDepth {
+enum PsterminalUiColorDepth {
     None = 0
     Ansi16 = 1
     Ansi256 = 2
     TrueColor = 3
 }
 
-enum PstuiColorKind {
+enum PsterminalUiColorKind {
     Reset = 0
     Black = 1
     Red = 2
@@ -96,7 +96,7 @@ enum PstuiColorKind {
 }
 
 [System.Flags()]
-enum PstuiModifier {
+enum PsterminalUiModifier {
     None = 0
     Bold = 1
     Dim = 2
@@ -113,26 +113,26 @@ enum PstuiModifier {
     UnderDashed = 4096
 }
 
-enum PstuiCellDiffOption {
+enum PsterminalUiCellDiffOption {
     None = 0
     Skip = 1
     AlwaysUpdate = 2
     ForcedWidth = 3
 }
 
-enum PstuiMergeStrategy {
+enum PsterminalUiMergeStrategy {
     Replace = 0
     Exact = 1
     Fuzzy = 2
 }
 
-enum PstuiViewportMode {
+enum PsterminalUiViewportMode {
     Fullscreen = 0
     Inline = 1
     Fixed = 2
 }
 
-enum PstuiClearType {
+enum PsterminalUiClearType {
     All = 0
     AfterCursor = 1
     BeforeCursor = 2
@@ -140,25 +140,25 @@ enum PstuiClearType {
     UntilNewLine = 4
 }
 
-enum PstuiListDirection {
+enum PsterminalUiListDirection {
     TopToBottom = 0
     BottomToTop = 1
 }
 
-enum PstuiHighlightSpacing {
+enum PsterminalUiHighlightSpacing {
     WhenSelected = 0
     Always = 1
     Never = 2
 }
 
-enum PstuiScrollbarOrientation {
+enum PsterminalUiScrollbarOrientation {
     VerticalRight = 0
     VerticalLeft = 1
     HorizontalBottom = 2
     HorizontalTop = 3
 }
 
-enum PstuiStatusLevel {
+enum PsterminalUiStatusLevel {
     Neutral = 0
     Info = 1
     Success = 2
@@ -166,7 +166,7 @@ enum PstuiStatusLevel {
     Error = 4
 }
 
-enum PstuiSpinnerStyle {
+enum PsterminalUiSpinnerStyle {
     Dots = 0
     Line = 1
     Arc = 2
@@ -176,20 +176,20 @@ enum PstuiSpinnerStyle {
     Ascii = 6
 }
 
-enum PstuiChartGraphType {
+enum PsterminalUiChartGraphType {
     Scatter = 0
     Line = 1
     Bar = 2
 }
 
-enum PstuiChartMarker {
+enum PsterminalUiChartMarker {
     Dot = 0
     Braille = 1
     HalfBlock = 2
     Block = 3
 }
 
-enum PstuiEventKind {
+enum PsterminalUiEventKind {
     None = 0
     Key = 1
     Mouse = 2
@@ -201,7 +201,7 @@ enum PstuiEventKind {
     Quit = 8
 }
 
-enum PstuiKey {
+enum PsterminalUiKey {
     None = 0
     Character = 1
     Enter = 2
@@ -235,14 +235,14 @@ enum PstuiKey {
 }
 
 [System.Flags()]
-enum PstuiKeyModifiers {
+enum PsterminalUiKeyModifiers {
     None = 0
     Shift = 1
     Alt = 2
     Control = 4
 }
 
-enum PstuiMouseAction {
+enum PsterminalUiMouseAction {
     Down = 0
     Up = 1
     Drag = 2
@@ -253,14 +253,14 @@ enum PstuiMouseAction {
     ScrollRight = 7
 }
 
-enum PstuiMouseButton {
+enum PsterminalUiMouseButton {
     None = 0
     Left = 1
     Middle = 2
     Right = 3
 }
 
-enum PstuiTooltipPlacement {
+enum PsterminalUiTooltipPlacement {
     Top = 0
     Bottom = 1
     Left = 2
@@ -268,12 +268,12 @@ enum PstuiTooltipPlacement {
     Auto = 4
 }
 
-enum PstuiOrientation {
+enum PsterminalUiOrientation {
     Horizontal = 0
     Vertical = 1
 }
 
-enum PstuiDiagnosticLevel {
+enum PsterminalUiDiagnosticLevel {
     Trace = 0
     Debug = 1
     Info = 2

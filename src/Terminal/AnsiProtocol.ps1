@@ -1,6 +1,6 @@
 # Centralized ANSI / Virtual Terminal protocol encoder and differential batch formatter
 
-class PstuiAnsiProtocol {
+class PsterminalUiAnsiProtocol {
     static [string] MoveTo([int]$x, [int]$y) {
         $col = [Math]::Max(1, $x + 1)
         $row = [Math]::Max(1, $y + 1)
@@ -33,78 +33,78 @@ class PstuiAnsiProtocol {
         return "`e]0;$($sb.ToString())`a"
     }
 
-    static [string] ClearRegion([PstuiClearType]$clearType) {
+    static [string] ClearRegion([PsterminalUiClearType]$clearType) {
         switch ($clearType) {
-            ([PstuiClearType]::All) { return "`e[2J" }
-            ([PstuiClearType]::AfterCursor) { return "`e[J" }
-            ([PstuiClearType]::BeforeCursor) { return "`e[1J" }
-            ([PstuiClearType]::CurrentLine) { return "`e[2K" }
-            ([PstuiClearType]::UntilNewLine) { return "`e[K" }
+            ([PsterminalUiClearType]::All) { return "`e[2J" }
+            ([PsterminalUiClearType]::AfterCursor) { return "`e[J" }
+            ([PsterminalUiClearType]::BeforeCursor) { return "`e[1J" }
+            ([PsterminalUiClearType]::CurrentLine) { return "`e[2K" }
+            ([PsterminalUiClearType]::UntilNewLine) { return "`e[K" }
         }
         return "`e[2J"
     }
 
-    static [void] AppendModifierDiff([System.Text.StringBuilder]$sb, [PstuiModifier]$from, [PstuiModifier]$to) {
+    static [void] AppendModifierDiff([System.Text.StringBuilder]$sb, [PsterminalUiModifier]$from, [PsterminalUiModifier]$to) {
         $removed = [int]$from -band (-bnot [int]$to)
         $added = [int]$to -band (-bnot [int]$from)
 
         if ($removed -ne 0) {
-            if (($removed -band [int][PstuiModifier]::Bold) -ne 0 -or ($removed -band [int][PstuiModifier]::Dim) -ne 0) {
+            if (($removed -band [int][PsterminalUiModifier]::Bold) -ne 0 -or ($removed -band [int][PsterminalUiModifier]::Dim) -ne 0) {
                 $null = $sb.Append("`e[22m")
                 # Re-enable remaining Bold/Dim if only one was removed
-                if (([int]$to -band [int][PstuiModifier]::Bold) -ne 0) { $added = $added -bor [int][PstuiModifier]::Bold }
-                if (([int]$to -band [int][PstuiModifier]::Dim) -ne 0) { $added = $added -bor [int][PstuiModifier]::Dim }
+                if (([int]$to -band [int][PsterminalUiModifier]::Bold) -ne 0) { $added = $added -bor [int][PsterminalUiModifier]::Bold }
+                if (([int]$to -band [int][PsterminalUiModifier]::Dim) -ne 0) { $added = $added -bor [int][PsterminalUiModifier]::Dim }
             }
-            if (($removed -band [int][PstuiModifier]::Italic) -ne 0) { $null = $sb.Append("`e[23m") }
-            $underlineMask = [int][PstuiModifier]::Underlined -bor [int][PstuiModifier]::DoubleUnderlined -bor
-                [int][PstuiModifier]::UnderCurled -bor [int][PstuiModifier]::UnderDotted -bor [int][PstuiModifier]::UnderDashed
+            if (($removed -band [int][PsterminalUiModifier]::Italic) -ne 0) { $null = $sb.Append("`e[23m") }
+            $underlineMask = [int][PsterminalUiModifier]::Underlined -bor [int][PsterminalUiModifier]::DoubleUnderlined -bor
+                [int][PsterminalUiModifier]::UnderCurled -bor [int][PsterminalUiModifier]::UnderDotted -bor [int][PsterminalUiModifier]::UnderDashed
             if (($removed -band $underlineMask) -ne 0 -and ([int]$to -band $underlineMask) -eq 0) {
                 $null = $sb.Append("`e[24m")
             }
-            if (($removed -band [int][PstuiModifier]::SlowBlink) -ne 0 -or ($removed -band [int][PstuiModifier]::RapidBlink) -ne 0) {
+            if (($removed -band [int][PsterminalUiModifier]::SlowBlink) -ne 0 -or ($removed -band [int][PsterminalUiModifier]::RapidBlink) -ne 0) {
                 $null = $sb.Append("`e[25m")
             }
-            if (($removed -band [int][PstuiModifier]::Reversed) -ne 0) { $null = $sb.Append("`e[27m") }
-            if (($removed -band [int][PstuiModifier]::Hidden) -ne 0) { $null = $sb.Append("`e[28m") }
-            if (($removed -band [int][PstuiModifier]::CrossedOut) -ne 0) { $null = $sb.Append("`e[29m") }
+            if (($removed -band [int][PsterminalUiModifier]::Reversed) -ne 0) { $null = $sb.Append("`e[27m") }
+            if (($removed -band [int][PsterminalUiModifier]::Hidden) -ne 0) { $null = $sb.Append("`e[28m") }
+            if (($removed -band [int][PsterminalUiModifier]::CrossedOut) -ne 0) { $null = $sb.Append("`e[29m") }
         }
 
         if ($added -ne 0) {
-            if (($added -band [int][PstuiModifier]::Bold) -ne 0) { $null = $sb.Append("`e[1m") }
-            if (($added -band [int][PstuiModifier]::Dim) -ne 0) { $null = $sb.Append("`e[2m") }
-            if (($added -band [int][PstuiModifier]::Italic) -ne 0) { $null = $sb.Append("`e[3m") }
-            if (($added -band [int][PstuiModifier]::Underlined) -ne 0) { $null = $sb.Append("`e[4m") }
-            if (($added -band [int][PstuiModifier]::DoubleUnderlined) -ne 0) { $null = $sb.Append("`e[4:2m") }
-            if (($added -band [int][PstuiModifier]::UnderCurled) -ne 0) { $null = $sb.Append("`e[4:3m") }
-            if (($added -band [int][PstuiModifier]::UnderDotted) -ne 0) { $null = $sb.Append("`e[4:4m") }
-            if (($added -band [int][PstuiModifier]::UnderDashed) -ne 0) { $null = $sb.Append("`e[4:5m") }
-            if (($added -band [int][PstuiModifier]::SlowBlink) -ne 0) { $null = $sb.Append("`e[5m") }
-            if (($added -band [int][PstuiModifier]::RapidBlink) -ne 0) { $null = $sb.Append("`e[6m") }
-            if (($added -band [int][PstuiModifier]::Reversed) -ne 0) { $null = $sb.Append("`e[7m") }
-            if (($added -band [int][PstuiModifier]::Hidden) -ne 0) { $null = $sb.Append("`e[8m") }
-            if (($added -band [int][PstuiModifier]::CrossedOut) -ne 0) { $null = $sb.Append("`e[9m") }
+            if (($added -band [int][PsterminalUiModifier]::Bold) -ne 0) { $null = $sb.Append("`e[1m") }
+            if (($added -band [int][PsterminalUiModifier]::Dim) -ne 0) { $null = $sb.Append("`e[2m") }
+            if (($added -band [int][PsterminalUiModifier]::Italic) -ne 0) { $null = $sb.Append("`e[3m") }
+            if (($added -band [int][PsterminalUiModifier]::Underlined) -ne 0) { $null = $sb.Append("`e[4m") }
+            if (($added -band [int][PsterminalUiModifier]::DoubleUnderlined) -ne 0) { $null = $sb.Append("`e[4:2m") }
+            if (($added -band [int][PsterminalUiModifier]::UnderCurled) -ne 0) { $null = $sb.Append("`e[4:3m") }
+            if (($added -band [int][PsterminalUiModifier]::UnderDotted) -ne 0) { $null = $sb.Append("`e[4:4m") }
+            if (($added -band [int][PsterminalUiModifier]::UnderDashed) -ne 0) { $null = $sb.Append("`e[4:5m") }
+            if (($added -band [int][PsterminalUiModifier]::SlowBlink) -ne 0) { $null = $sb.Append("`e[5m") }
+            if (($added -band [int][PsterminalUiModifier]::RapidBlink) -ne 0) { $null = $sb.Append("`e[6m") }
+            if (($added -band [int][PsterminalUiModifier]::Reversed) -ne 0) { $null = $sb.Append("`e[7m") }
+            if (($added -band [int][PsterminalUiModifier]::Hidden) -ne 0) { $null = $sb.Append("`e[8m") }
+            if (($added -band [int][PsterminalUiModifier]::CrossedOut) -ne 0) { $null = $sb.Append("`e[9m") }
         }
     }
 
     static [string] RenderDiffBatch(
-        [System.Collections.Generic.List[PstuiDiffUpdate]]$updates,
-        [PstuiTerminalCapabilities]$capabilities
+        [System.Collections.Generic.List[PsterminalUiDiffUpdate]]$updates,
+        [PsterminalUiTerminalCapabilities]$capabilities
     ) {
         if ($null -eq $updates -or $updates.Count -eq 0) { return '' }
 
-        $colorDepth = if ($null -ne $capabilities) { $capabilities.ColorDepth } else { [PstuiColorDepth]::TrueColor }
+        $colorDepth = if ($null -ne $capabilities) { $capabilities.ColorDepth } else { [PsterminalUiColorDepth]::TrueColor }
         $useUnicode = if ($null -ne $capabilities) { $capabilities.SupportsUnicode } else { $true }
         $useSync = if ($null -ne $capabilities) { $capabilities.SupportsSynchronizedOutput } else { $false }
 
         $sb = [System.Text.StringBuilder]::new($updates.Count * 12 + 32)
         if ($useSync) {
-            $null = $sb.Append([PstuiAnsiProtocol]::BeginSyncUpdate())
+            $null = $sb.Append([PsterminalUiAnsiProtocol]::BeginSyncUpdate())
         }
 
-        $activeFg = [PstuiColor]::Reset()
-        $activeBg = [PstuiColor]::Reset()
-        $activeUl = [PstuiColor]::Reset()
-        $activeMod = [PstuiModifier]::None
+        $activeFg = [PsterminalUiColor]::Reset()
+        $activeBg = [PsterminalUiColor]::Reset()
+        $activeUl = [PsterminalUiColor]::Reset()
+        $activeMod = [PsterminalUiModifier]::None
         $hasLast = $false
         $lastX = 0
         $lastY = 0
@@ -116,11 +116,11 @@ class PstuiAnsiProtocol {
             $cell = $u.Cell
 
             if (-not ($hasLast -and $y -eq $lastY -and ($lastX + $lastW) -eq $x)) {
-                $null = $sb.Append([PstuiAnsiProtocol]::MoveTo($x, $y))
+                $null = $sb.Append([PsterminalUiAnsiProtocol]::MoveTo($x, $y))
             }
 
             $cw = [Math]::Max(1, $cell.CellWidth())
-            $uncertain = ($cw -gt 1) -and [PstuiUnicode]::HasUncertainWidth($cell.Symbol)
+            $uncertain = ($cw -gt 1) -and [PsterminalUiUnicode]::HasUncertainWidth($cell.Symbol)
             if ($uncertain) {
                 $hasLast = $false
             }
@@ -131,9 +131,9 @@ class PstuiAnsiProtocol {
                 $lastW = $cw
             }
 
-            if ($colorDepth -ne [PstuiColorDepth]::None) {
+            if ($colorDepth -ne [PsterminalUiColorDepth]::None) {
                 if ($cell.Modifier -ne $activeMod) {
-                    [PstuiAnsiProtocol]::AppendModifierDiff($sb, $activeMod, $cell.Modifier)
+                    [PsterminalUiAnsiProtocol]::AppendModifierDiff($sb, $activeMod, $cell.Modifier)
                     $activeMod = $cell.Modifier
                 }
 
@@ -155,17 +155,17 @@ class PstuiAnsiProtocol {
             }
 
             $sym = $cell.Symbol
-            if (-not $useUnicode -and (-not [PstuiUnicode]::IsAsciiPrintable($sym))) {
+            if (-not $useUnicode -and (-not [PsterminalUiUnicode]::IsAsciiPrintable($sym))) {
                 $sym = '?'
             }
             $null = $sb.Append($sym)
         }
 
-        if ($colorDepth -ne [PstuiColorDepth]::None) {
+        if ($colorDepth -ne [PsterminalUiColorDepth]::None) {
             $null = $sb.Append("`e[0m")
         }
         if ($useSync) {
-            $null = $sb.Append([PstuiAnsiProtocol]::EndSyncUpdate())
+            $null = $sb.Append([PsterminalUiAnsiProtocol]::EndSyncUpdate())
         }
 
         return $sb.ToString()

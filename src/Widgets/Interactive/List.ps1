@@ -1,17 +1,17 @@
 # Scrollable List widget with ListState, highlight symbols, direction, and keyboard/mouse navigation
 
-class PstuiListItem {
-    [PstuiText]$Content
-    [PstuiStyle]$Style
+class PsterminalUiListItem {
+    [PsterminalUiText]$Content
+    [PsterminalUiStyle]$Style
 
-    PstuiListItem([object]$content) {
-        $this.Content = [PstuiText]::From($content)
-        $this.Style = [PstuiStyle]::Default()
+    PsterminalUiListItem([object]$content) {
+        $this.Content = [PsterminalUiText]::From($content)
+        $this.Style = [PsterminalUiStyle]::Default()
     }
 
-    PstuiListItem([object]$content, [PstuiStyle]$style) {
-        $this.Content = [PstuiText]::From($content)
-        $this.Style = if ($null -eq $style) { [PstuiStyle]::Default() } else { $style }
+    PsterminalUiListItem([object]$content, [PsterminalUiStyle]$style) {
+        $this.Content = [PsterminalUiText]::From($content)
+        $this.Style = if ($null -eq $style) { [PsterminalUiStyle]::Default() } else { $style }
     }
 
     [int] Height() {
@@ -19,49 +19,49 @@ class PstuiListItem {
     }
 }
 
-class PstuiList : PstuiWidget {
-    [System.Collections.Generic.List[PstuiListItem]]$Items
-    [PstuiListState]$State
-    [PstuiBlock]$Block
-    [PstuiStyle]$HighlightStyle
+class PsterminalUiList : PsterminalUiWidget {
+    [System.Collections.Generic.List[PsterminalUiListItem]]$Items
+    [PsterminalUiListState]$State
+    [PsterminalUiBlock]$Block
+    [PsterminalUiStyle]$HighlightStyle
     [string]$HighlightSymbol
-    [PstuiHighlightSpacing]$HighlightSpacing
+    [PsterminalUiHighlightSpacing]$HighlightSpacing
     [bool]$RepeatHighlightSymbol
-    [PstuiListDirection]$Direction
+    [PsterminalUiListDirection]$Direction
     [int]$ScrollPadding
     [bool]$Focused
     [scriptblock]$OnSelect
 
-    PstuiList() : base() {
-        $this.Items = [System.Collections.Generic.List[PstuiListItem]]::new()
-        $this.State = [PstuiListState]::new()
+    PsterminalUiList() : base() {
+        $this.Items = [System.Collections.Generic.List[PsterminalUiListItem]]::new()
+        $this.State = [PsterminalUiListState]::new()
         $this.Block = $null
-        $this.HighlightStyle = [PstuiStyle]::Default().WithModifier([PstuiModifier]::Reversed)
+        $this.HighlightStyle = [PsterminalUiStyle]::Default().WithModifier([PsterminalUiModifier]::Reversed)
         $this.HighlightSymbol = '> '
-        $this.HighlightSpacing = [PstuiHighlightSpacing]::WhenSelected
+        $this.HighlightSpacing = [PsterminalUiHighlightSpacing]::WhenSelected
         $this.RepeatHighlightSymbol = $false
-        $this.Direction = [PstuiListDirection]::TopToBottom
+        $this.Direction = [PsterminalUiListDirection]::TopToBottom
         $this.ScrollPadding = 0
         $this.Focused = $false
         $this.Focusable = $true
         $this.OnSelect = $null
     }
 
-    PstuiList([object[]]$items) : base() {
-        $this.Items = [System.Collections.Generic.List[PstuiListItem]]::new()
+    PsterminalUiList([object[]]$items) : base() {
+        $this.Items = [System.Collections.Generic.List[PsterminalUiListItem]]::new()
         if ($null -ne $items) {
             foreach ($item in $items) {
-                if ($item -is [PstuiListItem]) { $this.Items.Add($item) }
-                else { $this.Items.Add([PstuiListItem]::new($item)) }
+                if ($item -is [PsterminalUiListItem]) { $this.Items.Add($item) }
+                else { $this.Items.Add([PsterminalUiListItem]::new($item)) }
             }
         }
-        $this.State = [PstuiListState]::new()
+        $this.State = [PsterminalUiListState]::new()
         $this.Block = $null
-        $this.HighlightStyle = [PstuiStyle]::Default().WithModifier([PstuiModifier]::Reversed)
+        $this.HighlightStyle = [PsterminalUiStyle]::Default().WithModifier([PsterminalUiModifier]::Reversed)
         $this.HighlightSymbol = '> '
-        $this.HighlightSpacing = [PstuiHighlightSpacing]::WhenSelected
+        $this.HighlightSpacing = [PsterminalUiHighlightSpacing]::WhenSelected
         $this.RepeatHighlightSymbol = $false
-        $this.Direction = [PstuiListDirection]::TopToBottom
+        $this.Direction = [PsterminalUiListDirection]::TopToBottom
         $this.ScrollPadding = 0
         $this.Focused = $false
         $this.Focusable = $true
@@ -113,13 +113,13 @@ class PstuiList : PstuiWidget {
         return @($first, $last)
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         $this.RenderStateful($area, $buffer, $this.State)
     }
 
-    [void] RenderStateful([PstuiRect]$area, [PstuiBuffer]$buffer, [object]$state) {
+    [void] RenderStateful([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer, [object]$state) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
-        $st = if ($state -is [PstuiListState]) { $state } else { $this.State }
+        $st = if ($state -is [PsterminalUiListState]) { $state } else { $this.State }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
         if ($clipped.IsEmpty()) { return }
@@ -142,12 +142,12 @@ class PstuiList : PstuiWidget {
         $st.Offset = $first
 
         $showSpacing = switch ($this.HighlightSpacing) {
-            ([PstuiHighlightSpacing]::Always) { $true }
-            ([PstuiHighlightSpacing]::Never) { $false }
+            ([PsterminalUiHighlightSpacing]::Always) { $true }
+            ([PsterminalUiHighlightSpacing]::Never) { $false }
             default { $null -ne $st.Selected }
         }
         $symW = if ($showSpacing) {
-            [Math]::Min($listArea.Width, [PstuiUnicode]::GetDisplayWidth($this.HighlightSymbol))
+            [Math]::Min($listArea.Width, [PsterminalUiUnicode]::GetDisplayWidth($this.HighlightSymbol))
         }
         else { 0 }
 
@@ -155,7 +155,7 @@ class PstuiList : PstuiWidget {
         for ($i = $first; $i -lt $last; $i++) {
             $item = $this.Items[$i]
             $ih = $item.Height()
-            $rowY = if ($this.Direction -eq [PstuiListDirection]::BottomToTop) {
+            $rowY = if ($this.Direction -eq [PsterminalUiListDirection]::BottomToTop) {
                 $curYOffset += $ih
                 $listArea.Bottom() - $curYOffset
             }
@@ -165,16 +165,16 @@ class PstuiList : PstuiWidget {
                 $yVal
             }
 
-            $rowRect = [PstuiRect]::new($listArea.X, $rowY, $listArea.Width, $ih)
+            $rowRect = [PsterminalUiRect]::new($listArea.X, $rowY, $listArea.Width, $ih)
             $itemStyle = $this.Style.Patch($item.Style)
             $buffer.SetStyle($rowRect, $itemStyle)
 
             $isSel = ($null -ne $st.Selected -and [int]$st.Selected -eq $i)
-            $contentRect = [PstuiRect]::new($rowRect.X + $symW, $rowRect.Y, [Math]::Max(0, $rowRect.Width - $symW), $ih)
+            $contentRect = [PsterminalUiRect]::new($rowRect.X + $symW, $rowRect.Y, [Math]::Max(0, $rowRect.Width - $symW), $ih)
 
             $maxLines = [Math]::Min($item.Content.Lines.Count, $contentRect.Height)
             for ($li = 0; $li -lt $maxLines; $li++) {
-                $lr = [PstuiRect]::new($contentRect.X, $contentRect.Y + $li, $contentRect.Width, 1)
+                $lr = [PsterminalUiRect]::new($contentRect.X, $contentRect.Y + $li, $contentRect.Width, 1)
                 $buffer.RenderTextLine($item.Content.Lines[$li], $lr, $itemStyle)
             }
 
@@ -191,27 +191,27 @@ class PstuiList : PstuiWidget {
         }
     }
 
-    [bool] HandleEvent([PstuiEvent]$event, [object]$context) {
+    [bool] HandleEvent([PsterminalUiEvent]$event, [object]$context) {
         if ($this.Disabled -or (-not $this.Visible) -or $this.Items.Count -eq 0 -or $null -eq $event) { return $false }
         $st = $this.State
 
-        if ($event -is [PstuiKeyEvent] -and $this.Focused) {
+        if ($event -is [PsterminalUiKeyEvent] -and $this.Focused) {
             switch ($event.Key) {
-                ([PstuiKey]::Up) { $st.SelectPrevious($this.Items.Count); return $true }
-                ([PstuiKey]::Down) { $st.SelectNext($this.Items.Count); return $true }
-                ([PstuiKey]::Home) { $st.SelectFirst($this.Items.Count); return $true }
-                ([PstuiKey]::End) { $st.SelectLast($this.Items.Count); return $true }
-                ([PstuiKey]::PageUp) {
+                ([PsterminalUiKey]::Up) { $st.SelectPrevious($this.Items.Count); return $true }
+                ([PsterminalUiKey]::Down) { $st.SelectNext($this.Items.Count); return $true }
+                ([PsterminalUiKey]::Home) { $st.SelectFirst($this.Items.Count); return $true }
+                ([PsterminalUiKey]::End) { $st.SelectLast($this.Items.Count); return $true }
+                ([PsterminalUiKey]::PageUp) {
                     $cur = if ($null -eq $st.Selected) { 0 } else { [int]$st.Selected }
                     $st.Select([Math]::Max(0, $cur - 5))
                     return $true
                 }
-                ([PstuiKey]::PageDown) {
+                ([PsterminalUiKey]::PageDown) {
                     $cur = if ($null -eq $st.Selected) { 0 } else { [int]$st.Selected }
                     $st.Select([Math]::Min($this.Items.Count - 1, $cur + 5))
                     return $true
                 }
-                ([PstuiKey]::Enter) {
+                ([PsterminalUiKey]::Enter) {
                     if ($null -ne $st.Selected -and $null -ne $this.OnSelect) {
                         & $this.OnSelect $st.Selected $this.Items[[int]$st.Selected] $this $context
                     }
@@ -219,14 +219,14 @@ class PstuiList : PstuiWidget {
                 }
             }
         }
-        elseif ($event -is [PstuiMouseEvent] -and $this.HitTest($event.X, $event.Y)) {
-            if ($event.Action -eq [PstuiMouseAction]::ScrollUp) {
+        elseif ($event -is [PsterminalUiMouseEvent] -and $this.HitTest($event.X, $event.Y)) {
+            if ($event.Action -eq [PsterminalUiMouseAction]::ScrollUp) {
                 $st.SelectPrevious($this.Items.Count); return $true
             }
-            if ($event.Action -eq [PstuiMouseAction]::ScrollDown) {
+            if ($event.Action -eq [PsterminalUiMouseAction]::ScrollDown) {
                 $st.SelectNext($this.Items.Count); return $true
             }
-            if ($event.Action -eq [PstuiMouseAction]::Down -and $event.Button -eq [PstuiMouseButton]::Left) {
+            if ($event.Action -eq [PsterminalUiMouseAction]::Down -and $event.Button -eq [PsterminalUiMouseButton]::Left) {
                 $inner = if ($null -ne $this.Block) { $this.Block.Inner($this.LastRenderedArea) } else { $this.LastRenderedArea }
                 $rowOffset = $event.Y - $inner.Y
                 $target = $st.Offset + $rowOffset

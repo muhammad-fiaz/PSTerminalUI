@@ -1,11 +1,11 @@
 # Deterministic in-memory TestBackend for unit and integration tests without a live terminal
 
-class PstuiTestBackend : PstuiBackend {
-    [PstuiBuffer]$Buffer
-    [PstuiBuffer]$Scrollback
+class PsterminalUiTestBackend : PsterminalUiBackend {
+    [PsterminalUiBuffer]$Buffer
+    [PsterminalUiBuffer]$Scrollback
     [bool]$CursorVisible
-    [PstuiPosition]$CursorPos
-    [PstuiPosition]$SavedCursorPos
+    [PsterminalUiPosition]$CursorPos
+    [PsterminalUiPosition]$SavedCursorPos
     [bool]$HasSavedCursor
     [string]$WindowTitle
     [int]$DrawCalls
@@ -17,22 +17,22 @@ class PstuiTestBackend : PstuiBackend {
     [System.Text.StringBuilder]$RecordedAnsi
     [System.Collections.Generic.Queue[object]]$EventQueue
 
-    PstuiTestBackend([int]$width, [int]$height) : base() {
+    PsterminalUiTestBackend([int]$width, [int]$height) : base() {
         $this.InitTest($width, $height, $null)
     }
 
-    PstuiTestBackend([int]$width, [int]$height, [PstuiTerminalCapabilities]$capabilities) : base() {
+    PsterminalUiTestBackend([int]$width, [int]$height, [PsterminalUiTerminalCapabilities]$capabilities) : base() {
         $this.InitTest($width, $height, $capabilities)
     }
 
-    hidden [void] InitTest([int]$width, [int]$height, [PstuiTerminalCapabilities]$capabilities) {
+    hidden [void] InitTest([int]$width, [int]$height, [PsterminalUiTerminalCapabilities]$capabilities) {
         $w = [Math]::Max(0, $width)
         $h = [Math]::Max(0, $height)
-        $this.Buffer = [PstuiBuffer]::Empty([PstuiRect]::new(0, 0, $w, $h))
-        $this.Scrollback = [PstuiBuffer]::Empty([PstuiRect]::new(0, 0, $w, 0))
+        $this.Buffer = [PsterminalUiBuffer]::Empty([PsterminalUiRect]::new(0, 0, $w, $h))
+        $this.Scrollback = [PsterminalUiBuffer]::Empty([PsterminalUiRect]::new(0, 0, $w, 0))
         $this.CursorVisible = $false
-        $this.CursorPos = [PstuiPosition]::new(0, 0)
-        $this.SavedCursorPos = [PstuiPosition]::new(0, 0)
+        $this.CursorPos = [PsterminalUiPosition]::new(0, 0)
+        $this.SavedCursorPos = [PsterminalUiPosition]::new(0, 0)
         $this.HasSavedCursor = $false
         $this.WindowTitle = ''
         $this.DrawCalls = 0
@@ -48,9 +48,9 @@ class PstuiTestBackend : PstuiBackend {
             $this.Capabilities = $capabilities
         }
         else {
-            $c = [PstuiTerminalCapabilities]::new()
+            $c = [PsterminalUiTerminalCapabilities]::new()
             $c.OperatingSystem = 'Test'
-            $c.TerminalProgram = 'PSTUITestBackend'
+            $c.TerminalProgram = 'PSTerminalUITestBackend'
             $c.Term = 'xterm-256color'
             $c.IsInteractive = $true
             $c.SupportsAnsiVt = $true
@@ -59,30 +59,30 @@ class PstuiTestBackend : PstuiBackend {
             $c.SupportsMouse = $true
             $c.SupportsBracketedPaste = $true
             $c.SupportsSynchronizedOutput = $true
-            $c.ColorDepth = [PstuiColorDepth]::TrueColor
-            $c.DetectedSize = [PstuiSize]::new($w, $h)
+            $c.ColorDepth = [PsterminalUiColorDepth]::TrueColor
+            $c.DetectedSize = [PsterminalUiSize]::new($w, $h)
             $this.Capabilities = $c
         }
     }
 
     [void] Initialize([bool]$alternateScreen, [bool]$enableMouse, [bool]$enableBracketedPaste) {
         $this.IsInitialized = $true
-        if ($alternateScreen) { $null = $this.RecordedAnsi.Append([PstuiAnsiProtocol]::EnterAltScreen()) }
-        if ($enableMouse) { $null = $this.RecordedAnsi.Append([PstuiAnsiProtocol]::EnableMouse()) }
-        if ($enableBracketedPaste) { $null = $this.RecordedAnsi.Append([PstuiAnsiProtocol]::EnableBracketedPaste()) }
+        if ($alternateScreen) { $null = $this.RecordedAnsi.Append([PsterminalUiAnsiProtocol]::EnterAltScreen()) }
+        if ($enableMouse) { $null = $this.RecordedAnsi.Append([PsterminalUiAnsiProtocol]::EnableMouse()) }
+        if ($enableBracketedPaste) { $null = $this.RecordedAnsi.Append([PsterminalUiAnsiProtocol]::EnableBracketedPaste()) }
     }
 
     [void] Restore() {
         $this.IsInitialized = $false
         $this.CursorVisible = $true
-        $null = $this.RecordedAnsi.Append([PstuiAnsiProtocol]::ResetSgr()).Append([PstuiAnsiProtocol]::LeaveAltScreen()).Append([PstuiAnsiProtocol]::ShowCursor())
+        $null = $this.RecordedAnsi.Append([PsterminalUiAnsiProtocol]::ResetSgr()).Append([PsterminalUiAnsiProtocol]::LeaveAltScreen()).Append([PsterminalUiAnsiProtocol]::ShowCursor())
     }
 
-    [void] Draw([System.Collections.Generic.List[PstuiDiffUpdate]]$updates) {
+    [void] Draw([System.Collections.Generic.List[PsterminalUiDiffUpdate]]$updates) {
         $this.DrawCalls++
         if ($null -eq $updates -or $updates.Count -eq 0) { return }
         $this.TotalUpdatedCells += $updates.Count
-        $batch = [PstuiAnsiProtocol]::RenderDiffBatch($updates, $this.Capabilities)
+        $batch = [PsterminalUiAnsiProtocol]::RenderDiffBatch($updates, $this.Capabilities)
         $null = $this.RecordedAnsi.Append($batch)
 
         foreach ($u in $updates) {
@@ -97,12 +97,12 @@ class PstuiTestBackend : PstuiBackend {
         $this.FlushCalls++
     }
 
-    [void] ClearRegion([PstuiClearType]$clearType) {
+    [void] ClearRegion([PsterminalUiClearType]$clearType) {
         $w = $this.Buffer.Area.Width
         $h = $this.Buffer.Area.Height
         switch ($clearType) {
-            ([PstuiClearType]::All) { $this.Buffer.Reset() }
-            ([PstuiClearType]::AfterCursor) {
+            ([PsterminalUiClearType]::All) { $this.Buffer.Reset() }
+            ([PsterminalUiClearType]::AfterCursor) {
                 for ($y = $this.CursorPos.Y; $y -lt $h; $y++) {
                     $startX = if ($y -eq $this.CursorPos.Y) { $this.CursorPos.X } else { 0 }
                     for ($x = $startX; $x -lt $w; $x++) {
@@ -111,7 +111,7 @@ class PstuiTestBackend : PstuiBackend {
                     }
                 }
             }
-            ([PstuiClearType]::BeforeCursor) {
+            ([PsterminalUiClearType]::BeforeCursor) {
                 for ($y = 0; $y -le [Math]::Min($this.CursorPos.Y, $h - 1); $y++) {
                     $endX = if ($y -eq $this.CursorPos.Y) { [Math]::Min($this.CursorPos.X + 1, $w) } else { $w }
                     for ($x = 0; $x -lt $endX; $x++) {
@@ -120,20 +120,20 @@ class PstuiTestBackend : PstuiBackend {
                     }
                 }
             }
-            ([PstuiClearType]::CurrentLine) {
+            ([PsterminalUiClearType]::CurrentLine) {
                 for ($x = 0; $x -lt $w; $x++) {
                     $c = $this.Buffer.TryGetCell($x, $this.CursorPos.Y)
                     if ($null -ne $c) { $c.Reset() }
                 }
             }
-            ([PstuiClearType]::UntilNewLine) {
+            ([PsterminalUiClearType]::UntilNewLine) {
                 for ($x = $this.CursorPos.X; $x -lt $w; $x++) {
                     $c = $this.Buffer.TryGetCell($x, $this.CursorPos.Y)
                     if ($null -ne $c) { $c.Reset() }
                 }
             }
         }
-        $null = $this.RecordedAnsi.Append([PstuiAnsiProtocol]::ClearRegion($clearType))
+        $null = $this.RecordedAnsi.Append([PsterminalUiAnsiProtocol]::ClearRegion($clearType))
     }
 
     [void] HideCursor() {
@@ -146,13 +146,13 @@ class PstuiTestBackend : PstuiBackend {
         $this.ShowCursorCalls++
     }
 
-    [PstuiPosition] GetCursorPosition() {
+    [PsterminalUiPosition] GetCursorPosition() {
         $this.CursorQueryCalls++
         return $this.CursorPos
     }
 
     [void] SetCursorPosition([int]$x, [int]$y) {
-        $this.CursorPos = [PstuiPosition]::new($x, $y)
+        $this.CursorPos = [PsterminalUiPosition]::new($x, $y)
     }
 
     [bool] SaveCursorPosition() {
@@ -177,7 +177,7 @@ class PstuiTestBackend : PstuiBackend {
             # Scroll top rows into scrollback
             $scrollLines = [Math]::Min($overflow, $h)
             $oldSbH = $this.Scrollback.Area.Height
-            $newSb = [PstuiBuffer]::Empty([PstuiRect]::new(0, 0, $w, $oldSbH + $scrollLines))
+            $newSb = [PsterminalUiBuffer]::Empty([PsterminalUiRect]::new(0, 0, $w, $oldSbH + $scrollLines))
             for ($y = 0; $y -lt $oldSbH; $y++) {
                 for ($x = 0; $x -lt $w; $x++) {
                     $newSb.GetCell($x, $y).CopyFrom($this.Scrollback.GetCell($x, $y))
@@ -202,24 +202,24 @@ class PstuiTestBackend : PstuiBackend {
                 }
             }
         }
-        $this.CursorPos = [PstuiPosition]::new(0, [Math]::Min([Math]::Max(0, $h - 1), $curY + $count))
+        $this.CursorPos = [PsterminalUiPosition]::new(0, [Math]::Min([Math]::Max(0, $h - 1), $curY + $count))
     }
 
     [void] SetTitle([string]$title) {
         $this.WindowTitle = $title
     }
 
-    [PstuiSize] GetSize() {
+    [PsterminalUiSize] GetSize() {
         return $this.Buffer.Area.AsSize()
     }
 
     [void] Resize([int]$width, [int]$height) {
         $w = [Math]::Max(0, $width)
         $h = [Math]::Max(0, $height)
-        $this.Buffer.Resize([PstuiRect]::new(0, 0, $w, $h))
-        $this.Scrollback.Resize([PstuiRect]::new(0, 0, $w, $this.Scrollback.Area.Height))
-        $this.Capabilities.DetectedSize = [PstuiSize]::new($w, $h)
-        $this.EnqueueEvent([PstuiResizeEvent]::new($w, $h))
+        $this.Buffer.Resize([PsterminalUiRect]::new(0, 0, $w, $h))
+        $this.Scrollback.Resize([PsterminalUiRect]::new(0, 0, $w, $this.Scrollback.Area.Height))
+        $this.Capabilities.DetectedSize = [PsterminalUiSize]::new($w, $h)
+        $this.EnqueueEvent([PsterminalUiResizeEvent]::new($w, $h))
     }
 
     [void] EnqueueEvent([object]$event) {
@@ -230,7 +230,7 @@ class PstuiTestBackend : PstuiBackend {
 
     [void] EnqueueVtInput([string]$vtText) {
         if ([string]::IsNullOrEmpty($vtText)) { return }
-        $parser = [PstuiVtInputParser]::new()
+        $parser = [PsterminalUiVtInputParser]::new()
         $events = $parser.Parse($vtText)
         foreach ($ev in $events) {
             $this.EventQueue.Enqueue($ev)

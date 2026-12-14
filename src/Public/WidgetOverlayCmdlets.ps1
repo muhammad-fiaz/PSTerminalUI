@@ -1,6 +1,6 @@
 # Public cmdlets for Overlay and Navigation Widgets: Dialog, Modal, Popup, Tooltip, Notification, Scrollbar, Viewport
 
-function New-PSTUIPopup {
+function New-PSTerminalUIPopup {
     <#
     .SYNOPSIS
         Creates a centered floating Popup overlay widget.
@@ -23,18 +23,18 @@ function New-PSTUIPopup {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiPopup
+        PsterminalUiPopup
     .EXAMPLE
-        New-PSTUIPopup -Title 'Preview' -Child (New-PSTUIParagraph 'Popup body' -Wrap)
+        New-PSTerminalUIPopup -Title 'Preview' -Child (New-PSTerminalUIParagraph 'Popup body' -Wrap)
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiPopup])]
+    [OutputType([PsterminalUiPopup])]
     param(
         [Parameter(Position = 0)]
         [string]$Title = '',
@@ -59,10 +59,10 @@ function New-PSTUIPopup {
         [int]$FixedHeight = 0,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $p = [PstuiPopup]::new()
+    $p = [PsterminalUiPopup]::new()
     if (-not [string]::IsNullOrEmpty($Title)) { $p.Block.AddTitle($Title, $null, $null) }
     $p.Child = $Child
     $p.WidthPercent = $WidthPercent
@@ -73,7 +73,7 @@ function New-PSTUIPopup {
     return $p
 }
 
-function New-PSTUIModal {
+function New-PSTerminalUIModal {
     <#
     .SYNOPSIS
         Creates a Modal overlay widget that dims the backdrop and traps events while open.
@@ -94,18 +94,18 @@ function New-PSTUIModal {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiModal
+        PsterminalUiModal
     .EXAMPLE
-        New-PSTUIModal -Title 'Settings' -Child $settingsForm
+        New-PSTerminalUIModal -Title 'Settings' -Child $settingsForm
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiModal])]
+    [OutputType([PsterminalUiModal])]
     param(
         [Parameter(Position = 0)]
         [string]$Title = '',
@@ -125,10 +125,10 @@ function New-PSTUIModal {
         [switch]$NoBackdropDim,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $m = [PstuiModal]::new()
+    $m = [PsterminalUiModal]::new()
     if (-not [string]::IsNullOrEmpty($Title)) { $m.Block.AddTitle($Title, $null, $null) }
     $m.Child = $Child
     $m.WidthPercent = $WidthPercent
@@ -138,7 +138,7 @@ function New-PSTUIModal {
     return $m
 }
 
-function New-PSTUIDialog {
+function New-PSTerminalUIDialog {
     <#
     .SYNOPSIS
         Creates an interactive confirmation or alert Dialog modal with buttons.
@@ -158,18 +158,18 @@ function New-PSTUIDialog {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiDialog
+        PsterminalUiDialog
     .EXAMPLE
-        New-PSTUIDialog -Title 'Confirm Delete' -Message 'Delete selected item?' -Buttons @('Yes', 'No')
+        New-PSTerminalUIDialog -Title 'Confirm Delete' -Message 'Delete selected item?' -Buttons @('Yes', 'No')
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiDialog])]
+    [OutputType([PsterminalUiDialog])]
     param(
         [Parameter(Mandatory, Position = 0)]
         [string]$Title,
@@ -184,17 +184,17 @@ function New-PSTUIDialog {
         [scriptblock]$OnResult,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $d = [PstuiDialog]::new($Title, $Message)
+    $d = [PsterminalUiDialog]::new($Title, $Message)
     foreach ($btn in $Buttons) { $d.AddButton($btn) }
     $d.OnResult = $OnResult
     if ($null -ne $Style) { $d.Style = $Style }
     return $d
 }
 
-function New-PSTUITooltip {
+function New-PSTerminalUITooltip {
     <#
     .SYNOPSIS
         Creates a contextual Tooltip overlay anchored to a rectangle.
@@ -204,7 +204,7 @@ function New-PSTUITooltip {
     .PARAMETER Text
         Tooltip message text.
     .PARAMETER Anchor
-        Target PstuiRect to anchor near.
+        Target PsterminalUiRect to anchor near.
     .PARAMETER Placement
         Preferred placement (Auto, Top, Bottom, Left, Right).
     .PARAMETER Borderless
@@ -214,48 +214,48 @@ function New-PSTUITooltip {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiTooltip
+        PsterminalUiTooltip
     .EXAMPLE
-        New-PSTUITooltip -Text 'Press Enter to edit' -Anchor (New-PSTUIRect 10 4 12 1)
+        New-PSTerminalUITooltip -Text 'Press Enter to edit' -Anchor (New-PSTerminalUIRect 10 4 12 1)
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiTooltip])]
+    [OutputType([PsterminalUiTooltip])]
     param(
         [Parameter(Mandatory, Position = 0)]
         [string]$Text,
 
         [Parameter(Mandatory, Position = 1)]
-        [PstuiRect]$Anchor,
+        [PsterminalUiRect]$Anchor,
 
         [Parameter()]
-        [PstuiTooltipPlacement]$Placement = [PstuiTooltipPlacement]::Auto,
+        [PsterminalUiTooltipPlacement]$Placement = [PsterminalUiTooltipPlacement]::Auto,
 
         [Parameter()]
         [switch]$Borderless,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $tt = [PstuiTooltip]::new($Text, $Anchor)
+    $tt = [PsterminalUiTooltip]::new($Text, $Anchor)
     $tt.Placement = $Placement
     $tt.Bordered = -not [bool]$Borderless
     if ($null -ne $Style) { $tt.Style = $Style }
     return $tt
 }
 
-function New-PSTUINotification {
+function New-PSTerminalUINotification {
     <#
     .SYNOPSIS
         Creates a Notification toast stack widget or single toast entry.
     .DESCRIPTION
-        Initializes a PstuiNotificationStack managing timed toast banners positioned in the top-right corner.
+        Initializes a PsterminalUiNotificationStack managing timed toast banners positioned in the top-right corner.
     .PARAMETER Title
         Optional initial notification title.
     .PARAMETER Message
@@ -269,18 +269,18 @@ function New-PSTUINotification {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiNotificationStack
+        PsterminalUiNotificationStack
     .EXAMPLE
-        $toasts = New-PSTUINotification -Title 'Saved' -Message 'Config written' -Level Success
+        $toasts = New-PSTerminalUINotification -Title 'Saved' -Message 'Config written' -Level Success
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiNotificationStack])]
+    [OutputType([PsterminalUiNotificationStack])]
     param(
         [Parameter(Position = 0)]
         [string]$Title = '',
@@ -289,7 +289,7 @@ function New-PSTUINotification {
         [string]$Message = '',
 
         [Parameter()]
-        [PstuiStatusLevel]$Level = [PstuiStatusLevel]::Info,
+        [PsterminalUiStatusLevel]$Level = [PsterminalUiStatusLevel]::Info,
 
         [Parameter()]
         [ValidateRange(0.0, 3600.0)]
@@ -300,7 +300,7 @@ function New-PSTUINotification {
         [int]$MaxWidth = 42
     )
 
-    $stack = [PstuiNotificationStack]::new()
+    $stack = [PsterminalUiNotificationStack]::new()
     $stack.MaxWidth = $MaxWidth
     if (-not [string]::IsNullOrEmpty($Title) -or (-not [string]::IsNullOrEmpty($Message))) {
         $stack.Push($Title, $Message, $Level, $DurationSeconds)
@@ -308,12 +308,12 @@ function New-PSTUINotification {
     return $stack
 }
 
-function New-PSTUIScrollbar {
+function New-PSTerminalUIScrollbar {
     <#
     .SYNOPSIS
         Creates a vertical or horizontal Scrollbar widget.
     .DESCRIPTION
-        Renders a track, begin/end arrows, and proportional thumb reflecting PstuiScrollbarState.
+        Renders a track, begin/end arrows, and proportional thumb reflecting PsterminalUiScrollbarState.
     .PARAMETER Orientation
         Scrollbar edge orientation (VerticalRight, VerticalLeft, HorizontalBottom, HorizontalTop).
     .PARAMETER ContentLength
@@ -323,7 +323,7 @@ function New-PSTUIScrollbar {
     .PARAMETER ViewportLength
         Visible viewport length.
     .PARAMETER State
-        External PstuiScrollbarState.
+        External PsterminalUiScrollbarState.
     .PARAMETER ThumbStyle
         Style applied to the thumb indicator.
     .PARAMETER TrackStyle
@@ -331,21 +331,21 @@ function New-PSTUIScrollbar {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiScrollbar
+        PsterminalUiScrollbar
     .EXAMPLE
-        New-PSTUIScrollbar -Orientation VerticalRight -ContentLength 100 -Position 20 -ViewportLength 24
+        New-PSTerminalUIScrollbar -Orientation VerticalRight -ContentLength 100 -Position 20 -ViewportLength 24
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiScrollbar])]
+    [OutputType([PsterminalUiScrollbar])]
     param(
         [Parameter()]
-        [PstuiScrollbarOrientation]$Orientation = [PstuiScrollbarOrientation]::VerticalRight,
+        [PsterminalUiScrollbarOrientation]$Orientation = [PsterminalUiScrollbarOrientation]::VerticalRight,
 
         [Parameter()]
         [ValidateRange(0, 1000000)]
@@ -360,21 +360,21 @@ function New-PSTUIScrollbar {
         [int]$ViewportLength = 0,
 
         [Parameter()]
-        [PstuiScrollbarState]$State,
+        [PsterminalUiScrollbarState]$State,
 
         [Parameter()]
-        [PstuiStyle]$ThumbStyle,
+        [PsterminalUiStyle]$ThumbStyle,
 
         [Parameter()]
-        [PstuiStyle]$TrackStyle
+        [PsterminalUiStyle]$TrackStyle
     )
 
-    $sb = [PstuiScrollbar]::new($Orientation)
+    $sb = [PsterminalUiScrollbar]::new($Orientation)
     if ($null -ne $State) {
         $sb.State = $State
     }
     else {
-        $sb.State = [PstuiScrollbarState]::new($ContentLength)
+        $sb.State = [PsterminalUiScrollbarState]::new($ContentLength)
         $sb.State.Position = $Position
         $sb.State.ViewportContentLength = $ViewportLength
     }
@@ -383,7 +383,7 @@ function New-PSTUIScrollbar {
     return $sb
 }
 
-function New-PSTUIViewport {
+function New-PSTerminalUIViewport {
     <#
     .SYNOPSIS
         Creates a scrollable Viewport container widget.
@@ -397,7 +397,7 @@ function New-PSTUIViewport {
     .PARAMETER ContentHeight
         Virtual canvas height in rows.
     .PARAMETER State
-        External PstuiViewportState.
+        External PsterminalUiViewportState.
     .PARAMETER Block
         Optional framing block.
     .PARAMETER HideScrollbar
@@ -409,18 +409,18 @@ function New-PSTUIViewport {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiViewport
+        PsterminalUiViewport
     .EXAMPLE
-        New-PSTUIViewport -Child $longParagraph -ContentWidth 80 -ContentHeight 100 -Block (New-PSTUIBlock -Title 'Output')
+        New-PSTerminalUIViewport -Child $longParagraph -ContentWidth 80 -ContentHeight 100 -Block (New-PSTerminalUIBlock -Title 'Output')
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiViewport])]
+    [OutputType([PsterminalUiViewport])]
     param(
         [Parameter(Mandatory, Position = 0)]
         [object]$Child,
@@ -434,10 +434,10 @@ function New-PSTUIViewport {
         [int]$ContentHeight = 40,
 
         [Parameter()]
-        [PstuiViewportState]$State,
+        [PsterminalUiViewportState]$State,
 
         [Parameter()]
-        [PstuiBlock]$Block,
+        [PsterminalUiBlock]$Block,
 
         [Parameter()]
         [switch]$HideScrollbar,
@@ -446,10 +446,10 @@ function New-PSTUIViewport {
         [switch]$Focused,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $vp = [PstuiViewport]::new($Child, $ContentWidth, $ContentHeight)
+    $vp = [PsterminalUiViewport]::new($Child, $ContentWidth, $ContentHeight)
     if ($null -ne $State) { $vp.State = $State }
     $vp.Block = $Block
     $vp.ShowVerticalScrollbar = -not [bool]$HideScrollbar

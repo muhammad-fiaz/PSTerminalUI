@@ -1,19 +1,19 @@
 # Inline Select and expandable Dropdown overlay widgets
 
-class PstuiSelect : PstuiWidget {
+class PsterminalUiSelect : PsterminalUiWidget {
     [string[]]$Options
     [int]$SelectedIndex
     [bool]$Focused
-    [PstuiStyle]$FocusedStyle
+    [PsterminalUiStyle]$FocusedStyle
     [scriptblock]$OnChange
 
-    PstuiSelect([string[]]$options) : base() {
+    PsterminalUiSelect([string[]]$options) : base() {
         if ($null -eq $options) { $this.Options = [string[]]::new(0) }
         else { $this.Options = $options }
         $this.SelectedIndex = 0
         $this.Focused = $false
         $this.Focusable = $true
-        $this.FocusedStyle = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::Black)).WithBg([PstuiColor]::Named([PstuiColorKind]::Cyan)).WithModifier([PstuiModifier]::Bold)
+        $this.FocusedStyle = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Black)).WithBg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Cyan)).WithModifier([PsterminalUiModifier]::Bold)
         $this.OnChange = $null
     }
 
@@ -34,7 +34,7 @@ class PstuiSelect : PstuiWidget {
         }
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
@@ -47,42 +47,42 @@ class PstuiSelect : PstuiWidget {
         $null = $buffer.SetStringN($clipped.X, $clipped.Y, $text, $clipped.Width, $st)
     }
 
-    [bool] HandleEvent([PstuiEvent]$event, [object]$context) {
+    [bool] HandleEvent([PsterminalUiEvent]$event, [object]$context) {
         if ($this.Disabled -or (-not $this.Visible) -or $this.Options.Length -eq 0 -or $null -eq $event) { return $false }
-        if ($event -is [PstuiKeyEvent] -and $this.Focused) {
+        if ($event -is [PsterminalUiKeyEvent] -and $this.Focused) {
             switch ($event.Key) {
-                ([PstuiKey]::Left) { $this.Step(-1, $context); return $true }
-                ([PstuiKey]::Right) { $this.Step(1, $context); return $true }
-                ([PstuiKey]::Space) { $this.Step(1, $context); return $true }
-                ([PstuiKey]::Enter) { $this.Step(1, $context); return $true }
+                ([PsterminalUiKey]::Left) { $this.Step(-1, $context); return $true }
+                ([PsterminalUiKey]::Right) { $this.Step(1, $context); return $true }
+                ([PsterminalUiKey]::Space) { $this.Step(1, $context); return $true }
+                ([PsterminalUiKey]::Enter) { $this.Step(1, $context); return $true }
             }
         }
         return $false
     }
 }
 
-class PstuiDropdown : PstuiWidget {
+class PsterminalUiDropdown : PsterminalUiWidget {
     [string[]]$Options
-    [PstuiDropdownState]$State
+    [PsterminalUiDropdownState]$State
     [string]$Placeholder
     [bool]$Focused
     [int]$MaxMenuHeight
-    [PstuiStyle]$FocusedStyle
-    [PstuiStyle]$HighlightStyle
-    [PstuiBorderType]$MenuBorderType
+    [PsterminalUiStyle]$FocusedStyle
+    [PsterminalUiStyle]$HighlightStyle
+    [PsterminalUiBorderType]$MenuBorderType
     [scriptblock]$OnChange
 
-    PstuiDropdown([string[]]$options) : base() {
+    PsterminalUiDropdown([string[]]$options) : base() {
         if ($null -eq $options) { $this.Options = [string[]]::new(0) }
         else { $this.Options = $options }
-        $this.State = [PstuiDropdownState]::new()
+        $this.State = [PsterminalUiDropdownState]::new()
         $this.Placeholder = 'Select...'
         $this.Focused = $false
         $this.Focusable = $true
         $this.MaxMenuHeight = 6
-        $this.FocusedStyle = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::Cyan)).WithModifier([PstuiModifier]::Bold)
-        $this.HighlightStyle = [PstuiStyle]::Default().WithModifier([PstuiModifier]::Reversed)
-        $this.MenuBorderType = [PstuiBorderType]::Rounded
+        $this.FocusedStyle = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Cyan)).WithModifier([PsterminalUiModifier]::Bold)
+        $this.HighlightStyle = [PsterminalUiStyle]::Default().WithModifier([PsterminalUiModifier]::Reversed)
+        $this.MenuBorderType = [PsterminalUiBorderType]::Rounded
         $this.OnChange = $null
     }
 
@@ -94,14 +94,14 @@ class PstuiDropdown : PstuiWidget {
         return $this.Placeholder
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
         if ($clipped.IsEmpty()) { return }
 
         $st = if ($this.Focused) { $this.Style.Patch($this.FocusedStyle) } else { $this.Style }
-        $buffer.SetStyle([PstuiRect]::new($clipped.X, $clipped.Y, $clipped.Width, 1), $st)
+        $buffer.SetStyle([PsterminalUiRect]::new($clipped.X, $clipped.Y, $clipped.Width, 1), $st)
         $arrow = if ($this.State.IsOpen) { '▲' } else { '▼' }
         $label = "$($this.SelectedValue())"
         $null = $buffer.SetStringN($clipped.X, $clipped.Y, "$label $arrow", $clipped.Width, $st)
@@ -115,14 +115,14 @@ class PstuiDropdown : PstuiWidget {
             else {
                 $clipped.Y - $menuH
             }
-            $menuRect = [PstuiRect]::new($clipped.X, $menuY, $clipped.Width, $menuH).Intersection($buffer.Area)
+            $menuRect = [PsterminalUiRect]::new($clipped.X, $menuY, $clipped.Width, $menuH).Intersection($buffer.Area)
             if ($menuRect.Height -lt 3 -or $menuRect.Width -lt 3) { return }
 
-            $clr = [PstuiClear]::new()
+            $clr = [PsterminalUiClear]::new()
             $clr.Style = $this.Style
             $clr.Render($menuRect, $buffer)
 
-            $blk = [PstuiBlock]::Bordered()
+            $blk = [PsterminalUiBlock]::Bordered()
             $blk.BorderType = $this.MenuBorderType
             $blk.BorderStyle = $st
             $blk.Render($menuRect, $buffer)
@@ -137,7 +137,7 @@ class PstuiDropdown : PstuiWidget {
             for ($r = 0; $r -lt $inner.Height; $r++) {
                 $optIdx = $this.State.Offset + $r
                 if ($optIdx -ge $this.Options.Length) { break }
-                $rowRect = [PstuiRect]::new($inner.X, $inner.Y + $r, $inner.Width, 1)
+                $rowRect = [PsterminalUiRect]::new($inner.X, $inner.Y + $r, $inner.Width, 1)
                 $rowSt = if ($optIdx -eq $hi) { $this.Style.Patch($this.HighlightStyle) } else { $this.Style }
                 $buffer.SetStyle($rowRect, $rowSt)
                 $null = $buffer.SetStringN($inner.X, $inner.Y + $r, $this.Options[$optIdx], $inner.Width, $rowSt)
@@ -145,12 +145,12 @@ class PstuiDropdown : PstuiWidget {
         }
     }
 
-    [bool] HandleEvent([PstuiEvent]$event, [object]$context) {
+    [bool] HandleEvent([PsterminalUiEvent]$event, [object]$context) {
         if ($this.Disabled -or (-not $this.Visible) -or $this.Options.Length -eq 0 -or $null -eq $event) { return $false }
 
-        if ($event -is [PstuiKeyEvent] -and $this.Focused) {
+        if ($event -is [PsterminalUiKeyEvent] -and $this.Focused) {
             if (-not $this.State.IsOpen) {
-                if ($event.Key -eq [PstuiKey]::Enter -or $event.Key -eq [PstuiKey]::Space -or $event.Key -eq [PstuiKey]::Down) {
+                if ($event.Key -eq [PsterminalUiKey]::Enter -or $event.Key -eq [PsterminalUiKey]::Space -or $event.Key -eq [PsterminalUiKey]::Down) {
                     $this.State.IsOpen = $true
                     $this.State.HighlightedIndex = $this.State.SelectedIndex
                     return $true
@@ -158,10 +158,10 @@ class PstuiDropdown : PstuiWidget {
                 return $false
             }
             switch ($event.Key) {
-                ([PstuiKey]::Escape) { $this.State.IsOpen = $false; return $true }
-                ([PstuiKey]::Up) { $this.State.HighlightedIndex = [Math]::Max(0, $this.State.HighlightedIndex - 1); return $true }
-                ([PstuiKey]::Down) { $this.State.HighlightedIndex = [Math]::Min($this.Options.Length - 1, $this.State.HighlightedIndex + 1); return $true }
-                ([PstuiKey]::Enter) {
+                ([PsterminalUiKey]::Escape) { $this.State.IsOpen = $false; return $true }
+                ([PsterminalUiKey]::Up) { $this.State.HighlightedIndex = [Math]::Max(0, $this.State.HighlightedIndex - 1); return $true }
+                ([PsterminalUiKey]::Down) { $this.State.HighlightedIndex = [Math]::Min($this.Options.Length - 1, $this.State.HighlightedIndex + 1); return $true }
+                ([PsterminalUiKey]::Enter) {
                     $this.State.SelectedIndex = $this.State.HighlightedIndex
                     $this.State.IsOpen = $false
                     if ($null -ne $this.OnChange) {
@@ -171,7 +171,7 @@ class PstuiDropdown : PstuiWidget {
                 }
             }
         }
-        elseif ($event -is [PstuiMouseEvent] -and $event.Action -eq [PstuiMouseAction]::Down -and $this.HitTest($event.X, $event.Y)) {
+        elseif ($event -is [PsterminalUiMouseEvent] -and $event.Action -eq [PsterminalUiMouseAction]::Down -and $this.HitTest($event.X, $event.Y)) {
             $this.State.IsOpen = -not $this.State.IsOpen
             return $true
         }

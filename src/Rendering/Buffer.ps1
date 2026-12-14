@@ -1,54 +1,54 @@
 # Two-dimensional cell buffer and differential comparison engine
 
-class PstuiDiffUpdate {
+class PsterminalUiDiffUpdate {
     [int]$X
     [int]$Y
-    [PstuiCell]$Cell
+    [PsterminalUiCell]$Cell
 
-    PstuiDiffUpdate([int]$x, [int]$y, [PstuiCell]$cell) {
+    PsterminalUiDiffUpdate([int]$x, [int]$y, [PsterminalUiCell]$cell) {
         $this.X = $x
         $this.Y = $y
         $this.Cell = $cell
     }
 }
 
-class PstuiBuffer {
-    [PstuiRect]$Area
-    [PstuiCell[]]$Cells
+class PsterminalUiBuffer {
+    [PsterminalUiRect]$Area
+    [PsterminalUiCell[]]$Cells
 
     hidden static [int]$VisibleOnBlankMask = (
-        [int][PstuiModifier]::Reversed -bor
-        [int][PstuiModifier]::Underlined -bor
-        [int][PstuiModifier]::SlowBlink -bor
-        [int][PstuiModifier]::RapidBlink -bor
-        [int][PstuiModifier]::CrossedOut -bor
-        [int][PstuiModifier]::DoubleUnderlined -bor
-        [int][PstuiModifier]::UnderCurled -bor
-        [int][PstuiModifier]::UnderDotted -bor
-        [int][PstuiModifier]::UnderDashed
+        [int][PsterminalUiModifier]::Reversed -bor
+        [int][PsterminalUiModifier]::Underlined -bor
+        [int][PsterminalUiModifier]::SlowBlink -bor
+        [int][PsterminalUiModifier]::RapidBlink -bor
+        [int][PsterminalUiModifier]::CrossedOut -bor
+        [int][PsterminalUiModifier]::DoubleUnderlined -bor
+        [int][PsterminalUiModifier]::UnderCurled -bor
+        [int][PsterminalUiModifier]::UnderDotted -bor
+        [int][PsterminalUiModifier]::UnderDashed
     )
 
-    PstuiBuffer() {
-        $this.Area = [PstuiRect]::Zero()
-        $this.Cells = [PstuiCell[]]::new(0)
+    PsterminalUiBuffer() {
+        $this.Area = [PsterminalUiRect]::Zero()
+        $this.Cells = [PsterminalUiCell[]]::new(0)
     }
 
-    PstuiBuffer([PstuiRect]$area) {
-        $this.Area = if ($null -eq $area) { [PstuiRect]::Zero() } else { $area }
+    PsterminalUiBuffer([PsterminalUiRect]$area) {
+        $this.Area = if ($null -eq $area) { [PsterminalUiRect]::Zero() } else { $area }
         $len = [int]$this.Area.Area()
-        $arr = [PstuiCell[]]::new($len)
+        $arr = [PsterminalUiCell[]]::new($len)
         for ($i = 0; $i -lt $len; $i++) {
-            $arr[$i] = [PstuiCell]::new()
+            $arr[$i] = [PsterminalUiCell]::new()
         }
         $this.Cells = $arr
     }
 
-    static [PstuiBuffer] Empty([PstuiRect]$area) {
-        return [PstuiBuffer]::new($area)
+    static [PsterminalUiBuffer] Empty([PsterminalUiRect]$area) {
+        return [PsterminalUiBuffer]::new($area)
     }
 
-    static [PstuiBuffer] Filled([PstuiRect]$area, [PstuiCell]$template) {
-        $buf = [PstuiBuffer]::new($area)
+    static [PsterminalUiBuffer] Filled([PsterminalUiRect]$area, [PsterminalUiCell]$template) {
+        $buf = [PsterminalUiBuffer]::new($area)
         if ($null -ne $template) {
             for ($i = 0; $i -lt $buf.Cells.Length; $i++) {
                 $buf.Cells[$i].CopyFrom($template)
@@ -57,17 +57,17 @@ class PstuiBuffer {
         return $buf
     }
 
-    static [PstuiBuffer] WithLines([string[]]$lines) {
+    static [PsterminalUiBuffer] WithLines([string[]]$lines) {
         if ($null -eq $lines -or $lines.Length -eq 0) {
-            return [PstuiBuffer]::Empty([PstuiRect]::Zero())
+            return [PsterminalUiBuffer]::Empty([PsterminalUiRect]::Zero())
         }
         $maxW = 0
         foreach ($l in $lines) {
-            $w = [PstuiUnicode]::GetDisplayWidth($l)
+            $w = [PsterminalUiUnicode]::GetDisplayWidth($l)
             if ($w -gt $maxW) { $maxW = $w }
         }
-        $buf = [PstuiBuffer]::Empty([PstuiRect]::new(0, 0, $maxW, $lines.Length))
-        $style = [PstuiStyle]::Default()
+        $buf = [PsterminalUiBuffer]::Empty([PsterminalUiRect]::new(0, 0, $maxW, $lines.Length))
+        $style = [PsterminalUiStyle]::Default()
         for ($y = 0; $y -lt $lines.Length; $y++) {
             $null = $buf.SetStringN(0, $y, $lines[$y], $maxW, $style)
         }
@@ -79,13 +79,13 @@ class PstuiBuffer {
         return ($y - $this.Area.Y) * $this.Area.Width + ($x - $this.Area.X)
     }
 
-    [PstuiCell] TryGetCell([int]$x, [int]$y) {
+    [PsterminalUiCell] TryGetCell([int]$x, [int]$y) {
         $idx = $this.IndexOfOpt($x, $y)
         if ($idx -lt 0 -or $idx -ge $this.Cells.Length) { return $null }
         return $this.Cells[$idx]
     }
 
-    [PstuiCell] GetCell([int]$x, [int]$y) {
+    [PsterminalUiCell] GetCell([int]$x, [int]$y) {
         $idx = $this.IndexOfOpt($x, $y)
         if ($idx -lt 0) {
             throw [System.ArgumentOutOfRangeException]::new("Position ($x, $y) is outside buffer area $($this.Area).")
@@ -100,25 +100,25 @@ class PstuiBuffer {
         }
     }
 
-    [void] Resize([PstuiRect]$newArea) {
-        if ($null -eq $newArea) { $newArea = [PstuiRect]::Zero() }
+    [void] Resize([PsterminalUiRect]$newArea) {
+        if ($null -eq $newArea) { $newArea = [PsterminalUiRect]::Zero() }
         $newLen = [int]$newArea.Area()
         if ($this.Cells.Length -ne $newLen) {
             $oldLen = $this.Cells.Length
-            $arr = [PstuiCell[]]::new($newLen)
+            $arr = [PsterminalUiCell[]]::new($newLen)
             $copyLen = [Math]::Min($oldLen, $newLen)
             for ($i = 0; $i -lt $copyLen; $i++) {
                 $arr[$i] = $this.Cells[$i]
             }
             for ($i = $copyLen; $i -lt $newLen; $i++) {
-                $arr[$i] = [PstuiCell]::new()
+                $arr[$i] = [PsterminalUiCell]::new()
             }
             $this.Cells = $arr
         }
         $this.Area = $newArea
     }
 
-    [void] SetStyle([PstuiRect]$area, [PstuiStyle]$style) {
+    [void] SetStyle([PsterminalUiRect]$area, [PsterminalUiStyle]$style) {
         if ($null -eq $area -or $null -eq $style) { return }
         $clipped = $this.Area.Intersection($area)
         if ($clipped.IsEmpty()) { return }
@@ -135,39 +135,39 @@ class PstuiBuffer {
         }
     }
 
-    [void] SetString([int]$x, [int]$y, [string]$text, [PstuiStyle]$style) {
+    [void] SetString([int]$x, [int]$y, [string]$text, [PsterminalUiStyle]$style) {
         $null = $this.SetStringN($x, $y, $text, [int]::MaxValue, $style)
     }
 
-    [PstuiPosition] SetStringN([int]$x, [int]$y, [string]$text, [int]$maxWidth, [PstuiStyle]$style) {
+    [PsterminalUiPosition] SetStringN([int]$x, [int]$y, [string]$text, [int]$maxWidth, [PsterminalUiStyle]$style) {
         if ([string]::IsNullOrEmpty($text) -or $maxWidth -le 0 -or (-not $this.Area.Contains($x, $y))) {
-            return [PstuiPosition]::new($x, $y)
+            return [PsterminalUiPosition]::new($x, $y)
         }
 
         $remaining = [Math]::Min($this.Area.Right() - $x, $maxWidth)
         if ($remaining -le 0) {
-            return [PstuiPosition]::new($x, $y)
+            return [PsterminalUiPosition]::new($x, $y)
         }
 
         $cellBuf = $this.Cells
         $rowBase = ($y - $this.Area.Y) * $this.Area.Width + ($x - $this.Area.X)
 
-        if ([PstuiUnicode]::IsAsciiPrintable($text)) {
+        if ([PsterminalUiUnicode]::IsAsciiPrintable($text)) {
             $writeLen = [Math]::Min($text.Length, $remaining)
             for ($i = 0; $i -lt $writeLen; $i++) {
                 $cell = $cellBuf[$rowBase + $i]
                 $null = $cell.SetChar($text[$i])
                 if ($null -ne $style) { $null = $cell.SetStyle($style) }
             }
-            return [PstuiPosition]::new($x + $writeLen, $y)
+            return [PsterminalUiPosition]::new($x + $writeLen, $y)
         }
 
         $curX = $x
         $enum = [System.Globalization.StringInfo]::GetTextElementEnumerator($text)
         while ($enum.MoveNext()) {
             $g = $enum.GetTextElement()
-            if ([PstuiUnicode]::ContainsControl($g)) { continue }
-            $gw = [PstuiUnicode]::GetGraphemeWidth($g)
+            if ([PsterminalUiUnicode]::ContainsControl($g)) { continue }
+            $gw = [PsterminalUiUnicode]::GetGraphemeWidth($g)
             if ($gw -le 0) {
                 # Append combining mark to previous cell on this row if already written
                 if ($curX -gt $x) {
@@ -192,16 +192,16 @@ class PstuiBuffer {
             $curX += $gw
             $remaining -= $gw
         }
-        return [PstuiPosition]::new($curX, $y)
+        return [PsterminalUiPosition]::new($curX, $y)
     }
 
-    [PstuiPosition] SetSpan([int]$x, [int]$y, [PstuiSpan]$span, [int]$maxWidth) {
-        if ($null -eq $span) { return [PstuiPosition]::new($x, $y) }
+    [PsterminalUiPosition] SetSpan([int]$x, [int]$y, [PsterminalUiSpan]$span, [int]$maxWidth) {
+        if ($null -eq $span) { return [PsterminalUiPosition]::new($x, $y) }
         return $this.SetStringN($x, $y, $span.Content, $maxWidth, $span.Style)
     }
 
-    [PstuiPosition] SetLine([int]$x, [int]$y, [PstuiLine]$line, [int]$maxWidth) {
-        if ($null -eq $line -or $maxWidth -le 0) { return [PstuiPosition]::new($x, $y) }
+    [PsterminalUiPosition] SetLine([int]$x, [int]$y, [PsterminalUiLine]$line, [int]$maxWidth) {
+        if ($null -eq $line -or $maxWidth -le 0) { return [PsterminalUiPosition]::new($x, $y) }
         $remaining = $maxWidth
         $curX = $x
         foreach ($span in $line.Spans) {
@@ -212,25 +212,25 @@ class PstuiBuffer {
             $curX = $endPos.X
             $remaining = [Math]::Max(0, $remaining - $written)
         }
-        return [PstuiPosition]::new($curX, $y)
+        return [PsterminalUiPosition]::new($curX, $y)
     }
 
-    [void] RenderTextLine([PstuiLine]$line, [PstuiRect]$area, [PstuiStyle]$baseStyle) {
+    [void] RenderTextLine([PsterminalUiLine]$line, [PsterminalUiRect]$area, [PsterminalUiStyle]$baseStyle) {
         if ($null -eq $line -or $null -eq $area) { return }
         $clipped = $this.Area.Intersection($area)
         if ($clipped.IsEmpty()) { return }
 
         $lineStyle = if ($null -ne $baseStyle) { $baseStyle.Patch($line.Style) } else { $line.Style }
-        $rowRect = [PstuiRect]::new($clipped.X, $clipped.Y, $clipped.Width, 1)
+        $rowRect = [PsterminalUiRect]::new($clipped.X, $clipped.Y, $clipped.Width, 1)
         $this.SetStyle($rowRect, $lineStyle)
 
         $lineW = $line.Width()
-        $align = if ($line.HasAlignment) { $line.Alignment } else { [PstuiAlignment]::Left }
+        $align = if ($line.HasAlignment) { $line.Alignment } else { [PsterminalUiAlignment]::Left }
         $startX = $clipped.X
         if ($lineW -lt $clipped.Width) {
             switch ($align) {
-                ([PstuiAlignment]::Center) { $startX = $clipped.X + [int][Math]::Floor(($clipped.Width - $lineW) / 2.0) }
-                ([PstuiAlignment]::Right) { $startX = $clipped.X + ($clipped.Width - $lineW) }
+                ([PsterminalUiAlignment]::Center) { $startX = $clipped.X + [int][Math]::Floor(($clipped.Width - $lineW) / 2.0) }
+                ([PsterminalUiAlignment]::Right) { $startX = $clipped.X + ($clipped.Width - $lineW) }
             }
         }
 
@@ -246,13 +246,13 @@ class PstuiBuffer {
         }
     }
 
-    [void] Merge([PstuiBuffer]$other) {
+    [void] Merge([PsterminalUiBuffer]$other) {
         if ($null -eq $other) { return }
         $union = $this.Area.Union($other.Area)
         $newLen = [int]$union.Area()
-        $newCells = [PstuiCell[]]::new($newLen)
+        $newCells = [PsterminalUiCell[]]::new($newLen)
         for ($i = 0; $i -lt $newLen; $i++) {
-            $newCells[$i] = [PstuiCell]::new()
+            $newCells[$i] = [PsterminalUiCell]::new()
         }
 
         for ($y = $this.Area.Top(); $y -lt $this.Area.Bottom(); $y++) {
@@ -273,12 +273,12 @@ class PstuiBuffer {
         $this.Cells = $newCells
     }
 
-    hidden static [bool] IsStyleVisibleOnBlank([PstuiCell]$cell) {
-        if (-not $cell.Bg.Equals([PstuiColor]::Reset())) { return $true }
-        return (([int]$cell.Modifier -band [PstuiBuffer]::VisibleOnBlankMask) -ne 0)
+    hidden static [bool] IsStyleVisibleOnBlank([PsterminalUiCell]$cell) {
+        if (-not $cell.Bg.Equals([PsterminalUiColor]::Reset())) { return $true }
+        return (([int]$cell.Modifier -band [PsterminalUiBuffer]::VisibleOnBlankMask) -ne 0)
     }
 
-    [System.Collections.Generic.List[PstuiDiffUpdate]] Diff([PstuiBuffer]$nextBuffer) {
+    [System.Collections.Generic.List[PsterminalUiDiffUpdate]] Diff([PsterminalUiBuffer]$nextBuffer) {
         if ($null -eq $nextBuffer) {
             throw [System.ArgumentNullException]::new('nextBuffer')
         }
@@ -290,7 +290,7 @@ class PstuiBuffer {
             )
         }
 
-        $updates = [System.Collections.Generic.List[PstuiDiffUpdate]]::new()
+        $updates = [System.Collections.Generic.List[PsterminalUiDiffUpdate]]::new()
         $w = $this.Area.Width
         $h = [Math]::Min($this.Area.Height, $nextBuffer.Area.Height)
         $len = $w * $h
@@ -300,11 +300,11 @@ class PstuiBuffer {
         $next = $nextBuffer.Cells
         $ax = $this.Area.X
         $ay = $this.Area.Y
-        $emptyCell = [PstuiCell]::new()
+        $emptyCell = [PsterminalUiCell]::new()
 
-        $skipOpt = [PstuiCellDiffOption]::Skip
-        $noneOpt = [PstuiCellDiffOption]::None
-        $forcedOpt = [PstuiCellDiffOption]::ForcedWidth
+        $skipOpt = [PsterminalUiCellDiffOption]::Skip
+        $noneOpt = [PsterminalUiCellDiffOption]::None
+        $forcedOpt = [PsterminalUiCellDiffOption]::ForcedWidth
 
         # State indices: [0]=covered, [1]=forcedCovered, [2]=prevGlyph
         $diffState = [int[]]@(0, 0, 0)
@@ -322,10 +322,10 @@ class PstuiBuffer {
             if ($current.DiffOption -eq $forcedOpt) {
                 $fw = [Math]::Max(1, $current.ForcedWidth)
                 if ($i -lt $diffState[1] -or (-not $current.EqualsCell($previous))) {
-                    [PstuiBuffer]::MarkOverwritten($i, $fw, $w, $len, $prev, $next, $diffState)
+                    [PsterminalUiBuffer]::MarkOverwritten($i, $fw, $w, $len, $prev, $next, $diffState)
                     $cx = ($i % $w) + $ax
                     $cy = [int][Math]::Floor($i / $w) + $ay
-                    $updates.Add([PstuiDiffUpdate]::new($cx, $cy, $current))
+                    $updates.Add([PsterminalUiDiffUpdate]::new($cx, $cy, $current))
                 }
                 $i += $fw
                 continue
@@ -340,8 +340,8 @@ class PstuiBuffer {
             }
 
             $pw = [Math]::Max(1, $previous.CellWidth())
-            $prevVisibleOnBlank = [PstuiBuffer]::IsStyleVisibleOnBlank($previous)
-            $uncertain = ($cw -gt 1) -and [PstuiUnicode]::HasUncertainWidth($current.Symbol)
+            $prevVisibleOnBlank = [PsterminalUiBuffer]::IsStyleVisibleOnBlank($previous)
+            $uncertain = ($cw -gt 1) -and [PsterminalUiUnicode]::HasUncertainWidth($current.Symbol)
 
             # Handle stale blank-visible trailing cells or VS16 uncertain-width glyphs by clearing trailing columns before/around leading cell.
             $sameSymbolDiffStyle = ($cw -gt 1) -and ($current.Symbol -ceq $previous.Symbol) -and (-not $current.GetStyle().Equals($previous.GetStyle())) -and $prevVisibleOnBlank
@@ -353,26 +353,26 @@ class PstuiBuffer {
                     $tc = $next[$t]
                     $tw = [Math]::Max(1, $tc.CellWidth())
                     $prevSym = if ($t -lt $diffState[0]) { ' ' } else { $prev[$t].Symbol }
-                    if ($tc.DiffOption -ne [PstuiCellDiffOption]::Skip -and ($sameSymbolDiffStyle -or $t -lt $diffState[1] -or $prevSym -cne $tc.Symbol)) {
-                        [PstuiBuffer]::MarkOverwritten($t, $tw, $w, $len, $prev, $next, $diffState)
+                    if ($tc.DiffOption -ne [PsterminalUiCellDiffOption]::Skip -and ($sameSymbolDiffStyle -or $t -lt $diffState[1] -or $prevSym -cne $tc.Symbol)) {
+                        [PsterminalUiBuffer]::MarkOverwritten($t, $tw, $w, $len, $prev, $next, $diffState)
                         $tx = ($t % $w) + $ax
                         $ty = [int][Math]::Floor($t / $w) + $ay
-                        $updates.Add([PstuiDiffUpdate]::new($tx, $ty, $tc))
+                        $updates.Add([PsterminalUiDiffUpdate]::new($tx, $ty, $tc))
                     }
                     $t += $tw
                 }
-                [PstuiBuffer]::MarkOverwritten($i, $cw, $w, $len, $prev, $next, $diffState)
+                [PsterminalUiBuffer]::MarkOverwritten($i, $cw, $w, $len, $prev, $next, $diffState)
                 $cx = ($i % $w) + $ax
                 $cy = [int][Math]::Floor($i / $w) + $ay
-                $updates.Add([PstuiDiffUpdate]::new($cx, $cy, $current))
+                $updates.Add([PsterminalUiDiffUpdate]::new($cx, $cy, $current))
                 $i = $tEnd
                 continue
             }
 
-            [PstuiBuffer]::MarkOverwritten($i, $cw, $w, $len, $prev, $next, $diffState)
+            [PsterminalUiBuffer]::MarkOverwritten($i, $cw, $w, $len, $prev, $next, $diffState)
             $cx = ($i % $w) + $ax
             $cy = [int][Math]::Floor($i / $w) + $ay
-            $updates.Add([PstuiDiffUpdate]::new($cx, $cy, $current))
+            $updates.Add([PsterminalUiDiffUpdate]::new($cx, $cy, $current))
 
             if ($cw -eq 1 -and $pw -gt 1 -and $prevVisibleOnBlank) {
                 $tEnd = [Math]::Min($len, $i + $pw)
@@ -380,11 +380,11 @@ class PstuiBuffer {
                 while ($t -lt $tEnd) {
                     $tc = $next[$t]
                     $tw = [Math]::Max(1, $tc.CellWidth())
-                    if ($tc.DiffOption -ne [PstuiCellDiffOption]::Skip) {
-                        [PstuiBuffer]::MarkOverwritten($t, $tw, $w, $len, $prev, $next, $diffState)
+                    if ($tc.DiffOption -ne [PsterminalUiCellDiffOption]::Skip) {
+                        [PsterminalUiBuffer]::MarkOverwritten($t, $tw, $w, $len, $prev, $next, $diffState)
                         $tx = ($t % $w) + $ax
                         $ty = [int][Math]::Floor($t / $w) + $ay
-                        $updates.Add([PstuiDiffUpdate]::new($tx, $ty, $tc))
+                        $updates.Add([PsterminalUiDiffUpdate]::new($tx, $ty, $tc))
                     }
                     $t += $tw
                 }
@@ -403,17 +403,17 @@ class PstuiBuffer {
         [int]$width,
         [int]$bufWidth,
         [int]$len,
-        [PstuiCell[]]$prev,
-        [PstuiCell[]]$next,
+        [PsterminalUiCell[]]$prev,
+        [PsterminalUiCell[]]$next,
         [int[]]$diffState
     ) {
         $end = [Math]::Min($start + $width, $len)
-        $nextVisible = [PstuiBuffer]::IsStyleVisibleOnBlank($next[$start])
+        $nextVisible = [PsterminalUiBuffer]::IsStyleVisibleOnBlank($next[$start])
 
         while ($diffState[2] -lt $end) {
             $k = $diffState[2]
             $pCell = $prev[$k]
-            if ($pCell.DiffOption -eq [PstuiCellDiffOption]::Skip) {
+            if ($pCell.DiffOption -eq [PsterminalUiCellDiffOption]::Skip) {
                 $diffState[2] = $k + 1
                 continue
             }
@@ -423,7 +423,7 @@ class PstuiBuffer {
             $diffState[2] = $oldEnd
             if ($k -ge $start -and $oldEnd -gt $end) {
                 if ($oldEnd -gt $diffState[0]) { $diffState[0] = $oldEnd }
-                if ($nextVisible -or [PstuiBuffer]::IsStyleVisibleOnBlank($pCell)) {
+                if ($nextVisible -or [PsterminalUiBuffer]::IsStyleVisibleOnBlank($pCell)) {
                     if ($oldEnd -gt $diffState[1]) { $diffState[1] = $oldEnd }
                 }
             }

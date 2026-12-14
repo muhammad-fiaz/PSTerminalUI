@@ -1,22 +1,22 @@
 # Checkbox and RadioGroup toggle widgets
 
-class PstuiCheckbox : PstuiWidget {
+class PsterminalUiCheckbox : PsterminalUiWidget {
     [string]$Label
     [bool]$Checked
     [bool]$Focused
     [bool]$Unicode
-    [PstuiStyle]$FocusedStyle
-    [PstuiStyle]$CheckedStyle
+    [PsterminalUiStyle]$FocusedStyle
+    [PsterminalUiStyle]$CheckedStyle
     [scriptblock]$OnChange
 
-    PstuiCheckbox([string]$label, [bool]$checked) : base() {
+    PsterminalUiCheckbox([string]$label, [bool]$checked) : base() {
         $this.Label = if ($null -eq $label) { '' } else { $label }
         $this.Checked = $checked
         $this.Focused = $false
         $this.Focusable = $true
         $this.Unicode = $true
-        $this.FocusedStyle = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::Cyan)).WithModifier([PstuiModifier]::Bold)
-        $this.CheckedStyle = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::LightGreen))
+        $this.FocusedStyle = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Cyan)).WithModifier([PsterminalUiModifier]::Bold)
+        $this.CheckedStyle = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::LightGreen))
         $this.OnChange = $null
     }
 
@@ -27,7 +27,7 @@ class PstuiCheckbox : PstuiWidget {
         }
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
@@ -47,13 +47,13 @@ class PstuiCheckbox : PstuiWidget {
         }
     }
 
-    [bool] HandleEvent([PstuiEvent]$event, [object]$context) {
+    [bool] HandleEvent([PsterminalUiEvent]$event, [object]$context) {
         if ($this.Disabled -or (-not $this.Visible) -or $null -eq $event) { return $false }
-        if ($event -is [PstuiKeyEvent] -and $this.Focused -and ($event.Key -eq [PstuiKey]::Space -or $event.Key -eq [PstuiKey]::Enter)) {
+        if ($event -is [PsterminalUiKeyEvent] -and $this.Focused -and ($event.Key -eq [PsterminalUiKey]::Space -or $event.Key -eq [PsterminalUiKey]::Enter)) {
             $this.Toggle($context)
             return $true
         }
-        if ($event -is [PstuiMouseEvent] -and $event.Action -eq [PstuiMouseAction]::Down -and $event.Button -eq [PstuiMouseButton]::Left -and $this.HitTest($event.X, $event.Y)) {
+        if ($event -is [PsterminalUiMouseEvent] -and $event.Action -eq [PsterminalUiMouseAction]::Down -and $event.Button -eq [PsterminalUiMouseButton]::Left -and $this.HitTest($event.X, $event.Y)) {
             $this.Toggle($context)
             return $true
         }
@@ -61,28 +61,28 @@ class PstuiCheckbox : PstuiWidget {
     }
 }
 
-class PstuiRadioGroup : PstuiWidget {
+class PsterminalUiRadioGroup : PsterminalUiWidget {
     [string[]]$Options
     [int]$SelectedIndex
-    [PstuiOrientation]$Orientation
+    [PsterminalUiOrientation]$Orientation
     [bool]$Focused
     [bool]$Unicode
-    [PstuiBlock]$Block
-    [PstuiStyle]$SelectedStyle
-    [PstuiStyle]$FocusedStyle
+    [PsterminalUiBlock]$Block
+    [PsterminalUiStyle]$SelectedStyle
+    [PsterminalUiStyle]$FocusedStyle
     [scriptblock]$OnChange
 
-    PstuiRadioGroup([string[]]$options) : base() {
+    PsterminalUiRadioGroup([string[]]$options) : base() {
         if ($null -eq $options) { $this.Options = [string[]]::new(0) }
         else { $this.Options = $options }
         $this.SelectedIndex = 0
-        $this.Orientation = [PstuiOrientation]::Vertical
+        $this.Orientation = [PsterminalUiOrientation]::Vertical
         $this.Focused = $false
         $this.Focusable = $true
         $this.Unicode = $true
         $this.Block = $null
-        $this.SelectedStyle = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::LightGreen)).WithModifier([PstuiModifier]::Bold)
-        $this.FocusedStyle = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::Cyan)).WithModifier([PstuiModifier]::Bold)
+        $this.SelectedStyle = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::LightGreen)).WithModifier([PsterminalUiModifier]::Bold)
+        $this.FocusedStyle = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Cyan)).WithModifier([PsterminalUiModifier]::Bold)
         $this.OnChange = $null
     }
 
@@ -104,7 +104,7 @@ class PstuiRadioGroup : PstuiWidget {
         }
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
@@ -122,7 +122,7 @@ class PstuiRadioGroup : PstuiWidget {
         $onMark = if ($this.Unicode) { '(●)' } else { '(*)' }
         $offMark = '( )'
 
-        if ($this.Orientation -eq [PstuiOrientation]::Horizontal) {
+        if ($this.Orientation -eq [PsterminalUiOrientation]::Horizontal) {
             $curX = $inner.X
             for ($i = 0; $i -lt $this.Options.Length; $i++) {
                 if ($curX -ge $inner.Right()) { break }
@@ -144,20 +144,20 @@ class PstuiRadioGroup : PstuiWidget {
         }
     }
 
-    [bool] HandleEvent([PstuiEvent]$event, [object]$context) {
+    [bool] HandleEvent([PsterminalUiEvent]$event, [object]$context) {
         if ($this.Disabled -or (-not $this.Visible) -or $this.Options.Length -eq 0 -or $null -eq $event) { return $false }
 
-        if ($event -is [PstuiKeyEvent] -and $this.Focused) {
+        if ($event -is [PsterminalUiKeyEvent] -and $this.Focused) {
             switch ($event.Key) {
-                ([PstuiKey]::Up) { $this.SelectIndex($this.SelectedIndex - 1, $context); return $true }
-                ([PstuiKey]::Left) { $this.SelectIndex($this.SelectedIndex - 1, $context); return $true }
-                ([PstuiKey]::Down) { $this.SelectIndex($this.SelectedIndex + 1, $context); return $true }
-                ([PstuiKey]::Right) { $this.SelectIndex($this.SelectedIndex + 1, $context); return $true }
-                ([PstuiKey]::Space) { $this.SelectIndex(($this.SelectedIndex + 1) % $this.Options.Length, $context); return $true }
+                ([PsterminalUiKey]::Up) { $this.SelectIndex($this.SelectedIndex - 1, $context); return $true }
+                ([PsterminalUiKey]::Left) { $this.SelectIndex($this.SelectedIndex - 1, $context); return $true }
+                ([PsterminalUiKey]::Down) { $this.SelectIndex($this.SelectedIndex + 1, $context); return $true }
+                ([PsterminalUiKey]::Right) { $this.SelectIndex($this.SelectedIndex + 1, $context); return $true }
+                ([PsterminalUiKey]::Space) { $this.SelectIndex(($this.SelectedIndex + 1) % $this.Options.Length, $context); return $true }
             }
         }
-        elseif ($event -is [PstuiMouseEvent] -and $event.Action -eq [PstuiMouseAction]::Down -and $this.HitTest($event.X, $event.Y)) {
-            if ($this.Orientation -eq [PstuiOrientation]::Vertical) {
+        elseif ($event -is [PsterminalUiMouseEvent] -and $event.Action -eq [PsterminalUiMouseAction]::Down -and $this.HitTest($event.X, $event.Y)) {
+            if ($this.Orientation -eq [PsterminalUiOrientation]::Vertical) {
                 $inner = if ($null -ne $this.Block) { $this.Block.Inner($this.LastRenderedArea) } else { $this.LastRenderedArea }
                 $row = $event.Y - $inner.Y
                 if ($row -ge 0 -and $row -lt $this.Options.Length) {

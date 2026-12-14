@@ -1,22 +1,22 @@
 # Multi-line TextArea editor widget
 
-class PstuiTextArea : PstuiWidget {
-    [PstuiTextAreaState]$State
+class PsterminalUiTextArea : PsterminalUiWidget {
+    [PsterminalUiTextAreaState]$State
     [bool]$Focused
     [bool]$ShowLineNumbers
-    [PstuiBlock]$Block
-    [PstuiStyle]$LineNumberStyle
-    [PstuiStyle]$FocusedStyle
+    [PsterminalUiBlock]$Block
+    [PsterminalUiStyle]$LineNumberStyle
+    [PsterminalUiStyle]$FocusedStyle
     [scriptblock]$OnChange
 
-    PstuiTextArea() : base() {
-        $this.State = [PstuiTextAreaState]::new()
+    PsterminalUiTextArea() : base() {
+        $this.State = [PsterminalUiTextAreaState]::new()
         $this.Focused = $false
         $this.Focusable = $true
         $this.ShowLineNumbers = $false
         $this.Block = $null
-        $this.LineNumberStyle = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::DarkGray))
-        $this.FocusedStyle = [PstuiStyle]::Default()
+        $this.LineNumberStyle = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::DarkGray))
+        $this.FocusedStyle = [PsterminalUiStyle]::Default()
         $this.OnChange = $null
     }
 
@@ -24,16 +24,16 @@ class PstuiTextArea : PstuiWidget {
         return $this.State.GetText()
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         $this.RenderInternal($area, $buffer, $null)
     }
 
-    [void] RenderInFrame([PstuiRect]$area, [PstuiFrame]$frame) {
+    [void] RenderInFrame([PsterminalUiRect]$area, [PsterminalUiFrame]$frame) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $frame) { return }
         $this.RenderInternal($area, $frame.Buffer, $frame)
     }
 
-    hidden [void] RenderInternal([PstuiRect]$area, [PstuiBuffer]$buffer, [PstuiFrame]$frame) {
+    hidden [void] RenderInternal([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer, [PsterminalUiFrame]$frame) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
@@ -66,11 +66,11 @@ class PstuiTextArea : PstuiWidget {
         if ($st.CursorRow -ge ($st.ScrollRow + $inner.Height)) { $st.ScrollRow = $st.CursorRow - $inner.Height + 1 }
 
         # Horizontal scroll based on cursor grapheme display column
-        $curLineGraphemes = [PstuiUnicode]::GetGraphemes($st.Lines[$st.CursorRow])
+        $curLineGraphemes = [PsterminalUiUnicode]::GetGraphemes($st.Lines[$st.CursorRow])
         $st.CursorCol = [Math]::Clamp($st.CursorCol, 0, $curLineGraphemes.Count)
         $cursorVisualCol = 0
         for ($i = 0; $i -lt $st.CursorCol; $i++) {
-            $cursorVisualCol += [Math]::Max(1, [PstuiUnicode]::GetGraphemeWidth($curLineGraphemes[$i]))
+            $cursorVisualCol += [Math]::Max(1, [PsterminalUiUnicode]::GetGraphemeWidth($curLineGraphemes[$i]))
         }
         if ($cursorVisualCol -lt $st.ScrollCol) { $st.ScrollCol = $cursorVisualCol }
         if ($cursorVisualCol -ge ($st.ScrollCol + $textW)) { $st.ScrollCol = $cursorVisualCol - $textW + 1 }
@@ -85,11 +85,11 @@ class PstuiTextArea : PstuiWidget {
                 $null = $buffer.SetStringN($inner.X, $y, $numStr, $gutterWidth, $activeStyle.Patch($this.LineNumberStyle))
             }
 
-            $graphemes = [PstuiUnicode]::GetGraphemes($st.Lines[$lineIdx])
+            $graphemes = [PsterminalUiUnicode]::GetGraphemes($st.Lines[$lineIdx])
             $visCol = 0
             $drawX = $textX
             foreach ($g in $graphemes) {
-                $gw = [Math]::Max(1, [PstuiUnicode]::GetGraphemeWidth($g))
+                $gw = [Math]::Max(1, [PsterminalUiUnicode]::GetGraphemeWidth($g))
                 if (($visCol + $gw) -le $st.ScrollCol) {
                     $visCol += $gw
                     continue
@@ -108,30 +108,30 @@ class PstuiTextArea : PstuiWidget {
         }
     }
 
-    [bool] HandleEvent([PstuiEvent]$event, [object]$context) {
+    [bool] HandleEvent([PsterminalUiEvent]$event, [object]$context) {
         if ($this.Disabled -or (-not $this.Visible) -or (-not $this.Focused) -or $null -eq $event) {
             return $false
         }
         $st = $this.State
         $changed = $false
 
-        if ($event -is [PstuiPasteEvent]) {
+        if ($event -is [PsterminalUiPasteEvent]) {
             $st.InsertText($event.Text)
             $changed = $true
         }
-        elseif ($event -is [PstuiKeyEvent]) {
+        elseif ($event -is [PsterminalUiKeyEvent]) {
             switch ($event.Key) {
-                ([PstuiKey]::Enter) { $st.InsertNewline(); $changed = $true }
-                ([PstuiKey]::Backspace) { $st.Backspace(); $changed = $true }
-                ([PstuiKey]::Delete) { $st.Delete(); $changed = $true }
-                ([PstuiKey]::Up) { $st.MoveUp(); return $true }
-                ([PstuiKey]::Down) { $st.MoveDown(); return $true }
-                ([PstuiKey]::Left) { $st.MoveLeft(); return $true }
-                ([PstuiKey]::Right) { $st.MoveRight(); return $true }
-                ([PstuiKey]::Home) { $st.CursorCol = 0; return $true }
-                ([PstuiKey]::End) { $st.CursorCol = [PstuiUnicode]::GetGraphemes($st.Lines[$st.CursorRow]).Count; return $true }
-                ([PstuiKey]::Space) { $st.InsertText(' '); $changed = $true }
-                ([PstuiKey]::Character) {
+                ([PsterminalUiKey]::Enter) { $st.InsertNewline(); $changed = $true }
+                ([PsterminalUiKey]::Backspace) { $st.Backspace(); $changed = $true }
+                ([PsterminalUiKey]::Delete) { $st.Delete(); $changed = $true }
+                ([PsterminalUiKey]::Up) { $st.MoveUp(); return $true }
+                ([PsterminalUiKey]::Down) { $st.MoveDown(); return $true }
+                ([PsterminalUiKey]::Left) { $st.MoveLeft(); return $true }
+                ([PsterminalUiKey]::Right) { $st.MoveRight(); return $true }
+                ([PsterminalUiKey]::Home) { $st.CursorCol = 0; return $true }
+                ([PsterminalUiKey]::End) { $st.CursorCol = [PsterminalUiUnicode]::GetGraphemes($st.Lines[$st.CursorRow]).Count; return $true }
+                ([PsterminalUiKey]::Space) { $st.InsertText(' '); $changed = $true }
+                ([PsterminalUiKey]::Character) {
                     if (-not $event.HasCtrl() -and (-not $event.HasAlt()) -and (-not [string]::IsNullOrEmpty($event.Character))) {
                         $st.InsertText($event.Character)
                         $changed = $true

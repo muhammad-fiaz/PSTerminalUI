@@ -1,9 +1,9 @@
 ---
 title: Themes
-description: Semantic PstuiTheme tokens, built-in Default/Dark/Light/HighContrast presets, and runtime theme switching.
+description: Semantic PsterminalUiTheme tokens, built-in Default/Dark/Light/HighContrast presets, and runtime theme switching.
 keywords:
-  - PstuiTheme
-  - New-PSTUITheme
+  - PsterminalUiTheme
+  - New-PSTerminalUITheme
   - PowerShell TUI dark mode
   - custom semantic themes
 ---
@@ -14,24 +14,24 @@ Themes collect semantic UI styles (`Base`, `Surface`, `SurfaceAlt`, `Border`, `B
 
 ## Built-In Presets
 
-Retrieve built-in themes via `Get-PSTUITheme`:
+Retrieve built-in themes via `Get-PSTerminalUITheme`:
 
 ```powershell
-$dark = Get-PSTUITheme -Name Dark
-$light = Get-PSTUITheme -Name Light
-$hc = Get-PSTUITheme -Name HighContrast
+$dark = Get-PSTerminalUITheme -Name Dark
+$light = Get-PSTerminalUITheme -Name Light
+$hc = Get-PSTerminalUITheme -Name HighContrast
 ```
 
 ## Creating & Switching Custom Themes
 
 ```powershell
-$ocean = New-PSTUITheme -Name 'Ocean' -BasePreset Dark -Tokens @{
-    Base          = (New-PSTUIStyle -Foreground '#E0F2FE' -Background '#082F49')
-    BorderFocused = (New-PSTUIStyle -Foreground '#22D3EE' -Bold)
-    Primary       = (New-PSTUIStyle -Foreground '#38BDF8' -Bold)
+$ocean = New-PSTerminalUITheme -Name 'Ocean' -BasePreset Dark -Tokens @{
+    Base          = (New-PSTerminalUIStyle -Foreground '#E0F2FE' -Background '#082F49')
+    BorderFocused = (New-PSTerminalUIStyle -Foreground '#22D3EE' -Bold)
+    Primary       = (New-PSTerminalUIStyle -Foreground '#38BDF8' -Bold)
 } -Register
 
-Set-PSTUITheme -Theme $ocean
+Set-PSTerminalUITheme -Theme $ocean
 ```
 
 - Next: [Input Handling](/guide/input)

@@ -1,12 +1,12 @@
 # Rich text primitives: StyledGrapheme, Span, Line, Text, and ANSI sequence parsing
 
-class PstuiStyledGrapheme {
+class PsterminalUiStyledGrapheme {
     [string]$Symbol
-    [PstuiStyle]$Style
+    [PsterminalUiStyle]$Style
     [int]$Width
     [bool]$IsWhitespace
 
-    PstuiStyledGrapheme([string]$symbol, [PstuiStyle]$style, [int]$width) {
+    PsterminalUiStyledGrapheme([string]$symbol, [PsterminalUiStyle]$style, [int]$width) {
         $this.Symbol = $symbol
         $this.Style = $style
         $this.Width = $width
@@ -14,47 +14,47 @@ class PstuiStyledGrapheme {
     }
 }
 
-class PstuiSpan {
+class PsterminalUiSpan {
     [string]$Content
-    [PstuiStyle]$Style
+    [PsterminalUiStyle]$Style
 
-    PstuiSpan() {
+    PsterminalUiSpan() {
         $this.Content = ''
-        $this.Style = [PstuiStyle]::Default()
+        $this.Style = [PsterminalUiStyle]::Default()
     }
 
-    PstuiSpan([string]$content) {
+    PsterminalUiSpan([string]$content) {
         $this.Content = if ($null -eq $content) { '' } else { $content }
-        $this.Style = [PstuiStyle]::Default()
+        $this.Style = [PsterminalUiStyle]::Default()
     }
 
-    PstuiSpan([string]$content, [PstuiStyle]$style) {
+    PsterminalUiSpan([string]$content, [PsterminalUiStyle]$style) {
         $this.Content = if ($null -eq $content) { '' } else { $content }
-        $this.Style = if ($null -eq $style) { [PstuiStyle]::Default() } else { $style }
+        $this.Style = if ($null -eq $style) { [PsterminalUiStyle]::Default() } else { $style }
     }
 
-    static [PstuiSpan] Raw([string]$content) {
-        return [PstuiSpan]::new($content)
+    static [PsterminalUiSpan] Raw([string]$content) {
+        return [PsterminalUiSpan]::new($content)
     }
 
-    static [PstuiSpan] Styled([string]$content, [PstuiStyle]$style) {
-        return [PstuiSpan]::new($content, $style)
+    static [PsterminalUiSpan] Styled([string]$content, [PsterminalUiStyle]$style) {
+        return [PsterminalUiSpan]::new($content, $style)
     }
 
     [int] Width() {
-        return [PstuiUnicode]::GetDisplayWidth($this.Content)
+        return [PsterminalUiUnicode]::GetDisplayWidth($this.Content)
     }
 
-    [System.Collections.Generic.List[PstuiStyledGrapheme]] StyledGraphemes([PstuiStyle]$baseStyle) {
+    [System.Collections.Generic.List[PsterminalUiStyledGrapheme]] StyledGraphemes([PsterminalUiStyle]$baseStyle) {
         $resolved = if ($null -eq $baseStyle) { $this.Style } else { $baseStyle.Patch($this.Style) }
-        $list = [System.Collections.Generic.List[PstuiStyledGrapheme]]::new()
+        $list = [System.Collections.Generic.List[PsterminalUiStyledGrapheme]]::new()
         if ([string]::IsNullOrEmpty($this.Content)) { return $list }
 
-        if ([PstuiUnicode]::IsAsciiPrintable($this.Content)) {
+        if ([PsterminalUiUnicode]::IsAsciiPrintable($this.Content)) {
             $list.Capacity = $this.Content.Length
             for ($i = 0; $i -lt $this.Content.Length; $i++) {
                 $ch = $this.Content.Substring($i, 1)
-                $list.Add([PstuiStyledGrapheme]::new($ch, $resolved, 1))
+                $list.Add([PsterminalUiStyledGrapheme]::new($ch, $resolved, 1))
             }
             return $list
         }
@@ -62,45 +62,45 @@ class PstuiSpan {
         $enum = [System.Globalization.StringInfo]::GetTextElementEnumerator($this.Content)
         while ($enum.MoveNext()) {
             $g = $enum.GetTextElement()
-            if ([PstuiUnicode]::ContainsControl($g)) { continue }
-            $w = [PstuiUnicode]::GetGraphemeWidth($g)
-            $list.Add([PstuiStyledGrapheme]::new($g, $resolved, $w))
+            if ([PsterminalUiUnicode]::ContainsControl($g)) { continue }
+            $w = [PsterminalUiUnicode]::GetGraphemeWidth($g)
+            $list.Add([PsterminalUiStyledGrapheme]::new($g, $resolved, $w))
         }
         return $list
     }
 }
 
-class PstuiLine {
-    [System.Collections.Generic.List[PstuiSpan]]$Spans
-    [PstuiStyle]$Style
+class PsterminalUiLine {
+    [System.Collections.Generic.List[PsterminalUiSpan]]$Spans
+    [PsterminalUiStyle]$Style
     [bool]$HasAlignment
-    [PstuiAlignment]$Alignment
+    [PsterminalUiAlignment]$Alignment
 
-    PstuiLine() {
-        $this.Spans = [System.Collections.Generic.List[PstuiSpan]]::new()
-        $this.Style = [PstuiStyle]::Default()
+    PsterminalUiLine() {
+        $this.Spans = [System.Collections.Generic.List[PsterminalUiSpan]]::new()
+        $this.Style = [PsterminalUiStyle]::Default()
         $this.HasAlignment = $false
-        $this.Alignment = [PstuiAlignment]::Left
+        $this.Alignment = [PsterminalUiAlignment]::Left
     }
 
-    PstuiLine([string]$text) {
-        $this.Spans = [System.Collections.Generic.List[PstuiSpan]]::new()
-        $this.Style = [PstuiStyle]::Default()
+    PsterminalUiLine([string]$text) {
+        $this.Spans = [System.Collections.Generic.List[PsterminalUiSpan]]::new()
+        $this.Style = [PsterminalUiStyle]::Default()
         $this.HasAlignment = $false
-        $this.Alignment = [PstuiAlignment]::Left
+        $this.Alignment = [PsterminalUiAlignment]::Left
         if (-not [string]::IsNullOrEmpty($text)) {
             $clean = $text -replace "(`r`n|`n|`r)", ''
             if ($clean.Length -gt 0) {
-                $this.Spans.Add([PstuiSpan]::Raw($clean))
+                $this.Spans.Add([PsterminalUiSpan]::Raw($clean))
             }
         }
     }
 
-    PstuiLine([PstuiSpan[]]$spans) {
-        $this.Spans = [System.Collections.Generic.List[PstuiSpan]]::new()
-        $this.Style = [PstuiStyle]::Default()
+    PsterminalUiLine([PsterminalUiSpan[]]$spans) {
+        $this.Spans = [System.Collections.Generic.List[PsterminalUiSpan]]::new()
+        $this.Style = [PsterminalUiStyle]::Default()
         $this.HasAlignment = $false
-        $this.Alignment = [PstuiAlignment]::Left
+        $this.Alignment = [PsterminalUiAlignment]::Left
         if ($null -ne $spans) {
             foreach ($s in $spans) {
                 if ($null -ne $s) { $this.Spans.Add($s) }
@@ -108,27 +108,27 @@ class PstuiLine {
         }
     }
 
-    static [PstuiLine] From([object]$value) {
-        if ($null -eq $value) { return [PstuiLine]::new() }
-        if ($value -is [PstuiLine]) { return $value }
-        if ($value -is [PstuiSpan]) { return [PstuiLine]::new(@($value)) }
+    static [PsterminalUiLine] From([object]$value) {
+        if ($null -eq $value) { return [PsterminalUiLine]::new() }
+        if ($value -is [PsterminalUiLine]) { return $value }
+        if ($value -is [PsterminalUiSpan]) { return [PsterminalUiLine]::new(@($value)) }
         if ($value -is [System.Collections.IEnumerable] -and $value -isnot [string]) {
-            $line = [PstuiLine]::new()
+            $line = [PsterminalUiLine]::new()
             foreach ($item in $value) {
-                if ($item -is [PstuiSpan]) { $line.Spans.Add($item) }
-                elseif ($null -ne $item) { $line.Spans.Add([PstuiSpan]::Raw([string]$item)) }
+                if ($item -is [PsterminalUiSpan]) { $line.Spans.Add($item) }
+                elseif ($null -ne $item) { $line.Spans.Add([PsterminalUiSpan]::Raw([string]$item)) }
             }
             return $line
         }
-        return [PstuiLine]::new([string]$value)
+        return [PsterminalUiLine]::new([string]$value)
     }
 
-    [PstuiLine] WithStyle([PstuiStyle]$style) {
+    [PsterminalUiLine] WithStyle([PsterminalUiStyle]$style) {
         if ($null -ne $style) { $this.Style = $style }
         return $this
     }
 
-    [PstuiLine] WithAlignment([PstuiAlignment]$alignment) {
+    [PsterminalUiLine] WithAlignment([PsterminalUiAlignment]$alignment) {
         $this.HasAlignment = $true
         $this.Alignment = $alignment
         return $this
@@ -142,9 +142,9 @@ class PstuiLine {
         return $total
     }
 
-    [System.Collections.Generic.List[PstuiStyledGrapheme]] StyledGraphemes([PstuiStyle]$baseStyle) {
+    [System.Collections.Generic.List[PsterminalUiStyledGrapheme]] StyledGraphemes([PsterminalUiStyle]$baseStyle) {
         $lineStyle = if ($null -eq $baseStyle) { $this.Style } else { $baseStyle.Patch($this.Style) }
-        $list = [System.Collections.Generic.List[PstuiStyledGrapheme]]::new()
+        $list = [System.Collections.Generic.List[PsterminalUiStyledGrapheme]]::new()
         foreach ($span in $this.Spans) {
             $list.AddRange($span.StyledGraphemes($lineStyle))
         }
@@ -161,73 +161,73 @@ class PstuiLine {
     }
 }
 
-class PstuiText {
-    [System.Collections.Generic.List[PstuiLine]]$Lines
-    [PstuiStyle]$Style
+class PsterminalUiText {
+    [System.Collections.Generic.List[PsterminalUiLine]]$Lines
+    [PsterminalUiStyle]$Style
     [bool]$HasAlignment
-    [PstuiAlignment]$Alignment
+    [PsterminalUiAlignment]$Alignment
 
-    PstuiText() {
-        $this.Lines = [System.Collections.Generic.List[PstuiLine]]::new()
-        $this.Style = [PstuiStyle]::Default()
+    PsterminalUiText() {
+        $this.Lines = [System.Collections.Generic.List[PsterminalUiLine]]::new()
+        $this.Style = [PsterminalUiStyle]::Default()
         $this.HasAlignment = $false
-        $this.Alignment = [PstuiAlignment]::Left
+        $this.Alignment = [PsterminalUiAlignment]::Left
     }
 
-    static [PstuiText] Raw([string]$content) {
-        $t = [PstuiText]::new()
+    static [PsterminalUiText] Raw([string]$content) {
+        $t = [PsterminalUiText]::new()
         if ($null -eq $content) { return $t }
         if ($content -eq '') {
-            $t.Lines.Add([PstuiLine]::new(''))
+            $t.Lines.Add([PsterminalUiLine]::new(''))
             return $t
         }
         $normalized = $content.Replace("`r`n", "`n").Replace("`r", "`n")
         $rawLines = $normalized.Split([char]"`n")
         foreach ($rl in $rawLines) {
-            $t.Lines.Add([PstuiLine]::new($rl))
+            $t.Lines.Add([PsterminalUiLine]::new($rl))
         }
         return $t
     }
 
-    static [PstuiText] Styled([string]$content, [PstuiStyle]$style) {
-        $t = [PstuiText]::Raw($content)
+    static [PsterminalUiText] Styled([string]$content, [PsterminalUiStyle]$style) {
+        $t = [PsterminalUiText]::Raw($content)
         if ($null -ne $style) { $t.Style = $style }
         return $t
     }
 
-    static [PstuiText] From([object]$value) {
-        if ($null -eq $value) { return [PstuiText]::new() }
-        if ($value -is [PstuiText]) { return $value }
-        if ($value -is [PstuiLine]) {
-            $t = [PstuiText]::new()
+    static [PsterminalUiText] From([object]$value) {
+        if ($null -eq $value) { return [PsterminalUiText]::new() }
+        if ($value -is [PsterminalUiText]) { return $value }
+        if ($value -is [PsterminalUiLine]) {
+            $t = [PsterminalUiText]::new()
             $t.Lines.Add($value)
             return $t
         }
-        if ($value -is [PstuiSpan]) {
-            $t = [PstuiText]::new()
-            $t.Lines.Add([PstuiLine]::new(@($value)))
+        if ($value -is [PsterminalUiSpan]) {
+            $t = [PsterminalUiText]::new()
+            $t.Lines.Add([PsterminalUiLine]::new(@($value)))
             return $t
         }
         if ($value -is [System.Collections.IEnumerable] -and $value -isnot [string]) {
-            $t = [PstuiText]::new()
+            $t = [PsterminalUiText]::new()
             foreach ($item in $value) {
-                $t.Lines.Add([PstuiLine]::From($item))
+                $t.Lines.Add([PsterminalUiLine]::From($item))
             }
             return $t
         }
-        return [PstuiText]::Raw([string]$value)
+        return [PsterminalUiText]::Raw([string]$value)
     }
 
-    static [PstuiText] FromAnsi([string]$ansiString) {
-        $t = [PstuiText]::new()
+    static [PsterminalUiText] FromAnsi([string]$ansiString) {
+        $t = [PsterminalUiText]::new()
         if ([string]::IsNullOrEmpty($ansiString)) { return $t }
 
         $normalized = $ansiString.Replace("`r`n", "`n").Replace("`r", "`n")
         $esc = [char]0x1B
-        $currentStyle = [PstuiStyle]::Default()
+        $currentStyle = [PsterminalUiStyle]::Default()
 
         foreach ($rawLine in $normalized.Split([char]"`n")) {
-            $line = [PstuiLine]::new()
+            $line = [PsterminalUiLine]::new()
             $i = 0
             $len = $rawLine.Length
             $textBuf = [System.Text.StringBuilder]::new()
@@ -235,7 +235,7 @@ class PstuiText {
             while ($i -lt $len) {
                 if ($rawLine[$i] -eq $esc -and ($i + 1) -lt $len -and $rawLine[$i + 1] -eq '[') {
                     if ($textBuf.Length -gt 0) {
-                        $line.Spans.Add([PstuiSpan]::Styled($textBuf.ToString(), $currentStyle.Clone()))
+                        $line.Spans.Add([PsterminalUiSpan]::Styled($textBuf.ToString(), $currentStyle.Clone()))
                         $null = $textBuf.Clear()
                     }
                     $j = $i + 2
@@ -244,7 +244,7 @@ class PstuiText {
                     }
                     if ($j -lt $len -and $rawLine[$j] -eq 'm') {
                         $params = $rawLine.Substring($i + 2, $j - ($i + 2))
-                        $currentStyle = [PstuiText]::ApplySgrParams($currentStyle, $params)
+                        $currentStyle = [PsterminalUiText]::ApplySgrParams($currentStyle, $params)
                     }
                     $i = $j + 1
                     continue
@@ -254,16 +254,16 @@ class PstuiText {
             }
 
             if ($textBuf.Length -gt 0) {
-                $line.Spans.Add([PstuiSpan]::Styled($textBuf.ToString(), $currentStyle.Clone()))
+                $line.Spans.Add([PsterminalUiSpan]::Styled($textBuf.ToString(), $currentStyle.Clone()))
             }
             $t.Lines.Add($line)
         }
         return $t
     }
 
-    hidden static [PstuiStyle] ApplySgrParams([PstuiStyle]$style, [string]$paramStr) {
+    hidden static [PsterminalUiStyle] ApplySgrParams([PsterminalUiStyle]$style, [string]$paramStr) {
         if ([string]::IsNullOrWhiteSpace($paramStr)) {
-            return [PstuiStyle]::Default()
+            return [PsterminalUiStyle]::Default()
         }
         $s = $style.Clone()
         $parts = $paramStr.Split(';')
@@ -272,71 +272,71 @@ class PstuiText {
             $code = 0
             if (-not [int]::TryParse($parts[$idx], [ref]$code)) { $idx++; continue }
             switch ($code) {
-                0 { $s = [PstuiStyle]::Default() }
-                1 { $s = $s.WithModifier([PstuiModifier]::Bold) }
-                2 { $s = $s.WithModifier([PstuiModifier]::Dim) }
-                3 { $s = $s.WithModifier([PstuiModifier]::Italic) }
-                4 { $s = $s.WithModifier([PstuiModifier]::Underlined) }
-                5 { $s = $s.WithModifier([PstuiModifier]::SlowBlink) }
-                7 { $s = $s.WithModifier([PstuiModifier]::Reversed) }
-                8 { $s = $s.WithModifier([PstuiModifier]::Hidden) }
-                9 { $s = $s.WithModifier([PstuiModifier]::CrossedOut) }
-                22 { $s = $s.WithoutModifier([PstuiModifier]::Bold).WithoutModifier([PstuiModifier]::Dim) }
-                23 { $s = $s.WithoutModifier([PstuiModifier]::Italic) }
-                24 { $s = $s.WithoutModifier([PstuiModifier]::Underlined) }
-                25 { $s = $s.WithoutModifier([PstuiModifier]::SlowBlink) }
-                27 { $s = $s.WithoutModifier([PstuiModifier]::Reversed) }
-                28 { $s = $s.WithoutModifier([PstuiModifier]::Hidden) }
-                29 { $s = $s.WithoutModifier([PstuiModifier]::CrossedOut) }
-                30 { $s = $s.WithFg([PstuiColor]::Named([PstuiColorKind]::Black)) }
-                31 { $s = $s.WithFg([PstuiColor]::Named([PstuiColorKind]::Red)) }
-                32 { $s = $s.WithFg([PstuiColor]::Named([PstuiColorKind]::Green)) }
-                33 { $s = $s.WithFg([PstuiColor]::Named([PstuiColorKind]::Yellow)) }
-                34 { $s = $s.WithFg([PstuiColor]::Named([PstuiColorKind]::Blue)) }
-                35 { $s = $s.WithFg([PstuiColor]::Named([PstuiColorKind]::Magenta)) }
-                36 { $s = $s.WithFg([PstuiColor]::Named([PstuiColorKind]::Cyan)) }
-                37 { $s = $s.WithFg([PstuiColor]::Named([PstuiColorKind]::Gray)) }
-                39 { $s = $s.WithFg([PstuiColor]::Reset()) }
-                40 { $s = $s.WithBg([PstuiColor]::Named([PstuiColorKind]::Black)) }
-                41 { $s = $s.WithBg([PstuiColor]::Named([PstuiColorKind]::Red)) }
-                42 { $s = $s.WithBg([PstuiColor]::Named([PstuiColorKind]::Green)) }
-                43 { $s = $s.WithBg([PstuiColor]::Named([PstuiColorKind]::Yellow)) }
-                44 { $s = $s.WithBg([PstuiColor]::Named([PstuiColorKind]::Blue)) }
-                45 { $s = $s.WithBg([PstuiColor]::Named([PstuiColorKind]::Magenta)) }
-                46 { $s = $s.WithBg([PstuiColor]::Named([PstuiColorKind]::Cyan)) }
-                47 { $s = $s.WithBg([PstuiColor]::Named([PstuiColorKind]::Gray)) }
-                49 { $s = $s.WithBg([PstuiColor]::Reset()) }
+                0 { $s = [PsterminalUiStyle]::Default() }
+                1 { $s = $s.WithModifier([PsterminalUiModifier]::Bold) }
+                2 { $s = $s.WithModifier([PsterminalUiModifier]::Dim) }
+                3 { $s = $s.WithModifier([PsterminalUiModifier]::Italic) }
+                4 { $s = $s.WithModifier([PsterminalUiModifier]::Underlined) }
+                5 { $s = $s.WithModifier([PsterminalUiModifier]::SlowBlink) }
+                7 { $s = $s.WithModifier([PsterminalUiModifier]::Reversed) }
+                8 { $s = $s.WithModifier([PsterminalUiModifier]::Hidden) }
+                9 { $s = $s.WithModifier([PsterminalUiModifier]::CrossedOut) }
+                22 { $s = $s.WithoutModifier([PsterminalUiModifier]::Bold).WithoutModifier([PsterminalUiModifier]::Dim) }
+                23 { $s = $s.WithoutModifier([PsterminalUiModifier]::Italic) }
+                24 { $s = $s.WithoutModifier([PsterminalUiModifier]::Underlined) }
+                25 { $s = $s.WithoutModifier([PsterminalUiModifier]::SlowBlink) }
+                27 { $s = $s.WithoutModifier([PsterminalUiModifier]::Reversed) }
+                28 { $s = $s.WithoutModifier([PsterminalUiModifier]::Hidden) }
+                29 { $s = $s.WithoutModifier([PsterminalUiModifier]::CrossedOut) }
+                30 { $s = $s.WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Black)) }
+                31 { $s = $s.WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Red)) }
+                32 { $s = $s.WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Green)) }
+                33 { $s = $s.WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Yellow)) }
+                34 { $s = $s.WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Blue)) }
+                35 { $s = $s.WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Magenta)) }
+                36 { $s = $s.WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Cyan)) }
+                37 { $s = $s.WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Gray)) }
+                39 { $s = $s.WithFg([PsterminalUiColor]::Reset()) }
+                40 { $s = $s.WithBg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Black)) }
+                41 { $s = $s.WithBg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Red)) }
+                42 { $s = $s.WithBg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Green)) }
+                43 { $s = $s.WithBg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Yellow)) }
+                44 { $s = $s.WithBg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Blue)) }
+                45 { $s = $s.WithBg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Magenta)) }
+                46 { $s = $s.WithBg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Cyan)) }
+                47 { $s = $s.WithBg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Gray)) }
+                49 { $s = $s.WithBg([PsterminalUiColor]::Reset()) }
                 { $_ -ge 90 -and $_ -le 97 } {
-                    $s = $s.WithFg([PstuiColor]::Named([PstuiColorKind]($code - 90 + [int][PstuiColorKind]::DarkGray)))
+                    $s = $s.WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]($code - 90 + [int][PsterminalUiColorKind]::DarkGray)))
                 }
                 { $_ -ge 100 -and $_ -le 107 } {
-                    $s = $s.WithBg([PstuiColor]::Named([PstuiColorKind]($code - 100 + [int][PstuiColorKind]::DarkGray)))
+                    $s = $s.WithBg([PsterminalUiColor]::Named([PsterminalUiColorKind]($code - 100 + [int][PsterminalUiColorKind]::DarkGray)))
                 }
                 38 {
                     if ($idx + 2 -lt $parts.Length -and $parts[$idx + 1] -eq '5') {
                         $c = [byte][Math]::Clamp([int]$parts[$idx + 2], 0, 255)
-                        $s = $s.WithFg([PstuiColor]::Indexed($c))
+                        $s = $s.WithFg([PsterminalUiColor]::Indexed($c))
                         $idx += 2
                     }
                     elseif ($idx + 4 -lt $parts.Length -and $parts[$idx + 1] -eq '2') {
                         $r = [byte][Math]::Clamp([int]$parts[$idx + 2], 0, 255)
                         $g = [byte][Math]::Clamp([int]$parts[$idx + 3], 0, 255)
                         $b = [byte][Math]::Clamp([int]$parts[$idx + 4], 0, 255)
-                        $s = $s.WithFg([PstuiColor]::Rgb($r, $g, $b))
+                        $s = $s.WithFg([PsterminalUiColor]::Rgb($r, $g, $b))
                         $idx += 4
                     }
                 }
                 48 {
                     if ($idx + 2 -lt $parts.Length -and $parts[$idx + 1] -eq '5') {
                         $c = [byte][Math]::Clamp([int]$parts[$idx + 2], 0, 255)
-                        $s = $s.WithBg([PstuiColor]::Indexed($c))
+                        $s = $s.WithBg([PsterminalUiColor]::Indexed($c))
                         $idx += 2
                     }
                     elseif ($idx + 4 -lt $parts.Length -and $parts[$idx + 1] -eq '2') {
                         $r = [byte][Math]::Clamp([int]$parts[$idx + 2], 0, 255)
                         $g = [byte][Math]::Clamp([int]$parts[$idx + 3], 0, 255)
                         $b = [byte][Math]::Clamp([int]$parts[$idx + 4], 0, 255)
-                        $s = $s.WithBg([PstuiColor]::Rgb($r, $g, $b))
+                        $s = $s.WithBg([PsterminalUiColor]::Rgb($r, $g, $b))
                         $idx += 4
                     }
                 }
@@ -359,12 +359,12 @@ class PstuiText {
         return $maxW
     }
 
-    [PstuiText] WithStyle([PstuiStyle]$style) {
+    [PsterminalUiText] WithStyle([PsterminalUiStyle]$style) {
         if ($null -ne $style) { $this.Style = $style }
         return $this
     }
 
-    [PstuiText] WithAlignment([PstuiAlignment]$alignment) {
+    [PsterminalUiText] WithAlignment([PsterminalUiAlignment]$alignment) {
         $this.HasAlignment = $true
         $this.Alignment = $alignment
         return $this
@@ -372,12 +372,12 @@ class PstuiText {
 }
 
 # Text reflow helper for Paragraph wrapping & truncation
-class PstuiTextReflow {
+class PsterminalUiTextReflow {
     static [System.Collections.Generic.List[hashtable]] WrapLines(
-        [PstuiText]$text,
+        [PsterminalUiText]$text,
         [int]$maxWidth,
         [bool]$trim,
-        [PstuiAlignment]$defaultAlignment
+        [PsterminalUiAlignment]$defaultAlignment
     ) {
         $output = [System.Collections.Generic.List[hashtable]]::new()
         if ($null -eq $text -or $maxWidth -le 0) { return $output }
@@ -387,15 +387,15 @@ class PstuiTextReflow {
             $graphemes = $line.StyledGraphemes($text.Style)
 
             if ($graphemes.Count -eq 0) {
-                $output.Add(@{ Graphemes = [System.Collections.Generic.List[PstuiStyledGrapheme]]::new(); Width = 0; Alignment = $align })
+                $output.Add(@{ Graphemes = [System.Collections.Generic.List[PsterminalUiStyledGrapheme]]::new(); Width = 0; Alignment = $align })
                 continue
             }
 
-            $currentLine = [System.Collections.Generic.List[PstuiStyledGrapheme]]::new()
+            $currentLine = [System.Collections.Generic.List[PsterminalUiStyledGrapheme]]::new()
             $lineWidth = 0
-            $pendingWord = [System.Collections.Generic.List[PstuiStyledGrapheme]]::new()
+            $pendingWord = [System.Collections.Generic.List[PsterminalUiStyledGrapheme]]::new()
             $wordWidth = 0
-            $pendingWs = [System.Collections.Generic.Queue[PstuiStyledGrapheme]]::new()
+            $pendingWs = [System.Collections.Generic.Queue[PsterminalUiStyledGrapheme]]::new()
             $wsWidth = 0
             $nonWsPrev = $false
 
@@ -433,7 +433,7 @@ class PstuiTextReflow {
                 if ($lineFull -or $pendingOverflow) {
                     $rem = [Math]::Max(0, $maxWidth - $lineWidth)
                     $output.Add(@{ Graphemes = $currentLine; Width = $lineWidth; Alignment = $align })
-                    $currentLine = [System.Collections.Generic.List[PstuiStyledGrapheme]]::new()
+                    $currentLine = [System.Collections.Generic.List[PsterminalUiStyledGrapheme]]::new()
                     $lineWidth = 0
 
                     while ($pendingWs.Count -gt 0) {
@@ -451,7 +451,7 @@ class PstuiTextReflow {
 
                     if ($wordWidth -gt 0 -and ($wordWidth + $g.Width) -gt $maxWidth) {
                         $output.Add(@{ Graphemes = $pendingWord; Width = $wordWidth; Alignment = $align })
-                        $pendingWord = [System.Collections.Generic.List[PstuiStyledGrapheme]]::new()
+                        $pendingWord = [System.Collections.Generic.List[PsterminalUiStyledGrapheme]]::new()
                         $wordWidth = 0
                     }
                 }
@@ -468,7 +468,7 @@ class PstuiTextReflow {
             }
 
             if ($currentLine.Count -eq 0 -and $pendingWord.Count -eq 0 -and $pendingWs.Count -gt 0 -and $trim) {
-                $output.Add(@{ Graphemes = [System.Collections.Generic.List[PstuiStyledGrapheme]]::new(); Width = 0; Alignment = $align })
+                $output.Add(@{ Graphemes = [System.Collections.Generic.List[PsterminalUiStyledGrapheme]]::new(); Width = 0; Alignment = $align })
             }
             if ($currentLine.Count -gt 0 -or (-not $trim)) {
                 while ($pendingWs.Count -gt 0) {
@@ -489,10 +489,10 @@ class PstuiTextReflow {
     }
 
     static [System.Collections.Generic.List[hashtable]] TruncateLines(
-        [PstuiText]$text,
+        [PsterminalUiText]$text,
         [int]$maxWidth,
         [int]$horizontalOffset,
-        [PstuiAlignment]$defaultAlignment
+        [PsterminalUiAlignment]$defaultAlignment
     ) {
         $output = [System.Collections.Generic.List[hashtable]]::new()
         if ($null -eq $text -or $maxWidth -le 0) { return $output }
@@ -500,7 +500,7 @@ class PstuiTextReflow {
         foreach ($line in $text.Lines) {
             $align = if ($line.HasAlignment) { $line.Alignment } elseif ($text.HasAlignment) { $text.Alignment } else { $defaultAlignment }
             $graphemes = $line.StyledGraphemes($text.Style)
-            $lineOut = [System.Collections.Generic.List[PstuiStyledGrapheme]]::new()
+            $lineOut = [System.Collections.Generic.List[PsterminalUiStyledGrapheme]]::new()
             $skipped = 0
             $width = 0
 

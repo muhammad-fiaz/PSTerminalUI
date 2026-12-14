@@ -1,6 +1,6 @@
 # Border symbol sets, box-drawing merge strategies, bar/scrollbar glyphs, spinners, and Braille bitmasks
 
-class PstuiBorderSet {
+class PsterminalUiBorderSet {
     [string]$TopLeft
     [string]$TopRight
     [string]$BottomLeft
@@ -10,7 +10,7 @@ class PstuiBorderSet {
     [string]$HorizontalTop
     [string]$HorizontalBottom
 
-    PstuiBorderSet(
+    PsterminalUiBorderSet(
         [string]$tl, [string]$tr, [string]$bl, [string]$br,
         [string]$vl, [string]$vr, [string]$ht, [string]$hb
     ) {
@@ -25,25 +25,25 @@ class PstuiBorderSet {
     }
 }
 
-class PstuiSymbols {
-    static [PstuiBorderSet] GetBorderSet([PstuiBorderType]$borderType, [bool]$unicode) {
-        if (-not $unicode -or $borderType -eq [PstuiBorderType]::Ascii) {
-            return [PstuiBorderSet]::new('+', '+', '+', '+', '|', '|', '-', '-')
+class PsterminalUiSymbols {
+    static [PsterminalUiBorderSet] GetBorderSet([PsterminalUiBorderType]$borderType, [bool]$unicode) {
+        if (-not $unicode -or $borderType -eq [PsterminalUiBorderType]::Ascii) {
+            return [PsterminalUiBorderSet]::new('+', '+', '+', '+', '|', '|', '-', '-')
         }
         switch ($borderType) {
-            ([PstuiBorderType]::Plain) { return [PstuiBorderSet]::new('┌', '┐', '└', '┘', '│', '│', '─', '─') }
-            ([PstuiBorderType]::Rounded) { return [PstuiBorderSet]::new('╭', '╮', '╰', '╯', '│', '│', '─', '─') }
-            ([PstuiBorderType]::Double) { return [PstuiBorderSet]::new('╔', '╗', '╚', '╝', '║', '║', '═', '═') }
-            ([PstuiBorderType]::Thick) { return [PstuiBorderSet]::new('┏', '┓', '┗', '┛', '┃', '┃', '━', '━') }
-            ([PstuiBorderType]::LightDoubleDashed) { return [PstuiBorderSet]::new('┌', '┐', '└', '┘', '╎', '╎', '╌', '╌') }
-            ([PstuiBorderType]::HeavyDoubleDashed) { return [PstuiBorderSet]::new('┏', '┓', '┗', '┛', '╏', '╏', '╍', '╍') }
-            ([PstuiBorderType]::LightTripleDashed) { return [PstuiBorderSet]::new('┌', '┐', '└', '┘', '┆', '┆', '┄', '┄') }
-            ([PstuiBorderType]::HeavyTripleDashed) { return [PstuiBorderSet]::new('┏', '┓', '┗', '┛', '┇', '┇', '┅', '┅') }
-            ([PstuiBorderType]::QuadrantInside) { return [PstuiBorderSet]::new('▗', '▖', '▝', '▘', '▐', '▌', '▄', '▀') }
-            ([PstuiBorderType]::QuadrantOutside) { return [PstuiBorderSet]::new('▛', '▜', '▙', '▟', '▌', '▐', '▀', '▄') }
-            default { return [PstuiBorderSet]::new('┌', '┐', '└', '┘', '│', '│', '─', '─') }
+            ([PsterminalUiBorderType]::Plain) { return [PsterminalUiBorderSet]::new('┌', '┐', '└', '┘', '│', '│', '─', '─') }
+            ([PsterminalUiBorderType]::Rounded) { return [PsterminalUiBorderSet]::new('╭', '╮', '╰', '╯', '│', '│', '─', '─') }
+            ([PsterminalUiBorderType]::Double) { return [PsterminalUiBorderSet]::new('╔', '╗', '╚', '╝', '║', '║', '═', '═') }
+            ([PsterminalUiBorderType]::Thick) { return [PsterminalUiBorderSet]::new('┏', '┓', '┗', '┛', '┃', '┃', '━', '━') }
+            ([PsterminalUiBorderType]::LightDoubleDashed) { return [PsterminalUiBorderSet]::new('┌', '┐', '└', '┘', '╎', '╎', '╌', '╌') }
+            ([PsterminalUiBorderType]::HeavyDoubleDashed) { return [PsterminalUiBorderSet]::new('┏', '┓', '┗', '┛', '╏', '╏', '╍', '╍') }
+            ([PsterminalUiBorderType]::LightTripleDashed) { return [PsterminalUiBorderSet]::new('┌', '┐', '└', '┘', '┆', '┆', '┄', '┄') }
+            ([PsterminalUiBorderType]::HeavyTripleDashed) { return [PsterminalUiBorderSet]::new('┏', '┓', '┗', '┛', '┇', '┇', '┅', '┅') }
+            ([PsterminalUiBorderType]::QuadrantInside) { return [PsterminalUiBorderSet]::new('▗', '▖', '▝', '▘', '▐', '▌', '▄', '▀') }
+            ([PsterminalUiBorderType]::QuadrantOutside) { return [PsterminalUiBorderSet]::new('▛', '▜', '▙', '▟', '▌', '▐', '▀', '▄') }
+            default { return [PsterminalUiBorderSet]::new('┌', '┐', '└', '┘', '│', '│', '─', '─') }
         }
-        return [PstuiBorderSet]::new('┌', '┐', '└', '┘', '│', '│', '─', '─')
+        return [PsterminalUiBorderSet]::new('┌', '┐', '└', '┘', '│', '│', '─', '─')
     }
 
     # Box-drawing arm descriptor: Up, Right, Down, Left (0=None, 1=Light, 2=Heavy, 3=Double)
@@ -78,20 +78,20 @@ class PstuiSymbols {
     hidden static [hashtable]$ReverseBoxArms = $null
 
     hidden static [void] EnsureReverseBoxMap() {
-        if ($null -ne [PstuiSymbols]::ReverseBoxArms) { return }
+        if ($null -ne [PsterminalUiSymbols]::ReverseBoxArms) { return }
         $rev = @{}
-        foreach ($kvp in [PstuiSymbols]::BoxArms.GetEnumerator()) {
+        foreach ($kvp in [PsterminalUiSymbols]::BoxArms.GetEnumerator()) {
             $key = ($kvp.Value -join ',')
             $rev[$key] = $kvp.Key
         }
-        [PstuiSymbols]::ReverseBoxArms = $rev
+        [PsterminalUiSymbols]::ReverseBoxArms = $rev
     }
 
-    static [string] MergeBoxSymbol([string]$prev, [string]$next, [PstuiMergeStrategy]$strategy) {
-        if ($strategy -eq [PstuiMergeStrategy]::Replace -or [string]::IsNullOrEmpty($prev) -or $prev -eq ' ') {
+    static [string] MergeBoxSymbol([string]$prev, [string]$next, [PsterminalUiMergeStrategy]$strategy) {
+        if ($strategy -eq [PsterminalUiMergeStrategy]::Replace -or [string]::IsNullOrEmpty($prev) -or $prev -eq ' ') {
             return $next
         }
-        [PstuiSymbols]::EnsureReverseBoxMap()
+        [PsterminalUiSymbols]::EnsureReverseBoxMap()
 
         $normalize = {
             param([string]$s, [bool]$fuzzy)
@@ -117,24 +117,24 @@ class PstuiSymbols {
             }
         }
 
-        $isFuzzy = ($strategy -eq [PstuiMergeStrategy]::Fuzzy)
+        $isFuzzy = ($strategy -eq [PsterminalUiMergeStrategy]::Fuzzy)
         $pNorm = & $normalize $prev $isFuzzy
         $nNorm = & $normalize $next $isFuzzy
 
-        if (-not [PstuiSymbols]::BoxArms.ContainsKey($pNorm) -or -not [PstuiSymbols]::BoxArms.ContainsKey($nNorm)) {
+        if (-not [PsterminalUiSymbols]::BoxArms.ContainsKey($pNorm) -or -not [PsterminalUiSymbols]::BoxArms.ContainsKey($nNorm)) {
             return $next
         }
 
-        $a1 = [PstuiSymbols]::BoxArms[$pNorm]
-        $a2 = [PstuiSymbols]::BoxArms[$nNorm]
+        $a1 = [PsterminalUiSymbols]::BoxArms[$pNorm]
+        $a2 = [PsterminalUiSymbols]::BoxArms[$nNorm]
         $merged = @(0, 0, 0, 0)
         for ($i = 0; $i -lt 4; $i++) {
             if ($a2[$i] -ne 0) { $merged[$i] = $a2[$i] }
             else { $merged[$i] = $a1[$i] }
         }
         $key = ($merged -join ',')
-        if ([PstuiSymbols]::ReverseBoxArms.ContainsKey($key)) {
-            return [PstuiSymbols]::ReverseBoxArms[$key]
+        if ([PsterminalUiSymbols]::ReverseBoxArms.ContainsKey($key)) {
+            return [PsterminalUiSymbols]::ReverseBoxArms[$key]
         }
 
         if ($isFuzzy) {
@@ -145,16 +145,16 @@ class PstuiSymbols {
                 elseif ((-not $preferDouble) -and $merged[$i] -eq 3) { $merged[$i] = 2 }
             }
             $key2 = ($merged -join ',')
-            if ([PstuiSymbols]::ReverseBoxArms.ContainsKey($key2)) {
-                return [PstuiSymbols]::ReverseBoxArms[$key2]
+            if ([PsterminalUiSymbols]::ReverseBoxArms.ContainsKey($key2)) {
+                return [PsterminalUiSymbols]::ReverseBoxArms[$key2]
             }
             # Fallback to plain light lines if still unmapped
             for ($i = 0; $i -lt 4; $i++) {
                 if ($merged[$i] -gt 0) { $merged[$i] = 1 }
             }
             $key3 = ($merged -join ',')
-            if ([PstuiSymbols]::ReverseBoxArms.ContainsKey($key3)) {
-                return [PstuiSymbols]::ReverseBoxArms[$key3]
+            if ([PsterminalUiSymbols]::ReverseBoxArms.ContainsKey($key3)) {
+                return [PsterminalUiSymbols]::ReverseBoxArms[$key3]
             }
         }
 
@@ -175,17 +175,17 @@ class PstuiSymbols {
         return @(' ', '▏', '▎', '▍', '▌', '▋', '▊', '▉', '█')
     }
 
-    static [string[]] GetSpinnerFrames([PstuiSpinnerStyle]$style, [bool]$unicode) {
-        if (-not $unicode -or $style -eq [PstuiSpinnerStyle]::Ascii) {
+    static [string[]] GetSpinnerFrames([PsterminalUiSpinnerStyle]$style, [bool]$unicode) {
+        if (-not $unicode -or $style -eq [PsterminalUiSpinnerStyle]::Ascii) {
             return @('|', '/', '-', '\')
         }
         switch ($style) {
-            ([PstuiSpinnerStyle]::Dots) { return @('⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏') }
-            ([PstuiSpinnerStyle]::Line) { return @('─', '\', '|', '/') }
-            ([PstuiSpinnerStyle]::Arc) { return @('◜', '◠', '◝', '◞', '◡', '◟') }
-            ([PstuiSpinnerStyle]::Box) { return @('▖', '▘', '▝', '▗') }
-            ([PstuiSpinnerStyle]::Arrow) { return @('←', '↖', '↑', '↗', '→', '↘', '↓', '↙') }
-            ([PstuiSpinnerStyle]::Bounce) { return @('⠁', '⠂', '⠄', '⡀', '⢀', '⠠', '⠐', '⠈') }
+            ([PsterminalUiSpinnerStyle]::Dots) { return @('⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏') }
+            ([PsterminalUiSpinnerStyle]::Line) { return @('─', '\', '|', '/') }
+            ([PsterminalUiSpinnerStyle]::Arc) { return @('◜', '◠', '◝', '◞', '◡', '◟') }
+            ([PsterminalUiSpinnerStyle]::Box) { return @('▖', '▘', '▝', '▗') }
+            ([PsterminalUiSpinnerStyle]::Arrow) { return @('←', '↖', '↑', '↗', '→', '↘', '↓', '↙') }
+            ([PsterminalUiSpinnerStyle]::Bounce) { return @('⠁', '⠂', '⠄', '⡀', '⢀', '⠠', '⠐', '⠈') }
             default { return @('⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏') }
         }
         return @('|', '/', '-', '\')
@@ -193,14 +193,14 @@ class PstuiSymbols {
 
     # Braille 2x4 subpixel bitmask table (row 0..3, col 0..1)
     hidden static [int[,]]$BrailleBits = [int[,]]::new(4, 2)
-    static PstuiSymbols() {
-        [PstuiSymbols]::BrailleBits[0, 0] = 0x01
-        [PstuiSymbols]::BrailleBits[1, 0] = 0x02
-        [PstuiSymbols]::BrailleBits[2, 0] = 0x04
-        [PstuiSymbols]::BrailleBits[3, 0] = 0x40
-        [PstuiSymbols]::BrailleBits[0, 1] = 0x08
-        [PstuiSymbols]::BrailleBits[1, 1] = 0x10
-        [PstuiSymbols]::BrailleBits[2, 1] = 0x20
-        [PstuiSymbols]::BrailleBits[3, 1] = 0x80
+    static PsterminalUiSymbols() {
+        [PsterminalUiSymbols]::BrailleBits[0, 0] = 0x01
+        [PsterminalUiSymbols]::BrailleBits[1, 0] = 0x02
+        [PsterminalUiSymbols]::BrailleBits[2, 0] = 0x04
+        [PsterminalUiSymbols]::BrailleBits[3, 0] = 0x40
+        [PsterminalUiSymbols]::BrailleBits[0, 1] = 0x08
+        [PsterminalUiSymbols]::BrailleBits[1, 1] = 0x10
+        [PsterminalUiSymbols]::BrailleBits[2, 1] = 0x20
+        [PsterminalUiSymbols]::BrailleBits[3, 1] = 0x80
     }
 }

@@ -1,34 +1,34 @@
 # Single-line TextInput widget with grapheme cursor, horizontal scroll, masking, and validation
 
-class PstuiTextInput : PstuiWidget {
-    [PstuiTextInputState]$State
+class PsterminalUiTextInput : PsterminalUiWidget {
+    [PsterminalUiTextInputState]$State
     [string]$Placeholder
     [string]$MaskChar
     [bool]$Focused
-    [PstuiBlock]$Block
-    [PstuiStyle]$PlaceholderStyle
-    [PstuiStyle]$FocusedStyle
-    [PstuiStyle]$ErrorStyle
+    [PsterminalUiBlock]$Block
+    [PsterminalUiStyle]$PlaceholderStyle
+    [PsterminalUiStyle]$FocusedStyle
+    [PsterminalUiStyle]$ErrorStyle
     [scriptblock]$Validator
     [scriptblock]$OnChange
     [scriptblock]$OnSubmit
 
-    PstuiTextInput() : base() {
-        $this.State = [PstuiTextInputState]::new()
+    PsterminalUiTextInput() : base() {
+        $this.State = [PsterminalUiTextInputState]::new()
         $this.Placeholder = ''
         $this.MaskChar = ''
         $this.Focused = $false
         $this.Focusable = $true
         $this.Block = $null
-        $this.PlaceholderStyle = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::DarkGray))
-        $this.FocusedStyle = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::LightCyan))
-        $this.ErrorStyle = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::LightRed))
+        $this.PlaceholderStyle = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::DarkGray))
+        $this.FocusedStyle = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::LightCyan))
+        $this.ErrorStyle = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::LightRed))
         $this.Validator = $null
         $this.OnChange = $null
         $this.OnSubmit = $null
     }
 
-    hidden [void] ValidateState([PstuiTextInputState]$st) {
+    hidden [void] ValidateState([PsterminalUiTextInputState]$st) {
         if ($null -eq $this.Validator) {
             $st.ValidationError = ''
             return
@@ -37,21 +37,21 @@ class PstuiTextInput : PstuiWidget {
         $st.ValidationError = if ($res -is [string]) { $res } elseif ($res -eq $false) { 'Invalid input' } else { '' }
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         $this.RenderStatefulInternal($area, $buffer, $this.State, $null)
     }
 
-    [void] RenderInFrame([PstuiRect]$area, [PstuiFrame]$frame) {
+    [void] RenderInFrame([PsterminalUiRect]$area, [PsterminalUiFrame]$frame) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $frame) { return }
         $this.RenderStatefulInternal($area, $frame.Buffer, $this.State, $frame)
     }
 
-    [void] RenderStateful([PstuiRect]$area, [PstuiBuffer]$buffer, [object]$state) {
-        $st = if ($state -is [PstuiTextInputState]) { $state } else { $this.State }
+    [void] RenderStateful([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer, [object]$state) {
+        $st = if ($state -is [PsterminalUiTextInputState]) { $state } else { $this.State }
         $this.RenderStatefulInternal($area, $buffer, $st, $null)
     }
 
-    hidden [void] RenderStatefulInternal([PstuiRect]$area, [PstuiBuffer]$buffer, [PstuiTextInputState]$st, [PstuiFrame]$frame) {
+    hidden [void] RenderStatefulInternal([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer, [PsterminalUiTextInputState]$st, [PsterminalUiFrame]$frame) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
@@ -75,7 +75,7 @@ class PstuiTextInput : PstuiWidget {
         }
         if ($inner.IsEmpty()) { return }
 
-        $graphemes = [PstuiUnicode]::GetGraphemes($st.Text)
+        $graphemes = [PsterminalUiUnicode]::GetGraphemes($st.Text)
         $count = $graphemes.Count
         $st.CursorIndex = [Math]::Clamp($st.CursorIndex, 0, $count)
 
@@ -93,7 +93,7 @@ class PstuiTextInput : PstuiWidget {
         for ($i = 0; $i -lt $count; $i++) {
             $g = if (-not [string]::IsNullOrEmpty($this.MaskChar)) { $this.MaskChar } else { $graphemes[$i] }
             $displayGraphemes[$i] = $g
-            $widths[$i] = [Math]::Max(1, [PstuiUnicode]::GetGraphemeWidth($g))
+            $widths[$i] = [Math]::Max(1, [PsterminalUiUnicode]::GetGraphemeWidth($g))
         }
 
         # Keep cursor within horizontal scroll window
@@ -131,43 +131,43 @@ class PstuiTextInput : PstuiWidget {
         }
     }
 
-    [bool] HandleEvent([PstuiEvent]$event, [object]$context) {
+    [bool] HandleEvent([PsterminalUiEvent]$event, [object]$context) {
         if ($this.Disabled -or (-not $this.Visible) -or (-not $this.Focused) -or $null -eq $event) {
             return $false
         }
         $st = $this.State
         $changed = $false
 
-        if ($event -is [PstuiPasteEvent]) {
+        if ($event -is [PsterminalUiPasteEvent]) {
             $st.InsertText($event.Text)
             $changed = $true
         }
-        elseif ($event -is [PstuiKeyEvent]) {
+        elseif ($event -is [PsterminalUiKeyEvent]) {
             switch ($event.Key) {
-                ([PstuiKey]::Backspace) {
+                ([PsterminalUiKey]::Backspace) {
                     $before = $st.Text
                     $st.Backspace()
                     $changed = ($st.Text -ne $before)
                 }
-                ([PstuiKey]::Delete) {
+                ([PsterminalUiKey]::Delete) {
                     $before = $st.Text
                     $st.Delete()
                     $changed = ($st.Text -ne $before)
                 }
-                ([PstuiKey]::Left) { $st.MoveLeft(); return $true }
-                ([PstuiKey]::Right) { $st.MoveRight(); return $true }
-                ([PstuiKey]::Home) { $st.MoveHome(); return $true }
-                ([PstuiKey]::End) { $st.MoveEnd(); return $true }
-                ([PstuiKey]::Enter) {
+                ([PsterminalUiKey]::Left) { $st.MoveLeft(); return $true }
+                ([PsterminalUiKey]::Right) { $st.MoveRight(); return $true }
+                ([PsterminalUiKey]::Home) { $st.MoveHome(); return $true }
+                ([PsterminalUiKey]::End) { $st.MoveEnd(); return $true }
+                ([PsterminalUiKey]::Enter) {
                     $this.ValidateState($st)
                     if ($null -ne $this.OnSubmit) { & $this.OnSubmit $st.Text $this $context }
                     return $true
                 }
-                ([PstuiKey]::Space) {
+                ([PsterminalUiKey]::Space) {
                     $st.InsertText(' ')
                     $changed = $true
                 }
-                ([PstuiKey]::Character) {
+                ([PsterminalUiKey]::Character) {
                     if (-not $event.HasCtrl() -and (-not $event.HasAlt()) -and (-not [string]::IsNullOrEmpty($event.Character))) {
                         $st.InsertText($event.Character)
                         $changed = $true

@@ -1,13 +1,13 @@
 # Clear widget to reset or fill an area prior to overlay rendering
 
-class PstuiClear : PstuiWidget {
+class PsterminalUiClear : PsterminalUiWidget {
     [string]$FillSymbol
 
-    PstuiClear() : base() {
+    PsterminalUiClear() : base() {
         $this.FillSymbol = ' '
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped

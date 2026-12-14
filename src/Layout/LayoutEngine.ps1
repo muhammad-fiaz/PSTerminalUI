@@ -1,77 +1,77 @@
 # Responsive constraint-priority layout engine with flex modes, spacing, and bounded caching
 
-class PstuiLayoutSolution {
-    [PstuiRect[]]$Areas
-    [PstuiRect[]]$Spacers
+class PsterminalUiLayoutSolution {
+    [PsterminalUiRect[]]$Areas
+    [PsterminalUiRect[]]$Spacers
 
-    PstuiLayoutSolution([PstuiRect[]]$areas, [PstuiRect[]]$spacers) {
+    PsterminalUiLayoutSolution([PsterminalUiRect[]]$areas, [PsterminalUiRect[]]$spacers) {
         $this.Areas = $areas
         $this.Spacers = $spacers
     }
 }
 
-class PstuiLayout {
-    [PstuiDirection]$Direction
-    [PstuiConstraint[]]$Constraints
-    [PstuiMargin]$Margin
-    [PstuiFlex]$Flex
-    [PstuiSpacing]$Spacing
+class PsterminalUiLayout {
+    [PsterminalUiDirection]$Direction
+    [PsterminalUiConstraint[]]$Constraints
+    [PsterminalUiMargin]$Margin
+    [PsterminalUiFlex]$Flex
+    [PsterminalUiSpacing]$Spacing
 
     hidden static [int]$MaxCacheSize = 500
-    hidden static [System.Collections.Generic.Dictionary[string, PstuiLayoutSolution]]$Cache = [System.Collections.Generic.Dictionary[string, PstuiLayoutSolution]]::new()
+    hidden static [System.Collections.Generic.Dictionary[string, PsterminalUiLayoutSolution]]$Cache = [System.Collections.Generic.Dictionary[string, PsterminalUiLayoutSolution]]::new()
     hidden static [System.Collections.Generic.Queue[string]]$CacheOrder = [System.Collections.Generic.Queue[string]]::new()
 
-    PstuiLayout() {
-        $this.Direction = [PstuiDirection]::Vertical
+    PsterminalUiLayout() {
+        $this.Direction = [PsterminalUiDirection]::Vertical
         $this.Constraints = @()
-        $this.Margin = [PstuiMargin]::new(0, 0)
-        $this.Flex = [PstuiFlex]::Start
-        $this.Spacing = [PstuiSpacing]::new(0)
+        $this.Margin = [PsterminalUiMargin]::new(0, 0)
+        $this.Flex = [PsterminalUiFlex]::Start
+        $this.Spacing = [PsterminalUiSpacing]::new(0)
     }
 
-    PstuiLayout([PstuiDirection]$direction, [PstuiConstraint[]]$constraints) {
+    PsterminalUiLayout([PsterminalUiDirection]$direction, [PsterminalUiConstraint[]]$constraints) {
         $this.Direction = $direction
-        if ($null -eq $constraints) { $this.Constraints = [PstuiConstraint[]]::new(0) }
+        if ($null -eq $constraints) { $this.Constraints = [PsterminalUiConstraint[]]::new(0) }
         else { $this.Constraints = $constraints }
-        $this.Margin = [PstuiMargin]::new(0, 0)
-        $this.Flex = [PstuiFlex]::Start
-        $this.Spacing = [PstuiSpacing]::new(0)
+        $this.Margin = [PsterminalUiMargin]::new(0, 0)
+        $this.Flex = [PsterminalUiFlex]::Start
+        $this.Spacing = [PsterminalUiSpacing]::new(0)
     }
 
     static [void] ClearCache() {
-        [PstuiLayout]::Cache.Clear()
-        [PstuiLayout]::CacheOrder.Clear()
+        [PsterminalUiLayout]::Cache.Clear()
+        [PsterminalUiLayout]::CacheOrder.Clear()
     }
 
     static [void] SetCacheSize([int]$size) {
-        [PstuiLayout]::MaxCacheSize = [Math]::Max(0, $size)
-        [PstuiLayout]::ClearCache()
+        [PsterminalUiLayout]::MaxCacheSize = [Math]::Max(0, $size)
+        [PsterminalUiLayout]::ClearCache()
     }
 
-    static [PstuiLayout] Vertical([PstuiConstraint[]]$constraints) {
-        return [PstuiLayout]::new([PstuiDirection]::Vertical, $constraints)
+    static [PsterminalUiLayout] Vertical([PsterminalUiConstraint[]]$constraints) {
+        return [PsterminalUiLayout]::new([PsterminalUiDirection]::Vertical, $constraints)
     }
 
-    static [PstuiLayout] Horizontal([PstuiConstraint[]]$constraints) {
-        return [PstuiLayout]::new([PstuiDirection]::Horizontal, $constraints)
+    static [PsterminalUiLayout] Horizontal([PsterminalUiConstraint[]]$constraints) {
+        return [PsterminalUiLayout]::new([PsterminalUiDirection]::Horizontal, $constraints)
     }
 
-    [PstuiLayout] WithMargin([int]$horizontal, [int]$vertical) {
-        $this.Margin = [PstuiMargin]::new($horizontal, $vertical)
+    [PsterminalUiLayout] WithMargin([int]$horizontal, [int]$vertical) {
+        $this.Margin = [PsterminalUiMargin]::new($horizontal, $vertical)
         return $this
     }
 
-    [PstuiLayout] WithFlex([PstuiFlex]$flex) {
+    [PsterminalUiLayout] WithFlex([PsterminalUiFlex]$flex) {
         $this.Flex = $flex
         return $this
     }
 
-    [PstuiLayout] WithSpacing([int]$spacing) {
-        $this.Spacing = [PstuiSpacing]::new($spacing)
+    [PsterminalUiLayout] WithSpacing([int]$spacing) {
+        $this.Spacing = [PsterminalUiSpacing]::new($spacing)
         return $this
     }
 
-    hidden [string] BuildCacheKey([PstuiRect]$area) {
+    hidden [string] BuildCacheKey([PsterminalUiRect]$area) {
         $sb = [System.Text.StringBuilder]::new(64)
         $null = $sb.Append($area.X).Append(',').Append($area.Y).Append(',').Append($area.Width).Append(',').Append($area.Height)
         $null = $sb.Append('|').Append([int]$this.Direction).Append('|').Append([int]$this.Flex)
@@ -83,29 +83,29 @@ class PstuiLayout {
         return $sb.ToString()
     }
 
-    [PstuiRect[]] Split([PstuiRect]$area) {
+    [PsterminalUiRect[]] Split([PsterminalUiRect]$area) {
         return $this.SplitWithSpacers($area).Areas
     }
 
-    [PstuiRect[]] Spacers([PstuiRect]$area) {
+    [PsterminalUiRect[]] Spacers([PsterminalUiRect]$area) {
         return $this.SplitWithSpacers($area).Spacers
     }
 
-    [PstuiLayoutSolution] SplitWithSpacers([PstuiRect]$area) {
-        if ($null -eq $area) { $area = [PstuiRect]::Zero() }
-        if ([PstuiLayout]::MaxCacheSize -gt 0) {
+    [PsterminalUiLayoutSolution] SplitWithSpacers([PsterminalUiRect]$area) {
+        if ($null -eq $area) { $area = [PsterminalUiRect]::Zero() }
+        if ([PsterminalUiLayout]::MaxCacheSize -gt 0) {
             $key = $this.BuildCacheKey($area)
             $cached = $null
-            if ([PstuiLayout]::Cache.TryGetValue($key, [ref]$cached)) {
+            if ([PsterminalUiLayout]::Cache.TryGetValue($key, [ref]$cached)) {
                 return $cached
             }
             $solution = $this.Solve($area)
-            if ([PstuiLayout]::CacheOrder.Count -ge [PstuiLayout]::MaxCacheSize) {
-                $oldest = [PstuiLayout]::CacheOrder.Dequeue()
-                $null = [PstuiLayout]::Cache.Remove($oldest)
+            if ([PsterminalUiLayout]::CacheOrder.Count -ge [PsterminalUiLayout]::MaxCacheSize) {
+                $oldest = [PsterminalUiLayout]::CacheOrder.Dequeue()
+                $null = [PsterminalUiLayout]::Cache.Remove($oldest)
             }
-            [PstuiLayout]::Cache[$key] = $solution
-            [PstuiLayout]::CacheOrder.Enqueue($key)
+            [PsterminalUiLayout]::Cache[$key] = $solution
+            [PsterminalUiLayout]::CacheOrder.Enqueue($key)
             return $solution
         }
         return $this.Solve($area)
@@ -148,20 +148,20 @@ class PstuiLayout {
         return $result
     }
 
-    hidden [PstuiLayoutSolution] Solve([PstuiRect]$area) {
+    hidden [PsterminalUiLayoutSolution] Solve([PsterminalUiRect]$area) {
         $inner = $area.Inner($this.Margin)
         $n = $this.Constraints.Length
         if ($n -eq 0) {
-            $emptySpacer = if ($this.Direction -eq [PstuiDirection]::Horizontal) {
-                [PstuiRect]::new($inner.X, $inner.Y, $inner.Width, $inner.Height)
+            $emptySpacer = if ($this.Direction -eq [PsterminalUiDirection]::Horizontal) {
+                [PsterminalUiRect]::new($inner.X, $inner.Y, $inner.Width, $inner.Height)
             }
             else {
-                [PstuiRect]::new($inner.X, $inner.Y, $inner.Width, $inner.Height)
+                [PsterminalUiRect]::new($inner.X, $inner.Y, $inner.Width, $inner.Height)
             }
-            return [PstuiLayoutSolution]::new(@(), @($emptySpacer))
+            return [PsterminalUiLayoutSolution]::new(@(), @($emptySpacer))
         }
 
-        $isHoriz = ($this.Direction -eq [PstuiDirection]::Horizontal)
+        $isHoriz = ($this.Direction -eq [PsterminalUiDirection]::Horizontal)
         $axisStart = if ($isHoriz) { $inner.X } else { $inner.Y }
         $axisSize = if ($isHoriz) { $inner.Width } else { $inner.Height }
         $crossStart = if ($isHoriz) { $inner.Y } else { $inner.X }
@@ -209,17 +209,17 @@ class PstuiLayout {
             $segMaxs[$i] = [int]::MaxValue
             $c = $this.Constraints[$i]
             switch ($c.Kind) {
-                ([PstuiConstraintKind]::Min) {
+                ([PsterminalUiConstraintKind]::Min) {
                     $segMins[$i] = $c.Value
-                    if ($this.Flex -ne [PstuiFlex]::Legacy) {
+                    if ($this.Flex -ne [PsterminalUiFlex]::Legacy) {
                         $isGrowable[$i] = $true
                         $growWeights[$i] = 1.0
                     }
                 }
-                ([PstuiConstraintKind]::Max) {
+                ([PsterminalUiConstraintKind]::Max) {
                     $segMaxs[$i] = $c.Value
                 }
-                ([PstuiConstraintKind]::Fill) {
+                ([PsterminalUiConstraintKind]::Fill) {
                     $isGrowable[$i] = $true
                     $growWeights[$i] = [Math]::Max(1e-6, [double]$c.Value)
                 }
@@ -231,7 +231,7 @@ class PstuiLayout {
         # Tier 1: Min constraints (highest priority)
         $minTargets = [double[]]::new($n)
         for ($i = 0; $i -lt $n; $i++) { $minTargets[$i] = [double]$segMins[$i] }
-        $minAlloc = [PstuiLayout]::AllocateIntegerProportionally($minTargets, $remaining)
+        $minAlloc = [PsterminalUiLayout]::AllocateIntegerProportionally($minTargets, $remaining)
         for ($i = 0; $i -lt $n; $i++) {
             $segSizes[$i] += $minAlloc[$i]
             $remaining -= $minAlloc[$i]
@@ -240,11 +240,11 @@ class PstuiLayout {
         # Tier 2: Max constraints (prefer up to Max(m) when space allows; priority 2 after Min)
         $maxTargets = [double[]]::new($n)
         for ($i = 0; $i -lt $n; $i++) {
-            if ($this.Constraints[$i].Kind -eq [PstuiConstraintKind]::Max) {
+            if ($this.Constraints[$i].Kind -eq [PsterminalUiConstraintKind]::Max) {
                 $maxTargets[$i] = [double][Math]::Max(0, $this.Constraints[$i].Value - $segSizes[$i])
             }
         }
-        $maxAlloc = [PstuiLayout]::AllocateIntegerProportionally($maxTargets, $remaining)
+        $maxAlloc = [PsterminalUiLayout]::AllocateIntegerProportionally($maxTargets, $remaining)
         for ($i = 0; $i -lt $n; $i++) {
             $segSizes[$i] += $maxAlloc[$i]
             $remaining -= $maxAlloc[$i]
@@ -253,11 +253,11 @@ class PstuiLayout {
         # Tier 3: Length constraints
         $lenTargets = [double[]]::new($n)
         for ($i = 0; $i -lt $n; $i++) {
-            if ($this.Constraints[$i].Kind -eq [PstuiConstraintKind]::Length) {
+            if ($this.Constraints[$i].Kind -eq [PsterminalUiConstraintKind]::Length) {
                 $lenTargets[$i] = [double][Math]::Max(0, $this.Constraints[$i].Value - $segSizes[$i])
             }
         }
-        $lenAlloc = [PstuiLayout]::AllocateIntegerProportionally($lenTargets, $remaining)
+        $lenAlloc = [PsterminalUiLayout]::AllocateIntegerProportionally($lenTargets, $remaining)
         for ($i = 0; $i -lt $n; $i++) {
             $segSizes[$i] += $lenAlloc[$i]
             $remaining -= $lenAlloc[$i]
@@ -266,12 +266,12 @@ class PstuiLayout {
         # Tier 4: Percentage constraints
         $pctTargets = [double[]]::new($n)
         for ($i = 0; $i -lt $n; $i++) {
-            if ($this.Constraints[$i].Kind -eq [PstuiConstraintKind]::Percentage) {
+            if ($this.Constraints[$i].Kind -eq [PsterminalUiConstraintKind]::Percentage) {
                 $desired = ($proportionBase * [Math]::Min(100, $this.Constraints[$i].Value)) / 100.0
                 $pctTargets[$i] = [Math]::Max(0.0, $desired - $segSizes[$i])
             }
         }
-        $pctAlloc = [PstuiLayout]::AllocateIntegerProportionally($pctTargets, $remaining)
+        $pctAlloc = [PsterminalUiLayout]::AllocateIntegerProportionally($pctTargets, $remaining)
         for ($i = 0; $i -lt $n; $i++) {
             $segSizes[$i] += $pctAlloc[$i]
             $remaining -= $pctAlloc[$i]
@@ -281,12 +281,12 @@ class PstuiLayout {
         $ratioTargets = [double[]]::new($n)
         for ($i = 0; $i -lt $n; $i++) {
             $c = $this.Constraints[$i]
-            if ($c.Kind -eq [PstuiConstraintKind]::Ratio) {
+            if ($c.Kind -eq [PsterminalUiConstraintKind]::Ratio) {
                 $desired = ($proportionBase * [double]$c.Numerator) / [double][Math]::Max(1, $c.Denominator)
                 $ratioTargets[$i] = [Math]::Max(0.0, $desired - $segSizes[$i])
             }
         }
-        $ratioAlloc = [PstuiLayout]::AllocateIntegerProportionally($ratioTargets, $remaining)
+        $ratioAlloc = [PsterminalUiLayout]::AllocateIntegerProportionally($ratioTargets, $remaining)
         for ($i = 0; $i -lt $n; $i++) {
             $segSizes[$i] += $ratioAlloc[$i]
             $remaining -= $ratioAlloc[$i]
@@ -310,7 +310,7 @@ class PstuiLayout {
                         $fillTargets[$i] = ($remaining * $growWeights[$i]) / $weightSum
                     }
                 }
-                $fillAlloc = [PstuiLayout]::AllocateIntegerProportionally($fillTargets, $remaining)
+                $fillAlloc = [PsterminalUiLayout]::AllocateIntegerProportionally($fillTargets, $remaining)
                 for ($i = 0; $i -lt $n; $i++) {
                     $segSizes[$i] += $fillAlloc[$i]
                     $remaining -= $fillAlloc[$i]
@@ -321,18 +321,18 @@ class PstuiLayout {
         # Distribute any leftover excess according to Flex
         if ($remaining -gt 0) {
             switch ($this.Flex) {
-                ([PstuiFlex]::Legacy) {
+                ([PsterminalUiFlex]::Legacy) {
                     # Stretch the lowest-priority constraint, preferring the last occurrence
                     $bestIdx = $n - 1
                     $bestPriority = -1
                     for ($i = 0; $i -lt $n; $i++) {
                         $p = switch ($this.Constraints[$i].Kind) {
-                            ([PstuiConstraintKind]::Min) { 1 }
-                            ([PstuiConstraintKind]::Max) { 2 }
-                            ([PstuiConstraintKind]::Length) { 3 }
-                            ([PstuiConstraintKind]::Percentage) { 4 }
-                            ([PstuiConstraintKind]::Ratio) { 5 }
-                            ([PstuiConstraintKind]::Fill) { 6 }
+                            ([PsterminalUiConstraintKind]::Min) { 1 }
+                            ([PsterminalUiConstraintKind]::Max) { 2 }
+                            ([PsterminalUiConstraintKind]::Length) { 3 }
+                            ([PsterminalUiConstraintKind]::Percentage) { 4 }
+                            ([PsterminalUiConstraintKind]::Ratio) { 5 }
+                            ([PsterminalUiConstraintKind]::Fill) { 6 }
                         }
                         if ($p -ge $bestPriority) {
                             $bestPriority = $p
@@ -342,19 +342,19 @@ class PstuiLayout {
                     $segSizes[$bestIdx] += $remaining
                     $remaining = 0
                 }
-                ([PstuiFlex]::Start) {
+                ([PsterminalUiFlex]::Start) {
                     $spacerSizes[$spacerCount - 1] += $remaining
                 }
-                ([PstuiFlex]::End) {
+                ([PsterminalUiFlex]::End) {
                     $spacerSizes[0] += $remaining
                 }
-                ([PstuiFlex]::Center) {
+                ([PsterminalUiFlex]::Center) {
                     $left = [int][Math]::Floor($remaining / 2.0)
                     $right = $remaining - $left
                     $spacerSizes[0] += $left
                     $spacerSizes[$spacerCount - 1] += $right
                 }
-                ([PstuiFlex]::SpaceBetween) {
+                ([PsterminalUiFlex]::SpaceBetween) {
                     if ($n -eq 1) {
                         $spacerSizes[1] += $remaining
                     }
@@ -367,14 +367,14 @@ class PstuiLayout {
                         }
                     }
                 }
-                ([PstuiFlex]::SpaceEvenly) {
+                ([PsterminalUiFlex]::SpaceEvenly) {
                     $per = [int][Math]::Floor($remaining / [double]$spacerCount)
                     $rem = $remaining % $spacerCount
                     for ($s = 0; $s -lt $spacerCount; $s++) {
                         $spacerSizes[$s] += $per + $(if ($s -lt $rem) { 1 } else { 0 })
                     }
                 }
-                ([PstuiFlex]::SpaceAround) {
+                ([PsterminalUiFlex]::SpaceAround) {
                     if ($n -eq 1) {
                         $left = [int][Math]::Floor($remaining / 2.0)
                         $spacerSizes[0] += $left
@@ -390,7 +390,7 @@ class PstuiLayout {
                         for ($s = 0; $s -lt $spacerCount; $s++) {
                             $wTargets[$s] = ($remaining * $weights[$s]) / $totalW
                         }
-                        $extra = [PstuiLayout]::AllocateIntegerProportionally($wTargets, $remaining)
+                        $extra = [PsterminalUiLayout]::AllocateIntegerProportionally($wTargets, $remaining)
                         for ($s = 0; $s -lt $spacerCount; $s++) {
                             $spacerSizes[$s] += $extra[$s]
                         }
@@ -399,28 +399,28 @@ class PstuiLayout {
             }
         }
 
-        # Convert segment and spacer sizes into concrete PstuiRect objects
-        $areaRects = [PstuiRect[]]::new($n)
-        $spacerRects = [PstuiRect[]]::new($spacerCount)
+        # Convert segment and spacer sizes into concrete PsterminalUiRect objects
+        $areaRects = [PsterminalUiRect[]]::new($n)
+        $spacerRects = [PsterminalUiRect[]]::new($spacerCount)
         $cursor = $axisStart
 
         for ($i = 0; $i -lt $n; $i++) {
             $spLen = $spacerSizes[$i]
             if ($spLen -ge 0) {
                 $spacerRects[$i] = if ($isHoriz) {
-                    [PstuiRect]::new($cursor, $crossStart, $spLen, $crossSize)
+                    [PsterminalUiRect]::new($cursor, $crossStart, $spLen, $crossSize)
                 }
                 else {
-                    [PstuiRect]::new($crossStart, $cursor, $crossSize, $spLen)
+                    [PsterminalUiRect]::new($crossStart, $cursor, $crossSize, $spLen)
                 }
             }
             else {
                 # Overlap spacer has zero-extent marker at clamped position
                 $spacerRects[$i] = if ($isHoriz) {
-                    [PstuiRect]::new([Math]::Max($axisStart, $cursor + $spLen), $crossStart, 0, $crossSize)
+                    [PsterminalUiRect]::new([Math]::Max($axisStart, $cursor + $spLen), $crossStart, 0, $crossSize)
                 }
                 else {
-                    [PstuiRect]::new($crossStart, [Math]::Max($axisStart, $cursor + $spLen), $crossSize, 0)
+                    [PsterminalUiRect]::new($crossStart, [Math]::Max($axisStart, $cursor + $spLen), $crossSize, 0)
                 }
             }
             $cursor += $spLen
@@ -428,23 +428,23 @@ class PstuiLayout {
 
             $segLen = [Math]::Max(0, $segSizes[$i])
             $areaRects[$i] = if ($isHoriz) {
-                [PstuiRect]::new($cursor, $crossStart, $segLen, $crossSize)
+                [PsterminalUiRect]::new($cursor, $crossStart, $segLen, $crossSize)
             }
             else {
-                [PstuiRect]::new($crossStart, $cursor, $crossSize, $segLen)
+                [PsterminalUiRect]::new($crossStart, $cursor, $crossSize, $segLen)
             }
             $cursor += $segLen
         }
 
         $lastSp = [Math]::Max(0, $spacerSizes[$spacerCount - 1])
         $spacerRects[$spacerCount - 1] = if ($isHoriz) {
-            [PstuiRect]::new($cursor, $crossStart, $lastSp, $crossSize)
+            [PsterminalUiRect]::new($cursor, $crossStart, $lastSp, $crossSize)
         }
         else {
-            [PstuiRect]::new($crossStart, $cursor, $crossSize, $lastSp)
+            [PsterminalUiRect]::new($crossStart, $cursor, $crossSize, $lastSp)
         }
 
-        return [PstuiLayoutSolution]::new($areaRects, $spacerRects)
+        return [PsterminalUiLayoutSolution]::new($areaRects, $spacerRects)
     }
 }
 

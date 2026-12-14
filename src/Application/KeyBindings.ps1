@@ -1,13 +1,13 @@
 # Declarative keyboard binding registry
 
-class PstuiKeyBinding {
-    [PstuiKey]$Key
+class PsterminalUiKeyBinding {
+    [PsterminalUiKey]$Key
     [string]$Character
-    [PstuiKeyModifiers]$Modifiers
+    [PsterminalUiKeyModifiers]$Modifiers
     [string]$Description
     [scriptblock]$Action
 
-    PstuiKeyBinding([PstuiKey]$key, [string]$char, [PstuiKeyModifiers]$modifiers, [string]$description, [scriptblock]$action) {
+    PsterminalUiKeyBinding([PsterminalUiKey]$key, [string]$char, [PsterminalUiKeyModifiers]$modifiers, [string]$description, [scriptblock]$action) {
         $this.Key = $key
         $this.Character = if ($null -eq $char) { '' } else { $char }
         $this.Modifiers = $modifiers
@@ -15,29 +15,29 @@ class PstuiKeyBinding {
         $this.Action = $action
     }
 
-    [bool] Matches([PstuiKeyEvent]$ev) {
+    [bool] Matches([PsterminalUiKeyEvent]$ev) {
         if ($null -eq $ev) { return $false }
         if ($this.Key -ne $ev.Key -or $this.Modifiers -ne $ev.Modifiers) { return $false }
-        if ($this.Key -eq [PstuiKey]::Character) {
+        if ($this.Key -eq [PsterminalUiKey]::Character) {
             return $this.Character -ceq $ev.Character
         }
         return $true
     }
 }
 
-class PstuiKeyMap {
-    [System.Collections.Generic.List[PstuiKeyBinding]]$Bindings
+class PsterminalUiKeyMap {
+    [System.Collections.Generic.List[PsterminalUiKeyBinding]]$Bindings
 
-    PstuiKeyMap() {
-        $this.Bindings = [System.Collections.Generic.List[PstuiKeyBinding]]::new()
+    PsterminalUiKeyMap() {
+        $this.Bindings = [System.Collections.Generic.List[PsterminalUiKeyBinding]]::new()
     }
 
     [void] Bind([string]$shortcut, [string]$description, [scriptblock]$action) {
-        $parsed = [PstuiKeyMap]::ParseShortcut($shortcut)
-        $this.Bindings.Add([PstuiKeyBinding]::new($parsed.Key, $parsed.Char, $parsed.Modifiers, $description, $action))
+        $parsed = [PsterminalUiKeyMap]::ParseShortcut($shortcut)
+        $this.Bindings.Add([PsterminalUiKeyBinding]::new($parsed.Key, $parsed.Char, $parsed.Modifiers, $description, $action))
     }
 
-    [bool] Dispatch([PstuiKeyEvent]$keyEvent, [object]$state, [object]$app) {
+    [bool] Dispatch([PsterminalUiKeyEvent]$keyEvent, [object]$state, [object]$app) {
         foreach ($b in $this.Bindings) {
             if ($b.Matches($keyEvent)) {
                 if ($null -ne $b.Action) {
@@ -54,52 +54,52 @@ class PstuiKeyMap {
             throw [System.ArgumentException]::new('Shortcut cannot be empty.')
         }
         $parts = $shortcut.Split('+')
-        $mods = [int][PstuiKeyModifiers]::None
+        $mods = [int][PsterminalUiKeyModifiers]::None
         $keyPart = $parts[$parts.Length - 1].Trim()
         for ($i = 0; $i -lt $parts.Length - 1; $i++) {
             switch ($parts[$i].Trim().ToLowerInvariant()) {
-                'ctrl' { $mods = $mods -bor [int][PstuiKeyModifiers]::Control }
-                'control' { $mods = $mods -bor [int][PstuiKeyModifiers]::Control }
-                'alt' { $mods = $mods -bor [int][PstuiKeyModifiers]::Alt }
-                'shift' { $mods = $mods -bor [int][PstuiKeyModifiers]::Shift }
+                'ctrl' { $mods = $mods -bor [int][PsterminalUiKeyModifiers]::Control }
+                'control' { $mods = $mods -bor [int][PsterminalUiKeyModifiers]::Control }
+                'alt' { $mods = $mods -bor [int][PsterminalUiKeyModifiers]::Alt }
+                'shift' { $mods = $mods -bor [int][PsterminalUiKeyModifiers]::Shift }
             }
         }
 
-        $key = [PstuiKey]::None
+        $key = [PsterminalUiKey]::None
         $ch = ''
         if ($keyPart.Length -eq 1 -and $keyPart -ne ' ') {
-            $key = [PstuiKey]::Character
+            $key = [PsterminalUiKey]::Character
             $ch = $keyPart
-            if (($mods -band [int][PstuiKeyModifiers]::Control) -ne 0) {
+            if (($mods -band [int][PsterminalUiKeyModifiers]::Control) -ne 0) {
                 $ch = $ch.ToLowerInvariant()
             }
         }
         else {
             switch ($keyPart.ToLowerInvariant()) {
-                'enter' { $key = [PstuiKey]::Enter }
-                'esc' { $key = [PstuiKey]::Escape }
-                'escape' { $key = [PstuiKey]::Escape }
-                'backspace' { $key = [PstuiKey]::Backspace }
-                'tab' { $key = [PstuiKey]::Tab }
-                'backtab' { $key = [PstuiKey]::BackTab; $mods = $mods -bor [int][PstuiKeyModifiers]::Shift }
-                'space' { $key = [PstuiKey]::Space; $ch = ' ' }
-                'delete' { $key = [PstuiKey]::Delete }
-                'del' { $key = [PstuiKey]::Delete }
-                'insert' { $key = [PstuiKey]::Insert }
-                'ins' { $key = [PstuiKey]::Insert }
-                'home' { $key = [PstuiKey]::Home }
-                'end' { $key = [PstuiKey]::End }
-                'pageup' { $key = [PstuiKey]::PageUp }
-                'pgup' { $key = [PstuiKey]::PageUp }
-                'pagedown' { $key = [PstuiKey]::PageDown }
-                'pgdn' { $key = [PstuiKey]::PageDown }
-                'up' { $key = [PstuiKey]::Up }
-                'down' { $key = [PstuiKey]::Down }
-                'left' { $key = [PstuiKey]::Left }
-                'right' { $key = [PstuiKey]::Right }
+                'enter' { $key = [PsterminalUiKey]::Enter }
+                'esc' { $key = [PsterminalUiKey]::Escape }
+                'escape' { $key = [PsterminalUiKey]::Escape }
+                'backspace' { $key = [PsterminalUiKey]::Backspace }
+                'tab' { $key = [PsterminalUiKey]::Tab }
+                'backtab' { $key = [PsterminalUiKey]::BackTab; $mods = $mods -bor [int][PsterminalUiKeyModifiers]::Shift }
+                'space' { $key = [PsterminalUiKey]::Space; $ch = ' ' }
+                'delete' { $key = [PsterminalUiKey]::Delete }
+                'del' { $key = [PsterminalUiKey]::Delete }
+                'insert' { $key = [PsterminalUiKey]::Insert }
+                'ins' { $key = [PsterminalUiKey]::Insert }
+                'home' { $key = [PsterminalUiKey]::Home }
+                'end' { $key = [PsterminalUiKey]::End }
+                'pageup' { $key = [PsterminalUiKey]::PageUp }
+                'pgup' { $key = [PsterminalUiKey]::PageUp }
+                'pagedown' { $key = [PsterminalUiKey]::PageDown }
+                'pgdn' { $key = [PsterminalUiKey]::PageDown }
+                'up' { $key = [PsterminalUiKey]::Up }
+                'down' { $key = [PsterminalUiKey]::Down }
+                'left' { $key = [PsterminalUiKey]::Left }
+                'right' { $key = [PsterminalUiKey]::Right }
                 default {
-                    $parsedEnum = [PstuiKey]::None
-                    if ([System.Enum]::TryParse([PstuiKey], $keyPart, $true, [ref]$parsedEnum)) {
+                    $parsedEnum = [PsterminalUiKey]::None
+                    if ([System.Enum]::TryParse([PsterminalUiKey], $keyPart, $true, [ref]$parsedEnum)) {
                         $key = $parsedEnum
                     }
                     else {
@@ -111,7 +111,7 @@ class PstuiKeyMap {
         return @{
             Key       = $key
             Char      = $ch
-            Modifiers = [PstuiKeyModifiers]$mods
+            Modifiers = [PsterminalUiKeyModifiers]$mods
         }
     }
 }

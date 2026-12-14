@@ -1,11 +1,11 @@
 # Internal diagnostics ring buffer and structured error helpers
 
-$script:PSTUIDiagnosticQueue = [System.Collections.Generic.Queue[PSCustomObject]]::new()
-$script:PSTUIDiagnosticMaxEntries = 512
-$script:PSTUIDiagnosticMinLevel = [PstuiDiagnosticLevel]::Info
-$script:PSTUIDiagnosticLock = [object]::new()
+$script:PSTerminalUIDiagnosticQueue = [System.Collections.Generic.Queue[PSCustomObject]]::new()
+$script:PSTerminalUIDiagnosticMaxEntries = 512
+$script:PSTerminalUIDiagnosticMinLevel = [PsterminalUiDiagnosticLevel]::Info
+$script:PSTerminalUIDiagnosticLock = [object]::new()
 
-function Write-PSTUIDiagnosticInternal {
+function Write-PSTerminalUIDiagnosticInternal {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)]
@@ -17,18 +17,18 @@ function Write-PSTUIDiagnosticInternal {
         [string]$Message,
 
         [Parameter()]
-        [PstuiDiagnosticLevel]$Level = [PstuiDiagnosticLevel]::Info,
+        [PsterminalUiDiagnosticLevel]$Level = [PsterminalUiDiagnosticLevel]::Info,
 
         [Parameter()]
         [hashtable]$Data
     )
 
-    if ($Level -lt $script:PSTUIDiagnosticMinLevel) {
+    if ($Level -lt $script:PSTerminalUIDiagnosticMinLevel) {
         return
     }
 
     $entry = [PSCustomObject]@{
-        PSTypeName = 'PSTUI.DiagnosticEntry'
+        PSTypeName = 'PSTerminalUI.DiagnosticEntry'
         Timestamp  = [System.DateTimeOffset]::UtcNow
         Level      = $Level
         Category   = $Category
@@ -36,19 +36,19 @@ function Write-PSTUIDiagnosticInternal {
         Data       = if ($null -ne $Data) { $Data.Clone() } else { @{} }
     }
 
-    [System.Threading.Monitor]::Enter($script:PSTUIDiagnosticLock)
+    [System.Threading.Monitor]::Enter($script:PSTerminalUIDiagnosticLock)
     try {
-        while ($script:PSTUIDiagnosticQueue.Count -ge $script:PSTUIDiagnosticMaxEntries) {
-            $null = $script:PSTUIDiagnosticQueue.Dequeue()
+        while ($script:PSTerminalUIDiagnosticQueue.Count -ge $script:PSTerminalUIDiagnosticMaxEntries) {
+            $null = $script:PSTerminalUIDiagnosticQueue.Dequeue()
         }
-        $script:PSTUIDiagnosticQueue.Enqueue($entry)
+        $script:PSTerminalUIDiagnosticQueue.Enqueue($entry)
     }
     finally {
-        [System.Threading.Monitor]::Exit($script:PSTUIDiagnosticLock)
+        [System.Threading.Monitor]::Exit($script:PSTerminalUIDiagnosticLock)
     }
 }
 
-function New-PSTUIErrorRecord {
+function New-PSTerminalUIErrorRecord {
     [CmdletBinding()]
     [OutputType([System.Management.Automation.ErrorRecord])]
     param(
@@ -58,7 +58,7 @@ function New-PSTUIErrorRecord {
 
         [Parameter()]
         [ValidateNotNullOrEmpty()]
-        [string]$ErrorId = 'PSTUI.RuntimeError',
+        [string]$ErrorId = 'PSTerminalUI.RuntimeError',
 
         [Parameter()]
         [System.Management.Automation.ErrorCategory]$Category = [System.Management.Automation.ErrorCategory]::InvalidOperation,

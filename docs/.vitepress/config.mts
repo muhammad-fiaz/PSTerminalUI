@@ -2,11 +2,11 @@ import { defineConfig } from "vitepress";
 import llmstxt from "vitepress-plugin-llms";
 
 // Site configuration
-export const SITE_URL = "https://muhammad-fiaz.github.io/PSTUI";
-export const SITE_NAME = "PSTUI";
+export const SITE_URL = "https://muhammad-fiaz.github.io/PSTerminalUI";
+export const SITE_NAME = "PSTerminalUI";
 export const SITE_TAGLINE = "Build beautiful, interactive terminal applications with PowerShell.";
 export const SITE_DESCRIPTION =
-  "PSTUI is a modern, modular PowerShell framework for building interactive terminal applications with reusable widgets, responsive layouts, customizable styling, event handling, state management, and efficient terminal rendering.";
+  "PSTerminalUI is a modern, modular PowerShell framework for building interactive terminal applications with reusable widgets, responsive layouts, customizable styling, event handling, state management, and efficient terminal rendering.";
 
 // Centralized analytics & integration IDs (single-load configuration)
 export const GA_ID = "G-6BVYCRK57P";
@@ -21,7 +21,7 @@ export default defineConfig({
   title: SITE_NAME,
   titleTemplate: `:title | ${SITE_NAME}`,
   description: SITE_DESCRIPTION,
-  base: "/PSTUI/",
+  base: "/PSTerminalUI/",
   lang: "en-US",
   lastUpdated: true,
   cleanUrls: false,
@@ -56,8 +56,8 @@ export default defineConfig({
     ["meta", { name: "twitter:creator", content: "@muhammadfiaz_" }],
 
     // Icons & Manifest
-    ["link", { rel: "icon", type: "image/svg+xml", href: "/PSTUI/logo.svg" }],
-    ["link", { rel: "manifest", href: "/PSTUI/site.webmanifest" }],
+    ["link", { rel: "icon", type: "image/svg+xml", href: "/PSTerminalUI/logo.svg" }],
+    ["link", { rel: "manifest", href: "/PSTerminalUI/site.webmanifest" }],
     ["meta", { name: "theme-color", content: "#0EA5E9" }],
 
     // Google Consent Mode defaults + Google Analytics (loaded once globally)
@@ -224,7 +224,7 @@ gtag('config', '${GA_ID}');`,
           price: "0",
           priceCurrency: "USD",
         },
-        downloadUrl: "https://github.com/muhammad-fiaz/PSTUI",
+        downloadUrl: "https://github.com/muhammad-fiaz/PSTerminalUI",
         softwareVersion: "0.1.0",
         license: "https://opensource.org/licenses/MIT",
       });
@@ -286,7 +286,7 @@ gtag('config', '${GA_ID}');`,
         items: [
           { text: "Contributing", link: "/guide/contributing" },
           { text: "License (MIT)", link: "/guide/license" },
-          { text: "GitHub Repository", link: "https://github.com/muhammad-fiaz/PSTUI" },
+          { text: "GitHub Repository", link: "https://github.com/muhammad-fiaz/PSTerminalUI" },
           { text: "Sponsor on GitHub", link: "https://github.com/sponsors/muhammad-fiaz" },
         ],
       },
@@ -391,7 +391,7 @@ gtag('config', '${GA_ID}');`,
     },
 
     socialLinks: [
-      { icon: "github", link: "https://github.com/muhammad-fiaz/PSTUI" },
+      { icon: "github", link: "https://github.com/muhammad-fiaz/PSTerminalUI" },
     ],
 
     footer: {
@@ -404,7 +404,7 @@ gtag('config', '${GA_ID}');`,
     },
 
     editLink: {
-      pattern: "https://github.com/muhammad-fiaz/PSTUI/edit/main/docs/:path",
+      pattern: "https://github.com/muhammad-fiaz/PSTerminalUI/edit/main/docs/:path",
       text: "Edit this page on GitHub",
     },
 

@@ -1,11 +1,11 @@
 <#
 .SYNOPSIS
-    Real interactive Filesystem Browser using PSTUI List, Layout, and Paragraph preview.
+    Real interactive Filesystem Browser using PSTerminalUI List, Layout, and Paragraph preview.
 .DESCRIPTION
     Lists directories and files from the current repository (or -StartPath), supports Up/Down
     navigation, Enter to drill into folders or jump to '..' parent, and safe file inspection.
 .NOTES
-    Documentation: https://muhammad-fiaz.github.io/PSTUI/examples/
+    Documentation: https://muhammad-fiaz.github.io/PSTerminalUI/examples/
 #>
 [CmdletBinding()]
 param(
@@ -14,10 +14,10 @@ param(
     [string]$StartPath = ''
 )
 $repoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-if (-not (Get-Module 'PSTUI')) { Import-Module (Join-Path $repoRoot 'PSTUI.psd1') -ErrorAction Stop }
+if (-not (Get-Module 'PSTerminalUI')) { Import-Module (Join-Path $repoRoot 'PSTerminalUI.psd1') -ErrorAction Stop }
 $initDir = if (-not [string]::IsNullOrWhiteSpace($StartPath) -and (Test-Path -LiteralPath $StartPath -PathType Container)) { $StartPath } else { $repoRoot }
 
-$list = New-PSTUIList -Items @() -Focused -HighlightSymbol '> ' -Block (New-PSTUIBlock -Title 'Files')
+$list = New-PSTerminalUIList -Items @() -Focused -HighlightSymbol '> ' -Block (New-PSTerminalUIBlock -Title 'Files')
 $state = @{
     CurrentDir = $initDir
     Entries    = [System.Collections.Generic.List[object]]::new()
@@ -33,7 +33,7 @@ $loadDirectory = {
     $parent = Split-Path -Path $dirPath -Parent
     if (-not [string]::IsNullOrEmpty($parent)) {
         $st.Entries.Add([PSCustomObject]@{ Name = '..'; IsDir = $true; FullName = $parent; Length = 0; LastWriteTime = $null })
-        $st.List.Items.Add([PstuiListItem]::new('[DIR]  ..'))
+        $st.List.Items.Add([PsterminalUiListItem]::new('[DIR]  ..'))
     }
     try {
         $children = Get-ChildItem -LiteralPath $dirPath -Force -ErrorAction Stop | Sort-Object @{ Expression = { -not $_.PSIsContainer } }, Name
@@ -41,7 +41,7 @@ $loadDirectory = {
             if ($ch.Name -in @('node_modules', '.git')) { continue }
             $st.Entries.Add([PSCustomObject]@{ Name = $ch.Name; IsDir = $ch.PSIsContainer; FullName = $ch.FullName; Length = $(if ($ch.PSIsContainer) { 0 } else { $ch.Length }); LastWriteTime = $ch.LastWriteTime })
             $prefix = if ($ch.PSIsContainer) { '[DIR]  ' } else { '       ' }
-            $st.List.Items.Add([PstuiListItem]::new("$prefix$($ch.Name)"))
+            $st.List.Items.Add([PsterminalUiListItem]::new("$prefix$($ch.Name)"))
         }
     }
     catch {
@@ -77,11 +77,11 @@ $updatePreview = {
 & $loadDirectory $state $initDir
 & $updatePreview $state
 
-$app = New-PSTUIApplication -Title 'PSTUI - File Browser' -Backend $Backend -MaxFrames $MaxFrames -State $state -Update {
+$app = New-PSTerminalUIApplication -Title 'PSTerminalUI - File Browser' -Backend $Backend -MaxFrames $MaxFrames -State $state -Update {
     param($s, $e)
-    if ($e -is [PstuiKeyEvent]) {
-        if ($e.Character -eq 'q' -or $e.Key -eq [PstuiKey]::Escape) { return 'Quit' }
-        if ($e.Key -eq [PstuiKey]::Enter -and $null -ne $s.List.State.Selected) {
+    if ($e -is [PsterminalUiKeyEvent]) {
+        if ($e.Character -eq 'q' -or $e.Key -eq [PsterminalUiKey]::Escape) { return 'Quit' }
+        if ($e.Key -eq [PsterminalUiKey]::Enter -and $null -ne $s.List.State.Selected) {
             $entry = $s.Entries[[int]$s.List.State.Selected]
             if ($entry.IsDir) {
                 & $loadDirectory $s $entry.FullName
@@ -93,11 +93,11 @@ $app = New-PSTUIApplication -Title 'PSTUI - File Browser' -Backend $Backend -Max
     }
 } -View {
     param($f, $s)
-    $rows = Split-PSTUILayout -Direction Vertical -Area $f.Area -Constraints @((New-PSTUIConstraint -Fill 1), (New-PSTUIConstraint -Length 1))
-    $cols = Split-PSTUILayout -Direction Horizontal -Spacing 1 -Area $rows[0] -Constraints @((New-PSTUIConstraint -Percentage 42), (New-PSTUIConstraint -Fill 1))
-    $s.List.Block = New-PSTUIBlock -Title (Split-Path $s.CurrentDir -Leaf)
+    $rows = Split-PSTerminalUILayout -Direction Vertical -Area $f.Area -Constraints @((New-PSTerminalUIConstraint -Fill 1), (New-PSTerminalUIConstraint -Length 1))
+    $cols = Split-PSTerminalUILayout -Direction Horizontal -Spacing 1 -Area $rows[0] -Constraints @((New-PSTerminalUIConstraint -Percentage 42), (New-PSTerminalUIConstraint -Fill 1))
+    $s.List.Block = New-PSTerminalUIBlock -Title (Split-Path $s.CurrentDir -Leaf)
     $f.RenderWidget($s.List, $cols[0])
-    $f.RenderWidget((New-PSTUIPanel -Title 'Metadata & Preview' -Child (New-PSTUIParagraph -Text $s.Preview -Wrap)), $cols[1])
-    $f.RenderWidget((New-PSTUIStatus -LeftText $s.CurrentDir -RightText 'Up/Down: Move | Enter: Open | q: Quit'), $rows[1])
+    $f.RenderWidget((New-PSTerminalUIPanel -Title 'Metadata & Preview' -Child (New-PSTerminalUIParagraph -Text $s.Preview -Wrap)), $cols[1])
+    $f.RenderWidget((New-PSTerminalUIStatus -LeftText $s.CurrentDir -RightText 'Up/Down: Move | Enter: Open | q: Quit'), $rows[1])
 }
-Start-PSTUIApplication -Application $app
+Start-PSTerminalUIApplication -Application $app

@@ -15,7 +15,7 @@
 <!-- Describe how these changes were verified across relevant environments: -->
 
 - [ ] Pester test suite (`Invoke-Pester -Path .\tests -Output Detailed`)
-- [ ] Static analysis (`Invoke-ScriptAnalyzer -Path .\PSTUI.psd1, .\PSTUI.psm1, .\src -Recurse -Settings .\PSScriptAnalyzerSettings.psd1`)
+- [ ] Static analysis (`Invoke-ScriptAnalyzer -Path .\PSTerminalUI.psd1, .\PSTerminalUI.psm1, .\src -Recurse -Settings .\PSScriptAnalyzerSettings.psd1`)
 - [ ] Documentation build (`bun run docs:build` inside `docs/`, if applicable)
 - [ ] Example scripts executed or smoke-tested (if applicable)
 - [ ] Manual interactive terminal verification (if applicable)
@@ -32,7 +32,7 @@
 
 - [ ] New or updated public cmdlets include complete comment-based help (`Get-Help <CmdletName> -Full`)
 - [ ] Relevant Markdown guides / API docs under `docs/` and runnable scripts under `examples/` are updated (if applicable)
-- [ ] All code examples use real, exported PSTUI public APIs
+- [ ] All code examples use real, exported PSTerminalUI public APIs
 
 ## Compatibility
 
@@ -46,7 +46,7 @@
 ## Checklist
 
 - [ ] I have read the [contributing guidelines](./CONTRIBUTING.md).
-- [ ] My changes follow PSTUI coding conventions and pass strict-mode requirements.
+- [ ] My changes follow PSTerminalUI coding conventions and pass strict-mode requirements.
 - [ ] I have added or updated tests covering the new behavior or bug fix.
 - [ ] All relevant Pester tests pass.
 - [ ] PSScriptAnalyzer reports no new relevant issues.

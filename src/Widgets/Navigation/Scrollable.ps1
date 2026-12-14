@@ -1,39 +1,39 @@
 # Scrollbar and scrollable Viewport container widgets
 
-class PstuiScrollbar : PstuiWidget {
-    [PstuiScrollbarOrientation]$Orientation
-    [PstuiScrollbarState]$State
+class PsterminalUiScrollbar : PsterminalUiWidget {
+    [PsterminalUiScrollbarOrientation]$Orientation
+    [PsterminalUiScrollbarState]$State
     [string]$ThumbSymbol
     [string]$TrackSymbol
     [string]$BeginSymbol
     [string]$EndSymbol
-    [PstuiStyle]$ThumbStyle
-    [PstuiStyle]$TrackStyle
+    [PsterminalUiStyle]$ThumbStyle
+    [PsterminalUiStyle]$TrackStyle
 
-    PstuiScrollbar([PstuiScrollbarOrientation]$orientation) : base() {
+    PsterminalUiScrollbar([PsterminalUiScrollbarOrientation]$orientation) : base() {
         $this.Orientation = $orientation
-        $this.State = [PstuiScrollbarState]::new()
-        $isVert = ($orientation -eq [PstuiScrollbarOrientation]::VerticalLeft -or $orientation -eq [PstuiScrollbarOrientation]::VerticalRight)
+        $this.State = [PsterminalUiScrollbarState]::new()
+        $isVert = ($orientation -eq [PsterminalUiScrollbarOrientation]::VerticalLeft -or $orientation -eq [PsterminalUiScrollbarOrientation]::VerticalRight)
         $this.ThumbSymbol = '█'
         $this.TrackSymbol = if ($isVert) { '║' } else { '═' }
         $this.BeginSymbol = if ($isVert) { '▲' } else { '◄' }
         $this.EndSymbol = if ($isVert) { '▼' } else { '►' }
-        $this.ThumbStyle = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::Cyan))
-        $this.TrackStyle = [PstuiStyle]::Default().WithFg([PstuiColor]::Named([PstuiColorKind]::DarkGray))
+        $this.ThumbStyle = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::Cyan))
+        $this.TrackStyle = [PsterminalUiStyle]::Default().WithFg([PsterminalUiColor]::Named([PsterminalUiColorKind]::DarkGray))
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         $this.RenderStateful($area, $buffer, $this.State)
     }
 
-    [void] RenderStateful([PstuiRect]$area, [PstuiBuffer]$buffer, [object]$state) {
+    [void] RenderStateful([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer, [object]$state) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
-        $st = if ($state -is [PstuiScrollbarState]) { $state } else { $this.State }
+        $st = if ($state -is [PsterminalUiScrollbarState]) { $state } else { $this.State }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
         if ($clipped.IsEmpty() -or $st.ContentLength -le 0) { return }
 
-        $isVert = ($this.Orientation -eq [PstuiScrollbarOrientation]::VerticalLeft -or $this.Orientation -eq [PstuiScrollbarOrientation]::VerticalRight)
+        $isVert = ($this.Orientation -eq [PsterminalUiScrollbarOrientation]::VerticalLeft -or $this.Orientation -eq [PsterminalUiScrollbarOrientation]::VerticalRight)
         $len = if ($isVert) { $clipped.Height } else { $clipped.Width }
         if ($len -le 0) { return }
 
@@ -49,13 +49,13 @@ class PstuiScrollbar : PstuiWidget {
         $thumbOffset = [int][Math]::Round($posRatio * [Math]::Max(0, $trackLen - $thumbSize))
 
         $putAt = {
-            param([int]$offset, [string]$sym, [PstuiStyle]$s)
+            param([int]$offset, [string]$sym, [PsterminalUiStyle]$s)
             $px = if ($isVert) {
-                if ($this.Orientation -eq [PstuiScrollbarOrientation]::VerticalRight) { $clipped.Right() - 1 } else { $clipped.Left() }
+                if ($this.Orientation -eq [PsterminalUiScrollbarOrientation]::VerticalRight) { $clipped.Right() - 1 } else { $clipped.Left() }
             }
             else { $clipped.Left() + $offset }
             $py = if ($isVert) { $clipped.Top() + $offset } else {
-                if ($this.Orientation -eq [PstuiScrollbarOrientation]::HorizontalBottom) { $clipped.Bottom() - 1 } else { $clipped.Top() }
+                if ($this.Orientation -eq [PsterminalUiScrollbarOrientation]::HorizontalBottom) { $clipped.Bottom() - 1 } else { $clipped.Top() }
             }
             $c = $buffer.TryGetCell($px, $py)
             if ($null -ne $c) { $null = $c.SetSymbol($sym).SetStyle($this.Style.Patch($s)) }
@@ -78,27 +78,27 @@ class PstuiScrollbar : PstuiWidget {
     }
 }
 
-class PstuiViewport : PstuiWidget {
+class PsterminalUiViewport : PsterminalUiWidget {
     [object]$Child
     [int]$ContentWidth
     [int]$ContentHeight
-    [PstuiViewportState]$State
-    [PstuiBlock]$Block
+    [PsterminalUiViewportState]$State
+    [PsterminalUiBlock]$Block
     [bool]$ShowVerticalScrollbar
     [bool]$Focused
 
-    PstuiViewport([object]$child, [int]$contentWidth, [int]$contentHeight) : base() {
+    PsterminalUiViewport([object]$child, [int]$contentWidth, [int]$contentHeight) : base() {
         $this.Child = $child
         $this.ContentWidth = [Math]::Max(1, $contentWidth)
         $this.ContentHeight = [Math]::Max(1, $contentHeight)
-        $this.State = [PstuiViewportState]::new()
+        $this.State = [PsterminalUiViewportState]::new()
         $this.Block = $null
         $this.ShowVerticalScrollbar = $true
         $this.Focused = $false
         $this.Focusable = $true
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
@@ -124,9 +124,9 @@ class PstuiViewport : PstuiWidget {
         if ($null -ne $this.Child) {
             $virtW = [Math]::Max($viewW, $this.ContentWidth)
             $virtH = [Math]::Max($viewH, $this.ContentHeight)
-            $virtRect = [PstuiRect]::new(0, 0, $virtW, $virtH)
-            $virtBuf = [PstuiBuffer]::Empty($virtRect)
-            [PstuiWidgetHelper]::RenderChild($this.Child, $virtRect, $virtBuf, $null)
+            $virtRect = [PsterminalUiRect]::new(0, 0, $virtW, $virtH)
+            $virtBuf = [PsterminalUiBuffer]::Empty($virtRect)
+            [PsterminalUiWidgetHelper]::RenderChild($this.Child, $virtRect, $virtBuf, $null)
 
             for ($y = 0; $y -lt $viewH; $y++) {
                 for ($x = 0; $x -lt $viewW; $x++) {
@@ -140,36 +140,36 @@ class PstuiViewport : PstuiWidget {
         }
 
         if ($needsSb) {
-            $sb = [PstuiScrollbar]::new([PstuiScrollbarOrientation]::VerticalRight)
-            $sbState = [PstuiScrollbarState]::new($this.ContentHeight)
+            $sb = [PsterminalUiScrollbar]::new([PsterminalUiScrollbarOrientation]::VerticalRight)
+            $sbState = [PsterminalUiScrollbarState]::new($this.ContentHeight)
             $sbState.ViewportContentLength = $viewH
             $sbState.Position = $this.State.OffsetY
-            $sb.RenderStateful([PstuiRect]::new($inner.Right() - 1, $inner.Y, 1, $inner.Height), $buffer, $sbState)
+            $sb.RenderStateful([PsterminalUiRect]::new($inner.Right() - 1, $inner.Y, 1, $inner.Height), $buffer, $sbState)
         }
     }
 
-    [bool] HandleEvent([PstuiEvent]$event, [object]$context) {
+    [bool] HandleEvent([PsterminalUiEvent]$event, [object]$context) {
         if ($this.Disabled -or (-not $this.Visible) -or $null -eq $event) { return $false }
         $inner = if ($null -ne $this.Block) { $this.Block.Inner($this.LastRenderedArea) } else { $this.LastRenderedArea }
         $maxX = [Math]::Max(0, $this.ContentWidth - [Math]::Max(1, $inner.Width - 1))
         $maxY = [Math]::Max(0, $this.ContentHeight - [Math]::Max(1, $inner.Height))
 
-        if ($event -is [PstuiKeyEvent] -and $this.Focused) {
+        if ($event -is [PsterminalUiKeyEvent] -and $this.Focused) {
             switch ($event.Key) {
-                ([PstuiKey]::Up) { $this.State.ScrollBy(0, -1, $maxX, $maxY); return $true }
-                ([PstuiKey]::Down) { $this.State.ScrollBy(0, 1, $maxX, $maxY); return $true }
-                ([PstuiKey]::Left) { $this.State.ScrollBy(-1, 0, $maxX, $maxY); return $true }
-                ([PstuiKey]::Right) { $this.State.ScrollBy(1, 0, $maxX, $maxY); return $true }
-                ([PstuiKey]::PageUp) { $this.State.ScrollBy(0, -[Math]::Max(1, $inner.Height), $maxX, $maxY); return $true }
-                ([PstuiKey]::PageDown) { $this.State.ScrollBy(0, [Math]::Max(1, $inner.Height), $maxX, $maxY); return $true }
-                ([PstuiKey]::Home) { $this.State.OffsetY = 0; return $true }
-                ([PstuiKey]::End) { $this.State.OffsetY = $maxY; return $true }
+                ([PsterminalUiKey]::Up) { $this.State.ScrollBy(0, -1, $maxX, $maxY); return $true }
+                ([PsterminalUiKey]::Down) { $this.State.ScrollBy(0, 1, $maxX, $maxY); return $true }
+                ([PsterminalUiKey]::Left) { $this.State.ScrollBy(-1, 0, $maxX, $maxY); return $true }
+                ([PsterminalUiKey]::Right) { $this.State.ScrollBy(1, 0, $maxX, $maxY); return $true }
+                ([PsterminalUiKey]::PageUp) { $this.State.ScrollBy(0, -[Math]::Max(1, $inner.Height), $maxX, $maxY); return $true }
+                ([PsterminalUiKey]::PageDown) { $this.State.ScrollBy(0, [Math]::Max(1, $inner.Height), $maxX, $maxY); return $true }
+                ([PsterminalUiKey]::Home) { $this.State.OffsetY = 0; return $true }
+                ([PsterminalUiKey]::End) { $this.State.OffsetY = $maxY; return $true }
             }
         }
-        elseif ($event -is [PstuiMouseEvent] -and $this.HitTest($event.X, $event.Y)) {
-            if ($event.Action -eq [PstuiMouseAction]::ScrollUp) { $this.State.ScrollBy(0, -2, $maxX, $maxY); return $true }
-            if ($event.Action -eq [PstuiMouseAction]::ScrollDown) { $this.State.ScrollBy(0, 2, $maxX, $maxY); return $true }
+        elseif ($event -is [PsterminalUiMouseEvent] -and $this.HitTest($event.X, $event.Y)) {
+            if ($event.Action -eq [PsterminalUiMouseAction]::ScrollUp) { $this.State.ScrollBy(0, -2, $maxX, $maxY); return $true }
+            if ($event.Action -eq [PsterminalUiMouseAction]::ScrollDown) { $this.State.ScrollBy(0, 2, $maxX, $maxY); return $true }
         }
-        return [PstuiWidgetHelper]::DispatchChildEvent($this.Child, $event, $context)
+        return [PsterminalUiWidgetHelper]::DispatchChildEvent($this.Child, $event, $context)
     }
 }

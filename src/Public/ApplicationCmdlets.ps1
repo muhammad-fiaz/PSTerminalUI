@@ -1,11 +1,11 @@
 # Public application lifecycle, rendering, capability, and diagnostic cmdlets
 
-function New-PSTUIApplication {
+function New-PSTerminalUIApplication {
     <#
     .SYNOPSIS
-        Creates a new PSTUI application instance.
+        Creates a new PSTerminalUI application instance.
     .DESCRIPTION
-        Constructs a configurable PstuiApplication with view/update callbacks, initial state,
+        Constructs a configurable PsterminalUiApplication with view/update callbacks, initial state,
         viewport mode, theme, and terminal backend options.
     .PARAMETER Title
         Window title set on supported terminals.
@@ -22,7 +22,7 @@ function New-PSTUIApplication {
     .PARAMETER OnStop
         Optional lifecycle hook invoked during shutdown before terminal restoration.
     .PARAMETER Backend
-        Optional backend instance (defaults to PstuiConsoleBackend when Start-PSTUIApplication runs).
+        Optional backend instance (defaults to PsterminalUiConsoleBackend when Start-PSTerminalUIApplication runs).
     .PARAMETER Theme
         Theme applied to the application frame.
     .PARAMETER ViewportMode
@@ -42,21 +42,21 @@ function New-PSTUIApplication {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiApplication
+        PsterminalUiApplication
     .EXAMPLE
-        $app = New-PSTUIApplication -Title 'Hello' -View { param($f) $f.RenderWidget('Hello, PSTUI!', $f.Area) }
+        $app = New-PSTerminalUIApplication -Title 'Hello' -View { param($f) $f.RenderWidget('Hello, PSTerminalUI!', $f.Area) }
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/application
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/application
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiApplication])]
+    [OutputType([PsterminalUiApplication])]
     param(
         [Parameter()]
-        [string]$Title = 'PSTUI Application',
+        [string]$Title = 'PSTerminalUI Application',
 
         [Parameter()]
         [object]$State = @{},
@@ -77,20 +77,20 @@ function New-PSTUIApplication {
         [scriptblock]$OnStop,
 
         [Parameter()]
-        [PstuiBackend]$Backend,
+        [PsterminalUiBackend]$Backend,
 
         [Parameter()]
-        [PstuiTheme]$Theme,
+        [PsterminalUiTheme]$Theme,
 
         [Parameter()]
-        [PstuiViewportMode]$ViewportMode = [PstuiViewportMode]::Fullscreen,
+        [PsterminalUiViewportMode]$ViewportMode = [PsterminalUiViewportMode]::Fullscreen,
 
         [Parameter()]
         [ValidateRange(1, 500)]
         [int]$InlineHeight = 10,
 
         [Parameter()]
-        [PstuiRect]$FixedArea,
+        [PsterminalUiRect]$FixedArea,
 
         [Parameter()]
         [ValidateRange(5, 60000)]
@@ -107,7 +107,7 @@ function New-PSTUIApplication {
         [switch]$DisableAlternateScreen
     )
 
-    $app = [PstuiApplication]::new()
+    $app = [PsterminalUiApplication]::new()
     $app.Title = $Title
     $app.State = if ($null -ne $State) { $State } else { @{} }
     $app.View = $View
@@ -127,93 +127,93 @@ function New-PSTUIApplication {
     return $app
 }
 
-function Start-PSTUIApplication {
+function Start-PSTerminalUIApplication {
     <#
     .SYNOPSIS
-        Starts a PSTUI application event loop and restores terminal state on exit.
+        Starts a PSTerminalUI application event loop and restores terminal state on exit.
     .DESCRIPTION
         Initializes the configured terminal backend, executes the render/event loop until stopped,
         and guarantees terminal state restoration in a finally block.
     .PARAMETER Application
-        The PstuiApplication instance to run.
+        The PsterminalUiApplication instance to run.
     .INPUTS
         Object (Application)
     .OUTPUTS
         None
     .EXAMPLE
-        Start-PSTUIApplication -Application $app
+        Start-PSTerminalUIApplication -Application $app
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/application
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/application
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding(SupportsShouldProcess)]
     [OutputType([void])]
     param(
         [Parameter(Mandatory, ValueFromPipeline)]
         [ValidateNotNull()]
-        [PstuiApplication]$Application
+        [PsterminalUiApplication]$Application
     )
 
     process {
-        if ($PSCmdlet.ShouldProcess($Application.Title, 'Run PSTUI application')) {
+        if ($PSCmdlet.ShouldProcess($Application.Title, 'Run PSTerminalUI application')) {
             $Application.Run()
         }
     }
 }
 
-function Stop-PSTUIApplication {
+function Stop-PSTerminalUIApplication {
     <#
     .SYNOPSIS
-        Signals a running PSTUI application to stop cleanly.
+        Signals a running PSTerminalUI application to stop cleanly.
     .DESCRIPTION
         Sets IsRunning to false on the application instance so the main loop terminates after the current pass.
     .PARAMETER Application
-        The running PstuiApplication instance.
+        The running PsterminalUiApplication instance.
     .INPUTS
         Object (Application)
     .OUTPUTS
         None
     .EXAMPLE
-        Stop-PSTUIApplication -Application $app
+        Stop-PSTerminalUIApplication -Application $app
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/application
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/application
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding(SupportsShouldProcess)]
     [OutputType([void])]
     param(
         [Parameter(Mandatory, ValueFromPipeline)]
         [ValidateNotNull()]
-        [PstuiApplication]$Application
+        [PsterminalUiApplication]$Application
     )
 
     process {
-        if ($PSCmdlet.ShouldProcess($Application.Title, 'Stop PSTUI application')) {
+        if ($PSCmdlet.ShouldProcess($Application.Title, 'Stop PSTerminalUI application')) {
             $Application.Stop()
         }
     }
 }
 
-function Invoke-PSTUIRender {
+function Invoke-PSTerminalUIRender {
     <#
     .SYNOPSIS
-        Renders a widget into a PstuiFrame or PstuiBuffer.
+        Renders a widget into a PsterminalUiFrame or PsterminalUiBuffer.
     .DESCRIPTION
         Immediate-mode helper for rendering widgets (or strings/lines/text) into a frame or buffer area.
     .PARAMETER Frame
-        Target PstuiFrame during a draw callback.
+        Target PsterminalUiFrame during a draw callback.
     .PARAMETER Buffer
-        Target PstuiBuffer when rendering directly outside a Frame.
+        Target PsterminalUiBuffer when rendering directly outside a Frame.
     .PARAMETER Widget
-        Widget instance, string, PstuiLine, or PstuiText to render.
+        Widget instance, string, PsterminalUiLine, or PsterminalUiText to render.
     .PARAMETER Area
-        Target PstuiRect area. Defaults to Frame.Area or Buffer.Area when omitted.
+        Target PsterminalUiRect area. Defaults to Frame.Area or Buffer.Area when omitted.
     .PARAMETER State
         Optional state object for stateful widgets such as List, Table, TextInput, or Scrollbar.
     .INPUTS
@@ -221,31 +221,31 @@ function Invoke-PSTUIRender {
     .OUTPUTS
         None
     .EXAMPLE
-        Invoke-PSTUIRender -Frame $frame -Widget $block -Area $frame.Area
+        Invoke-PSTerminalUIRender -Frame $frame -Widget $block -Area $frame.Area
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/application
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/application
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding(DefaultParameterSetName = 'Frame')]
     [OutputType([void])]
     param(
         [Parameter(Mandatory, ParameterSetName = 'Frame')]
         [ValidateNotNull()]
-        [PstuiFrame]$Frame,
+        [PsterminalUiFrame]$Frame,
 
         [Parameter(Mandatory, ParameterSetName = 'Buffer')]
         [ValidateNotNull()]
-        [PstuiBuffer]$Buffer,
+        [PsterminalUiBuffer]$Buffer,
 
         [Parameter(Mandatory, ValueFromPipeline)]
         [ValidateNotNull()]
         [object]$Widget,
 
         [Parameter()]
-        [PstuiRect]$Area,
+        [PsterminalUiRect]$Area,
 
         [Parameter()]
         [object]$State
@@ -267,13 +267,13 @@ function Invoke-PSTUIRender {
                 $Widget.RenderStateful($targetArea, $Buffer, $State)
             }
             else {
-                [PstuiWidgetHelper]::RenderChild($Widget, $targetArea, $Buffer, $null)
+                [PsterminalUiWidgetHelper]::RenderChild($Widget, $targetArea, $Buffer, $null)
             }
         }
     }
 }
 
-function Get-PSTUICapability {
+function Get-PSTerminalUICapability {
     <#
     .SYNOPSIS
         Detects and returns current operating system and terminal capabilities.
@@ -285,27 +285,27 @@ function Get-PSTUICapability {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiTerminalCapabilities
+        PsterminalUiTerminalCapabilities
     .EXAMPLE
-        Get-PSTUICapability
+        Get-PSTerminalUICapability
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/application
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/application
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiTerminalCapabilities])]
+    [OutputType([PsterminalUiTerminalCapabilities])]
     param(
         [Parameter()]
         [hashtable]$Environment
     )
 
-    return Resolve-PSTUITerminalCapability -EnvironmentOverride $Environment
+    return Resolve-PSTerminalUITerminalCapability -EnvironmentOverride $Environment
 }
 
-function Test-PSTUICapability {
+function Test-PSTerminalUICapability {
     <#
     .SYNOPSIS
         Tests whether a specific terminal capability is supported in the current environment.
@@ -321,13 +321,13 @@ function Test-PSTUICapability {
     .OUTPUTS
         System.Boolean
     .EXAMPLE
-        Test-PSTUICapability -Capability TrueColor
+        Test-PSTerminalUICapability -Capability TrueColor
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/application
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/application
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
     [OutputType([bool])]
@@ -340,7 +340,7 @@ function Test-PSTUICapability {
         [hashtable]$Environment
     )
 
-    $caps = Resolve-PSTUITerminalCapability -EnvironmentOverride $Environment
+    $caps = Resolve-PSTerminalUITerminalCapability -EnvironmentOverride $Environment
     switch ($Capability) {
         'AnsiVt' { return $caps.SupportsAnsiVt }
         'TrueColor' { return $caps.HasTrueColor() }
@@ -356,12 +356,12 @@ function Test-PSTUICapability {
     return $false
 }
 
-function Get-PSTUIDiagnostic {
+function Get-PSTerminalUIDiagnostic {
     <#
     .SYNOPSIS
-        Retrieves diagnostic log entries recorded by PSTUI subsystems.
+        Retrieves diagnostic log entries recorded by PSTerminalUI subsystems.
     .DESCRIPTION
-        Returns diagnostic entries from the bounded internal PSTUI ring buffer filtered by minimum level.
+        Returns diagnostic entries from the bounded internal PSTerminalUI ring buffer filtered by minimum level.
     .PARAMETER Level
         Optional minimum diagnostic level filter.
     .INPUTS
@@ -369,61 +369,61 @@ function Get-PSTUIDiagnostic {
     .OUTPUTS
         PSCustomObject[]
     .EXAMPLE
-        Get-PSTUIDiagnostic -Level Warning
+        Get-PSTerminalUIDiagnostic -Level Warning
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/application
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/application
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
     [OutputType([PSCustomObject[]])]
     param(
         [Parameter()]
-        [PstuiDiagnosticLevel]$Level = [PstuiDiagnosticLevel]::Trace
+        [PsterminalUiDiagnosticLevel]$Level = [PsterminalUiDiagnosticLevel]::Trace
     )
 
-    [System.Threading.Monitor]::Enter($script:PSTUIDiagnosticLock)
+    [System.Threading.Monitor]::Enter($script:PSTerminalUIDiagnosticLock)
     try {
-        $items = @($script:PSTUIDiagnosticQueue.ToArray() | Where-Object { $_.Level -ge $Level })
+        $items = @($script:PSTerminalUIDiagnosticQueue.ToArray() | Where-Object { $_.Level -ge $Level })
         return $items
     }
     finally {
-        [System.Threading.Monitor]::Exit($script:PSTUIDiagnosticLock)
+        [System.Threading.Monitor]::Exit($script:PSTerminalUIDiagnosticLock)
     }
 }
 
-function Clear-PSTUIDiagnostic {
+function Clear-PSTerminalUIDiagnostic {
     <#
     .SYNOPSIS
-        Clears buffered PSTUI diagnostic entries.
+        Clears buffered PSTerminalUI diagnostic entries.
     .DESCRIPTION
-        Empties the internal PSTUI diagnostic queue.
+        Empties the internal PSTerminalUI diagnostic queue.
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
         None
     .EXAMPLE
-        Clear-PSTUIDiagnostic
+        Clear-PSTerminalUIDiagnostic
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/application
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/application
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding(SupportsShouldProcess)]
     [OutputType([void])]
     param()
 
-    if ($PSCmdlet.ShouldProcess('PSTUI Diagnostics Queue', 'Clear entries')) {
-        [System.Threading.Monitor]::Enter($script:PSTUIDiagnosticLock)
+    if ($PSCmdlet.ShouldProcess('PSTerminalUI Diagnostics Queue', 'Clear entries')) {
+        [System.Threading.Monitor]::Enter($script:PSTerminalUIDiagnosticLock)
         try {
-            $script:PSTUIDiagnosticQueue.Clear()
+            $script:PSTerminalUIDiagnosticQueue.Clear()
         }
         finally {
-            [System.Threading.Monitor]::Exit($script:PSTUIDiagnosticLock)
+            [System.Threading.Monitor]::Exit($script:PSTerminalUIDiagnosticLock)
         }
     }
 }

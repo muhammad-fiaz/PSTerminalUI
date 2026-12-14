@@ -1,15 +1,15 @@
 # Public cmdlets for Layout Widgets: Container, Panel, Row, Column, Grid, Flex, Stack
 
-function New-PSTUIContainer {
+function New-PSTerminalUIContainer {
     <#
     .SYNOPSIS
-        Creates a PstuiContainer wrapper supporting margin, padding, alignment, max dimensions, and an optional Block.
+        Creates a PsterminalUiContainer wrapper supporting margin, padding, alignment, max dimensions, and an optional Block.
     .DESCRIPTION
         Wraps a single child widget with layout constraints, spacing, and alignment rules.
     .PARAMETER Child
         Child widget or renderable text object.
     .PARAMETER Block
-        Optional framing PstuiBlock.
+        Optional framing PsterminalUiBlock.
     .PARAMETER Margin
         Outer margin around the container.
     .PARAMETER Padding
@@ -27,30 +27,30 @@ function New-PSTUIContainer {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiContainer
+        PsterminalUiContainer
     .EXAMPLE
-        New-PSTUIContainer -Child $para -Padding (New-PSTUIPadding -Uniform 1)
+        New-PSTerminalUIContainer -Child $para -Padding (New-PSTerminalUIPadding -Uniform 1)
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiContainer])]
+    [OutputType([PsterminalUiContainer])]
     param(
         [Parameter(Position = 0)]
         [object]$Child,
 
         [Parameter()]
-        [PstuiBlock]$Block,
+        [PsterminalUiBlock]$Block,
 
         [Parameter()]
-        [PstuiMargin]$Margin,
+        [PsterminalUiMargin]$Margin,
 
         [Parameter()]
-        [PstuiPadding]$Padding,
+        [PsterminalUiPadding]$Padding,
 
         [Parameter()]
         [ValidateRange(0, 65535)]
@@ -61,16 +61,16 @@ function New-PSTUIContainer {
         [int]$MaxHeight = 0,
 
         [Parameter()]
-        [PstuiAlignment]$HorizontalAlignment = [PstuiAlignment]::Left,
+        [PsterminalUiAlignment]$HorizontalAlignment = [PsterminalUiAlignment]::Left,
 
         [Parameter()]
-        [PstuiVerticalAlignment]$VerticalAlignment = [PstuiVerticalAlignment]::Top,
+        [PsterminalUiVerticalAlignment]$VerticalAlignment = [PsterminalUiVerticalAlignment]::Top,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $c = [PstuiContainer]::new()
+    $c = [PsterminalUiContainer]::new()
     $c.Child = $Child
     $c.Block = $Block
     if ($null -ne $Margin) { $c.Margin = $Margin }
@@ -83,7 +83,7 @@ function New-PSTUIContainer {
     return $c
 }
 
-function New-PSTUIPanel {
+function New-PSTerminalUIPanel {
     <#
     .SYNOPSIS
         Creates a titled bordered Panel wrapping a child widget.
@@ -104,18 +104,18 @@ function New-PSTUIPanel {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiPanel
+        PsterminalUiPanel
     .EXAMPLE
-        New-PSTUIPanel -Title 'Metrics' -Child $chart
+        New-PSTerminalUIPanel -Title 'Metrics' -Child $chart
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiPanel])]
+    [OutputType([PsterminalUiPanel])]
     param(
         [Parameter(Position = 0)]
         [string]$Title = '',
@@ -124,19 +124,19 @@ function New-PSTUIPanel {
         [object]$Child,
 
         [Parameter()]
-        [PstuiBorderType]$BorderType = [PstuiBorderType]::Rounded,
+        [PsterminalUiBorderType]$BorderType = [PsterminalUiBorderType]::Rounded,
 
         [Parameter()]
-        [PstuiPadding]$Padding,
+        [PsterminalUiPadding]$Padding,
 
         [Parameter()]
-        [PstuiStyle]$Style,
+        [PsterminalUiStyle]$Style,
 
         [Parameter()]
-        [PstuiStyle]$BorderStyle
+        [PsterminalUiStyle]$BorderStyle
     )
 
-    $p = [PstuiPanel]::new($Title, $Child)
+    $p = [PsterminalUiPanel]::new($Title, $Child)
     $p.Block.BorderType = $BorderType
     if ($null -ne $Padding) { $p.Padding = $Padding }
     if ($null -ne $Style) { $p.Style = $Style }
@@ -144,7 +144,7 @@ function New-PSTUIPanel {
     return $p
 }
 
-function New-PSTUIRow {
+function New-PSTerminalUIRow {
     <#
     .SYNOPSIS
         Creates a horizontal Row layout container.
@@ -167,42 +167,42 @@ function New-PSTUIRow {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiRow
+        PsterminalUiRow
     .EXAMPLE
-        New-PSTUIRow -Children @($left, $right) -Spacing 1
+        New-PSTerminalUIRow -Children @($left, $right) -Spacing 1
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiRow])]
+    [OutputType([PsterminalUiRow])]
     param(
         [Parameter(Position = 0)]
         [object[]]$Children = @(),
 
         [Parameter()]
-        [PstuiConstraint[]]$Constraints,
+        [PsterminalUiConstraint[]]$Constraints,
 
         [Parameter()]
         [int]$Spacing = 0,
 
         [Parameter()]
-        [PstuiFlex]$Flex = [PstuiFlex]::Start,
+        [PsterminalUiFlex]$Flex = [PsterminalUiFlex]::Start,
 
         [Parameter()]
-        [PstuiMargin]$Margin,
+        [PsterminalUiMargin]$Margin,
 
         [Parameter()]
-        [PstuiBlock]$Block,
+        [PsterminalUiBlock]$Block,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $row = [PstuiRow]::new()
+    $row = [PsterminalUiRow]::new()
     $row.Spacing = $Spacing
     $row.Flex = $Flex
     if ($null -ne $Margin) { $row.Margin = $Margin }
@@ -216,7 +216,7 @@ function New-PSTUIRow {
     return $row
 }
 
-function New-PSTUIColumn {
+function New-PSTerminalUIColumn {
     <#
     .SYNOPSIS
         Creates a vertical Column layout container.
@@ -239,42 +239,42 @@ function New-PSTUIColumn {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiColumn
+        PsterminalUiColumn
     .EXAMPLE
-        New-PSTUIColumn -Children @($header, $body, $footer)
+        New-PSTerminalUIColumn -Children @($header, $body, $footer)
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiColumn])]
+    [OutputType([PsterminalUiColumn])]
     param(
         [Parameter(Position = 0)]
         [object[]]$Children = @(),
 
         [Parameter()]
-        [PstuiConstraint[]]$Constraints,
+        [PsterminalUiConstraint[]]$Constraints,
 
         [Parameter()]
         [int]$Spacing = 0,
 
         [Parameter()]
-        [PstuiFlex]$Flex = [PstuiFlex]::Start,
+        [PsterminalUiFlex]$Flex = [PsterminalUiFlex]::Start,
 
         [Parameter()]
-        [PstuiMargin]$Margin,
+        [PsterminalUiMargin]$Margin,
 
         [Parameter()]
-        [PstuiBlock]$Block,
+        [PsterminalUiBlock]$Block,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $col = [PstuiColumn]::new()
+    $col = [PsterminalUiColumn]::new()
     $col.Spacing = $Spacing
     $col.Flex = $Flex
     if ($null -ne $Margin) { $col.Margin = $Margin }
@@ -288,7 +288,7 @@ function New-PSTUIColumn {
     return $col
 }
 
-function New-PSTUIFlex {
+function New-PSTerminalUIFlex {
     <#
     .SYNOPSIS
         Creates a flexible directional layout container.
@@ -309,39 +309,39 @@ function New-PSTUIFlex {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiFlexContainer
+        PsterminalUiFlexContainer
     .EXAMPLE
-        New-PSTUIFlex -Direction Horizontal -Flex SpaceBetween -Children @($btnOk, $btnCancel)
+        New-PSTerminalUIFlex -Direction Horizontal -Flex SpaceBetween -Children @($btnOk, $btnCancel)
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiFlexContainer])]
+    [OutputType([PsterminalUiFlexContainer])]
     param(
         [Parameter()]
-        [PstuiDirection]$Direction = [PstuiDirection]::Horizontal,
+        [PsterminalUiDirection]$Direction = [PsterminalUiDirection]::Horizontal,
 
         [Parameter(Position = 0)]
         [object[]]$Children = @(),
 
         [Parameter()]
-        [PstuiConstraint[]]$Constraints,
+        [PsterminalUiConstraint[]]$Constraints,
 
         [Parameter()]
         [int]$Spacing = 0,
 
         [Parameter()]
-        [PstuiFlex]$Flex = [PstuiFlex]::SpaceBetween,
+        [PsterminalUiFlex]$Flex = [PsterminalUiFlex]::SpaceBetween,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $fc = [PstuiFlexContainer]::new($Direction)
+    $fc = [PsterminalUiFlexContainer]::new($Direction)
     $fc.Spacing = $Spacing
     $fc.Flex = $Flex
     if ($null -ne $Style) { $fc.Style = $Style }
@@ -353,10 +353,10 @@ function New-PSTUIFlex {
     return $fc
 }
 
-function New-PSTUIGrid {
+function New-PSTerminalUIGrid {
     <#
     .SYNOPSIS
-        Creates a 2D PstuiGrid layout widget.
+        Creates a 2D PsterminalUiGrid layout widget.
     .DESCRIPTION
         Divides space into rows and columns via constraints and places grid items by row/column coordinates and spans.
     .PARAMETER Rows
@@ -368,7 +368,7 @@ function New-PSTUIGrid {
     .PARAMETER ColumnGap
         Horizontal gap between columns.
     .PARAMETER Items
-        Optional hashtables or PstuiGridItem objects with Widget, Row, Column, RowSpan, ColumnSpan.
+        Optional hashtables or PsterminalUiGridItem objects with Widget, Row, Column, RowSpan, ColumnSpan.
     .PARAMETER Block
         Optional framing block.
     .PARAMETER Style
@@ -376,24 +376,24 @@ function New-PSTUIGrid {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiGrid
+        PsterminalUiGrid
     .EXAMPLE
-        New-PSTUIGrid -Rows @(New-PSTUIConstraint -Fill 1; New-PSTUIConstraint -Fill 1) -Columns @(New-PSTUIConstraint -Fill 1; New-PSTUIConstraint -Fill 1)
+        New-PSTerminalUIGrid -Rows @(New-PSTerminalUIConstraint -Fill 1; New-PSTerminalUIConstraint -Fill 1) -Columns @(New-PSTerminalUIConstraint -Fill 1; New-PSTerminalUIConstraint -Fill 1)
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiGrid])]
+    [OutputType([PsterminalUiGrid])]
     param(
         [Parameter()]
-        [PstuiConstraint[]]$Rows = @([PstuiConstraint]::Fill(1)),
+        [PsterminalUiConstraint[]]$Rows = @([PsterminalUiConstraint]::Fill(1)),
 
         [Parameter()]
-        [PstuiConstraint[]]$Columns = @([PstuiConstraint]::Fill(1)),
+        [PsterminalUiConstraint[]]$Columns = @([PsterminalUiConstraint]::Fill(1)),
 
         [Parameter()]
         [ValidateRange(0, 100)]
@@ -407,13 +407,13 @@ function New-PSTUIGrid {
         [object[]]$Items = @(),
 
         [Parameter()]
-        [PstuiBlock]$Block,
+        [PsterminalUiBlock]$Block,
 
         [Parameter()]
-        [PstuiStyle]$Style
+        [PsterminalUiStyle]$Style
     )
 
-    $g = [PstuiGrid]::new()
+    $g = [PsterminalUiGrid]::new()
     $g.Rows = $Rows
     $g.Columns = $Columns
     $g.RowGap = $RowGap
@@ -422,7 +422,7 @@ function New-PSTUIGrid {
     if ($null -ne $Style) { $g.Style = $Style }
 
     foreach ($it in $Items) {
-        if ($it -is [PstuiGridItem]) {
+        if ($it -is [PsterminalUiGridItem]) {
             $g.Items.Add($it)
         }
         elseif ($it -is [hashtable]) {
@@ -437,7 +437,7 @@ function New-PSTUIGrid {
     return $g
 }
 
-function New-PSTUIStack {
+function New-PSTerminalUIStack {
     <#
     .SYNOPSIS
         Creates a Z-layered Stack widget rendering children back-to-front over the same area.
@@ -450,27 +450,27 @@ function New-PSTUIStack {
     .INPUTS
         None. You cannot pipe objects to this cmdlet.
     .OUTPUTS
-        PstuiStack
+        PsterminalUiStack
     .EXAMPLE
-        New-PSTUIStack -Children @($mainLayout, $dialogOverlay)
+        New-PSTerminalUIStack -Children @($mainLayout, $dialogOverlay)
     .NOTES
-        Module: PSTUI | License: MIT | PowerShell 7.4+
+        Module: PSTerminalUI | License: MIT | PowerShell 7.4+
     .LINK
-        https://muhammad-fiaz.github.io/PSTUI/api/widgets
+        https://muhammad-fiaz.github.io/PSTerminalUI/api/widgets
     .LINK
-        https://github.com/muhammad-fiaz/PSTUI
+        https://github.com/muhammad-fiaz/PSTerminalUI
     #>
     [CmdletBinding()]
-    [OutputType([PstuiStack])]
+    [OutputType([PsterminalUiStack])]
     param(
         [Parameter(Position = 0)]
         [object[]]$Children = @(),
 
         [Parameter()]
-        [PstuiPadding]$Padding
+        [PsterminalUiPadding]$Padding
     )
 
-    $s = [PstuiStack]::new()
+    $s = [PsterminalUiStack]::new()
     if ($null -ne $Padding) { $s.Padding = $Padding }
     foreach ($c in $Children) {
         if ($null -ne $c) { $s.Children.Add($c) }

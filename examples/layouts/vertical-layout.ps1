@@ -6,7 +6,7 @@
     while the center region expands cleanly to fill any terminal height.
     Expected Result: Top bar (3 rows), main body filling remaining height, bottom footer (1 row).
 .NOTES
-    Documentation: https://muhammad-fiaz.github.io/PSTUI/guide/layouts
+    Documentation: https://muhammad-fiaz.github.io/PSTerminalUI/guide/layouts
 #>
 [CmdletBinding()]
 param(
@@ -18,27 +18,27 @@ param(
 )
 
 $repoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-if (-not (Get-Module -Name 'PSTUI')) {
-    Import-Module (Join-Path $repoRoot 'PSTUI.psd1') -ErrorAction Stop
+if (-not (Get-Module -Name 'PSTerminalUI')) {
+    Import-Module (Join-Path $repoRoot 'PSTerminalUI.psd1') -ErrorAction Stop
 }
 
-$app = New-PSTUIApplication -Title 'PSTUI - Vertical Layout' -Backend $Backend -MaxFrames $MaxFrames -Update {
+$app = New-PSTerminalUIApplication -Title 'PSTerminalUI - Vertical Layout' -Backend $Backend -MaxFrames $MaxFrames -Update {
     param($state, $event, $application)
-    if ($event -is [PstuiKeyEvent] -and ($event.Character -eq 'q' -or $event.Key -eq [PstuiKey]::Escape)) {
+    if ($event -is [PsterminalUiKeyEvent] -and ($event.Character -eq 'q' -or $event.Key -eq [PsterminalUiKey]::Escape)) {
         return 'Quit'
     }
 } -View {
     param($frame, $state, $application)
-    $layout = New-PSTUILayout -Direction Vertical -Constraints @(
-        (New-PSTUIConstraint -Length 3),
-        (New-PSTUIConstraint -Fill 1),
-        (New-PSTUIConstraint -Length 1)
+    $layout = New-PSTerminalUILayout -Direction Vertical -Constraints @(
+        (New-PSTerminalUIConstraint -Length 3),
+        (New-PSTerminalUIConstraint -Fill 1),
+        (New-PSTerminalUIConstraint -Length 1)
     )
-    $rows = Split-PSTUILayout -Layout $layout -Area $frame.Area
+    $rows = Split-PSTerminalUILayout -Layout $layout -Area $frame.Area
 
-    $frame.RenderWidget((New-PSTUIPanel -Title 'Top Header' -Child (New-PSTUITextWidget -Text 'Vertical Stack Header' -Alignment Center)), $rows[0])
-    $frame.RenderWidget((New-PSTUIPanel -Title 'Expanding Body' -Child (New-PSTUIParagraph -Text "Body height adapts automatically ($($rows[1].Height) rows)." -Wrap)), $rows[1])
-    $frame.RenderWidget((New-PSTUIStatus -LeftText "Area: $($frame.Area.Width)x$($frame.Area.Height)" -RightText 'q: Exit' -Level Info), $rows[2])
+    $frame.RenderWidget((New-PSTerminalUIPanel -Title 'Top Header' -Child (New-PSTerminalUITextWidget -Text 'Vertical Stack Header' -Alignment Center)), $rows[0])
+    $frame.RenderWidget((New-PSTerminalUIPanel -Title 'Expanding Body' -Child (New-PSTerminalUIParagraph -Text "Body height adapts automatically ($($rows[1].Height) rows)." -Wrap)), $rows[1])
+    $frame.RenderWidget((New-PSTerminalUIStatus -LeftText "Area: $($frame.Area.Width)x$($frame.Area.Height)" -RightText 'q: Exit' -Level Info), $rows[2])
 }
 
-Start-PSTUIApplication -Application $app
+Start-PSTerminalUIApplication -Application $app

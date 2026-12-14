@@ -1,42 +1,42 @@
 ---
 title: Testing with TestBackend
-description: Deterministic unit and integration testing with Pester 5, PSScriptAnalyzer, and PstuiTestBackend.
+description: Deterministic unit and integration testing with Pester 5, PSScriptAnalyzer, and PsterminalUiTestBackend.
 keywords:
-  - Pester PSTUI testing
-  - New-PSTUITestBackend
-  - Export-PSTUIBufferText
+  - Pester PSTerminalUI testing
+  - New-PSTerminalUITestBackend
+  - Export-PSTerminalUIBufferText
   - PSScriptAnalyzer PowerShell
 ---
 
 # Testing with TestBackend
 
-PSTUI ships `PstuiTestBackend` so every widget, input handler, resize transition, and exception recovery test runs deterministically without attaching to an interactive console window.
+PSTerminalUI ships `PsterminalUiTestBackend` so every widget, input handler, resize transition, and exception recovery test runs deterministically without attaching to an interactive console window.
 
 ## Writing a Component Test in Pester
 
 ```powershell
-Import-Module .\PSTUI.psd1 -Force
+Import-Module .\PSTerminalUI.psd1 -Force
 
-$backend = New-PSTUITestBackend -Width 40 -Height 6
-$backend.EnqueueEvent((New-PSTUIKeyEvent -Character 'q'))
+$backend = New-PSTerminalUITestBackend -Width 40 -Height 6
+$backend.EnqueueEvent((New-PSTerminalUIKeyEvent -Character 'q'))
 
-$app = New-PSTUIApplication -Backend $backend -Update {
+$app = New-PSTerminalUIApplication -Backend $backend -Update {
     param($st, $ev)
-    if ($ev -is [PstuiKeyEvent] -and $ev.Character -eq 'q') { return 'Quit' }
+    if ($ev -is [PsterminalUiKeyEvent] -and $ev.Character -eq 'q') { return 'Quit' }
 } -View {
     param($frame)
-    $frame.RenderWidget((New-PSTUITextWidget -Text 'Verified Output'), $frame.Area)
+    $frame.RenderWidget((New-PSTerminalUITextWidget -Text 'Verified Output'), $frame.Area)
 }
 
-Start-PSTUIApplication -Application $app
-$screen = Export-PSTUIBufferText -Source $backend
+Start-PSTerminalUIApplication -Application $app
+$screen = Export-PSTerminalUIBufferText -Source $backend
 # Assert screen contains 'Verified Output' and $backend.IsInitialized -eq $false
 ```
 
 ## Running Project Quality Gates
 
 ```powershell
-Test-ModuleManifest .\PSTUI.psd1
-Invoke-ScriptAnalyzer -Path .\PSTUI.psd1, .\PSTUI.psm1, .\src, .\examples -Recurse -Settings .\PSScriptAnalyzerSettings.psd1
+Test-ModuleManifest .\PSTerminalUI.psd1
+Invoke-ScriptAnalyzer -Path .\PSTerminalUI.psd1, .\PSTerminalUI.psm1, .\src, .\examples -Recurse -Settings .\PSScriptAnalyzerSettings.psd1
 Invoke-Pester -Path .\tests -Output Detailed
 ```

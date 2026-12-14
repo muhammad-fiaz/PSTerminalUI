@@ -2,32 +2,32 @@
 title: Keyboard Events & KeyMap
 description: Keyboard codes, CSI/SS3 sequences, modifier detection helpers, and global KeyMap shortcut registration.
 keywords:
-  - PstuiKeyEvent
-  - PstuiKeyMap
+  - PsterminalUiKeyEvent
+  - PsterminalUiKeyMap
   - PowerShell console key handling
   - keyboard shortcuts TUI
 ---
 
 # Keyboard Events & KeyMap
 
-`PstuiVtInputParser` and `PstuiInputReader` decode `.NET ConsoleKeyInfo` presses, ANSI CSI/SS3 escape sequences (`Up`/`Down`/`Left`/`Right`, `Home`, `End`, `Insert`, `Delete`, `PageUp`, `PageDown`, `F1`–`F12`), xterm modifier bits (`Shift`, `Alt`, `Control`), UTF-16 surrogate pairs, and bracketed paste streams (`ESC[200~ ... ESC[201~`).
+`PsterminalUiVtInputParser` and `PsterminalUiInputReader` decode `.NET ConsoleKeyInfo` presses, ANSI CSI/SS3 escape sequences (`Up`/`Down`/`Left`/`Right`, `Home`, `End`, `Insert`, `Delete`, `PageUp`, `PageDown`, `F1`–`F12`), xterm modifier bits (`Shift`, `Alt`, `Control`), UTF-16 surrogate pairs, and bracketed paste streams (`ESC[200~ ... ESC[201~`).
 
 ## Inspecting Key Events
 
 ```powershell
-if ($event -is [PstuiKeyEvent]) {
+if ($event -is [PsterminalUiKeyEvent]) {
     if ($event.HasCtrl() -and $event.Character -eq 's') {
         # Handle Ctrl+S
     }
-    elseif ($event.Key -eq [PstuiKey]::Enter) {
+    elseif ($event.Key -eq [PsterminalUiKey]::Enter) {
         # Handle Enter
     }
 }
 ```
 
-Helper methods on `PstuiKeyEvent`: `.HasCtrl()`, `.HasAlt()`, `.HasShift()`.
+Helper methods on `PsterminalUiKeyEvent`: `.HasCtrl()`, `.HasAlt()`, `.HasShift()`.
 
-## Global Shortcuts via `PstuiKeyMap`
+## Global Shortcuts via `PsterminalUiKeyMap`
 
 Bind application-wide shortcuts inside `-OnStart`:
 

@@ -1,37 +1,37 @@
 # Multi-column Table widget with TableState, headers, footers, column constraints, and highlights
 
-class PstuiTableCell {
-    [PstuiText]$Content
-    [PstuiStyle]$Style
+class PsterminalUiTableCell {
+    [PsterminalUiText]$Content
+    [PsterminalUiStyle]$Style
 
-    PstuiTableCell([object]$content) {
-        $this.Content = [PstuiText]::From($content)
-        $this.Style = [PstuiStyle]::Default()
+    PsterminalUiTableCell([object]$content) {
+        $this.Content = [PsterminalUiText]::From($content)
+        $this.Style = [PsterminalUiStyle]::Default()
     }
 
-    PstuiTableCell([object]$content, [PstuiStyle]$style) {
-        $this.Content = [PstuiText]::From($content)
-        $this.Style = if ($null -eq $style) { [PstuiStyle]::Default() } else { $style }
+    PsterminalUiTableCell([object]$content, [PsterminalUiStyle]$style) {
+        $this.Content = [PsterminalUiText]::From($content)
+        $this.Style = if ($null -eq $style) { [PsterminalUiStyle]::Default() } else { $style }
     }
 }
 
-class PstuiTableRow {
-    [System.Collections.Generic.List[PstuiTableCell]]$Cells
+class PsterminalUiTableRow {
+    [System.Collections.Generic.List[PsterminalUiTableCell]]$Cells
     [int]$Height
     [int]$BottomMargin
-    [PstuiStyle]$Style
+    [PsterminalUiStyle]$Style
 
-    PstuiTableRow([object[]]$cells) {
-        $this.Cells = [System.Collections.Generic.List[PstuiTableCell]]::new()
+    PsterminalUiTableRow([object[]]$cells) {
+        $this.Cells = [System.Collections.Generic.List[PsterminalUiTableCell]]::new()
         if ($null -ne $cells) {
             foreach ($c in $cells) {
-                if ($c -is [PstuiTableCell]) { $this.Cells.Add($c) }
-                else { $this.Cells.Add([PstuiTableCell]::new($c)) }
+                if ($c -is [PsterminalUiTableCell]) { $this.Cells.Add($c) }
+                else { $this.Cells.Add([PsterminalUiTableCell]::new($c)) }
             }
         }
         $this.Height = 1
         $this.BottomMargin = 0
-        $this.Style = [PstuiStyle]::Default()
+        $this.Style = [PsterminalUiStyle]::Default()
     }
 
     [int] TotalHeight() {
@@ -39,35 +39,35 @@ class PstuiTableRow {
     }
 }
 
-class PstuiTable : PstuiWidget {
-    [System.Collections.Generic.List[PstuiTableRow]]$Rows
-    [PstuiTableRow]$Header
-    [PstuiTableRow]$Footer
-    [PstuiConstraint[]]$Widths
+class PsterminalUiTable : PsterminalUiWidget {
+    [System.Collections.Generic.List[PsterminalUiTableRow]]$Rows
+    [PsterminalUiTableRow]$Header
+    [PsterminalUiTableRow]$Footer
+    [PsterminalUiConstraint[]]$Widths
     [int]$ColumnSpacing
-    [PstuiTableState]$State
-    [PstuiBlock]$Block
-    [PstuiStyle]$RowHighlightStyle
-    [PstuiStyle]$ColumnHighlightStyle
-    [PstuiStyle]$CellHighlightStyle
+    [PsterminalUiTableState]$State
+    [PsterminalUiBlock]$Block
+    [PsterminalUiStyle]$RowHighlightStyle
+    [PsterminalUiStyle]$ColumnHighlightStyle
+    [PsterminalUiStyle]$CellHighlightStyle
     [string]$HighlightSymbol
-    [PstuiHighlightSpacing]$HighlightSpacing
+    [PsterminalUiHighlightSpacing]$HighlightSpacing
     [bool]$Focused
     [scriptblock]$OnSelect
 
-    PstuiTable() : base() {
-        $this.Rows = [System.Collections.Generic.List[PstuiTableRow]]::new()
+    PsterminalUiTable() : base() {
+        $this.Rows = [System.Collections.Generic.List[PsterminalUiTableRow]]::new()
         $this.Header = $null
         $this.Footer = $null
         $this.Widths = @()
         $this.ColumnSpacing = 1
-        $this.State = [PstuiTableState]::new()
+        $this.State = [PsterminalUiTableState]::new()
         $this.Block = $null
-        $this.RowHighlightStyle = [PstuiStyle]::Default().WithModifier([PstuiModifier]::Reversed)
-        $this.ColumnHighlightStyle = [PstuiStyle]::Default()
-        $this.CellHighlightStyle = [PstuiStyle]::Default()
+        $this.RowHighlightStyle = [PsterminalUiStyle]::Default().WithModifier([PsterminalUiModifier]::Reversed)
+        $this.ColumnHighlightStyle = [PsterminalUiStyle]::Default()
+        $this.CellHighlightStyle = [PsterminalUiStyle]::Default()
         $this.HighlightSymbol = '> '
-        $this.HighlightSpacing = [PstuiHighlightSpacing]::WhenSelected
+        $this.HighlightSpacing = [PsterminalUiHighlightSpacing]::WhenSelected
         $this.Focused = $false
         $this.Focusable = $true
         $this.OnSelect = $null
@@ -83,25 +83,25 @@ class PstuiTable : PstuiWidget {
         return $max
     }
 
-    hidden [PstuiRect[]] ComputeColumnRects([int]$x, [int]$y, [int]$width, [int]$height) {
+    hidden [PsterminalUiRect[]] ComputeColumnRects([int]$x, [int]$y, [int]$width, [int]$height) {
         $colCount = $this.InferColumnCount()
         if ($colCount -le 0 -or $width -le 0 -or $height -le 0) { return @() }
         $constraints = if ($this.Widths.Length -gt 0) {
             $this.Widths
         }
         else {
-            $arr = [PstuiConstraint[]]::new($colCount)
-            for ($i = 0; $i -lt $colCount; $i++) { $arr[$i] = [PstuiConstraint]::Fill(1) }
+            $arr = [PsterminalUiConstraint[]]::new($colCount)
+            for ($i = 0; $i -lt $colCount; $i++) { $arr[$i] = [PsterminalUiConstraint]::Fill(1) }
             $arr
         }
-        return [PstuiLayout]::Horizontal($constraints).WithSpacing($this.ColumnSpacing).Split([PstuiRect]::new($x, $y, $width, $height))
+        return [PsterminalUiLayout]::Horizontal($constraints).WithSpacing($this.ColumnSpacing).Split([PsterminalUiRect]::new($x, $y, $width, $height))
     }
 
-    hidden [void] RenderRowCells([PstuiTableRow]$row, [PstuiRect[]]$colRects, [int]$rowY, [PstuiStyle]$rowStyle, [PstuiBuffer]$buffer, [bool]$isSelectedRow, [Nullable[int]]$selectedCol) {
-        $buffer.SetStyle([PstuiRect]::new($colRects[0].X, $rowY, ($colRects[$colRects.Length - 1].Right() - $colRects[0].X), $row.Height), $rowStyle)
+    hidden [void] RenderRowCells([PsterminalUiTableRow]$row, [PsterminalUiRect[]]$colRects, [int]$rowY, [PsterminalUiStyle]$rowStyle, [PsterminalUiBuffer]$buffer, [bool]$isSelectedRow, [Nullable[int]]$selectedCol) {
+        $buffer.SetStyle([PsterminalUiRect]::new($colRects[0].X, $rowY, ($colRects[$colRects.Length - 1].Right() - $colRects[0].X), $row.Height), $rowStyle)
         for ($c = 0; $c -lt $row.Cells.Count -and $c -lt $colRects.Length; $c++) {
             $cellObj = $row.Cells[$c]
-            $cRect = [PstuiRect]::new($colRects[$c].X, $rowY, $colRects[$c].Width, $row.Height)
+            $cRect = [PsterminalUiRect]::new($colRects[$c].X, $rowY, $colRects[$c].Width, $row.Height)
             $cStyle = $rowStyle.Patch($cellObj.Style)
             if ($null -ne $selectedCol -and [int]$selectedCol -eq $c) {
                 $cStyle = $cStyle.Patch($this.ColumnHighlightStyle)
@@ -112,19 +112,19 @@ class PstuiTable : PstuiWidget {
             $buffer.SetStyle($cRect, $cStyle)
             $maxLines = [Math]::Min($cellObj.Content.Lines.Count, $cRect.Height)
             for ($li = 0; $li -lt $maxLines; $li++) {
-                $lr = [PstuiRect]::new($cRect.X, $cRect.Y + $li, $cRect.Width, 1)
+                $lr = [PsterminalUiRect]::new($cRect.X, $cRect.Y + $li, $cRect.Width, 1)
                 $buffer.RenderTextLine($cellObj.Content.Lines[$li], $lr, $cStyle)
             }
         }
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         $this.RenderStateful($area, $buffer, $this.State)
     }
 
-    [void] RenderStateful([PstuiRect]$area, [PstuiBuffer]$buffer, [object]$state) {
+    [void] RenderStateful([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer, [object]$state) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
-        $st = if ($state -is [PstuiTableState]) { $state } else { $this.State }
+        $st = if ($state -is [PsterminalUiTableState]) { $state } else { $this.State }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
         if ($clipped.IsEmpty()) { return }
@@ -138,12 +138,12 @@ class PstuiTable : PstuiWidget {
         if ($tableArea.IsEmpty()) { return }
 
         $showSpacing = switch ($this.HighlightSpacing) {
-            ([PstuiHighlightSpacing]::Always) { $true }
-            ([PstuiHighlightSpacing]::Never) { $false }
+            ([PsterminalUiHighlightSpacing]::Always) { $true }
+            ([PsterminalUiHighlightSpacing]::Never) { $false }
             default { $null -ne $st.SelectedRow }
         }
         $symW = if ($showSpacing) {
-            [Math]::Min($tableArea.Width, [PstuiUnicode]::GetDisplayWidth($this.HighlightSymbol))
+            [Math]::Min($tableArea.Width, [PsterminalUiUnicode]::GetDisplayWidth($this.HighlightSymbol))
         }
         else { 0 }
 
@@ -223,33 +223,33 @@ class PstuiTable : PstuiWidget {
         }
     }
 
-    [bool] HandleEvent([PstuiEvent]$event, [object]$context) {
+    [bool] HandleEvent([PsterminalUiEvent]$event, [object]$context) {
         if ($this.Disabled -or (-not $this.Visible) -or $this.Rows.Count -eq 0 -or $null -eq $event) { return $false }
         $st = $this.State
 
-        if ($event -is [PstuiKeyEvent] -and $this.Focused) {
-            if ($event.Key -eq [PstuiKey]::Up) { $st.SelectPreviousRow($this.Rows.Count); return $true }
-            if ($event.Key -eq [PstuiKey]::Down) { $st.SelectNextRow($this.Rows.Count); return $true }
-            if ($event.Key -eq [PstuiKey]::Home) { $st.Select(0); return $true }
-            if ($event.Key -eq [PstuiKey]::End) { $st.Select($this.Rows.Count - 1); return $true }
-            if ($event.Key -eq [PstuiKey]::Left -and $null -ne $st.SelectedColumn) {
+        if ($event -is [PsterminalUiKeyEvent] -and $this.Focused) {
+            if ($event.Key -eq [PsterminalUiKey]::Up) { $st.SelectPreviousRow($this.Rows.Count); return $true }
+            if ($event.Key -eq [PsterminalUiKey]::Down) { $st.SelectNextRow($this.Rows.Count); return $true }
+            if ($event.Key -eq [PsterminalUiKey]::Home) { $st.Select(0); return $true }
+            if ($event.Key -eq [PsterminalUiKey]::End) { $st.Select($this.Rows.Count - 1); return $true }
+            if ($event.Key -eq [PsterminalUiKey]::Left -and $null -ne $st.SelectedColumn) {
                 $st.SelectedColumn = [Math]::Max(0, [int]$st.SelectedColumn - 1)
                 return $true
             }
-            if ($event.Key -eq [PstuiKey]::Right) {
+            if ($event.Key -eq [PsterminalUiKey]::Right) {
                 $cols = [Math]::Max(1, $this.InferColumnCount())
                 $curC = if ($null -eq $st.SelectedColumn) { 0 } else { [int]$st.SelectedColumn + 1 }
                 $st.SelectedColumn = [Math]::Min($cols - 1, $curC)
                 return $true
             }
-            if ($event.Key -eq [PstuiKey]::Enter -and $null -ne $st.SelectedRow -and $null -ne $this.OnSelect) {
+            if ($event.Key -eq [PsterminalUiKey]::Enter -and $null -ne $st.SelectedRow -and $null -ne $this.OnSelect) {
                 & $this.OnSelect $st.SelectedRow $this.Rows[[int]$st.SelectedRow] $this $context
                 return $true
             }
         }
-        elseif ($event -is [PstuiMouseEvent] -and $this.HitTest($event.X, $event.Y)) {
-            if ($event.Action -eq [PstuiMouseAction]::ScrollUp) { $st.SelectPreviousRow($this.Rows.Count); return $true }
-            if ($event.Action -eq [PstuiMouseAction]::ScrollDown) { $st.SelectNextRow($this.Rows.Count); return $true }
+        elseif ($event -is [PsterminalUiMouseEvent] -and $this.HitTest($event.X, $event.Y)) {
+            if ($event.Action -eq [PsterminalUiMouseAction]::ScrollUp) { $st.SelectPreviousRow($this.Rows.Count); return $true }
+            if ($event.Action -eq [PsterminalUiMouseAction]::ScrollDown) { $st.SelectNextRow($this.Rows.Count); return $true }
         }
         return $false
     }

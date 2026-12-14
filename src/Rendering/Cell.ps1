@@ -1,39 +1,39 @@
 # Terminal cell representation with grapheme storage, style attributes, width caching, and diff options
 
-class PstuiCell {
+class PsterminalUiCell {
     [string]$Symbol
-    [PstuiColor]$Fg
-    [PstuiColor]$Bg
-    [PstuiColor]$UnderlineColor
-    [PstuiModifier]$Modifier
-    [PstuiCellDiffOption]$DiffOption
+    [PsterminalUiColor]$Fg
+    [PsterminalUiColor]$Bg
+    [PsterminalUiColor]$UnderlineColor
+    [PsterminalUiModifier]$Modifier
+    [PsterminalUiCellDiffOption]$DiffOption
     [int]$ForcedWidth
     hidden [int]$CachedWidth
 
-    PstuiCell() {
+    PsterminalUiCell() {
         $this.Symbol = ' '
-        $this.Fg = [PstuiColor]::Reset()
-        $this.Bg = [PstuiColor]::Reset()
-        $this.UnderlineColor = [PstuiColor]::Reset()
-        $this.Modifier = [PstuiModifier]::None
-        $this.DiffOption = [PstuiCellDiffOption]::None
+        $this.Fg = [PsterminalUiColor]::Reset()
+        $this.Bg = [PsterminalUiColor]::Reset()
+        $this.UnderlineColor = [PsterminalUiColor]::Reset()
+        $this.Modifier = [PsterminalUiModifier]::None
+        $this.DiffOption = [PsterminalUiCellDiffOption]::None
         $this.ForcedWidth = 0
         $this.CachedWidth = 1
     }
 
-    PstuiCell([string]$symbol) {
+    PsterminalUiCell([string]$symbol) {
         $this.Symbol = if ([string]::IsNullOrEmpty($symbol)) { ' ' } else { $symbol }
-        $this.Fg = [PstuiColor]::Reset()
-        $this.Bg = [PstuiColor]::Reset()
-        $this.UnderlineColor = [PstuiColor]::Reset()
-        $this.Modifier = [PstuiModifier]::None
-        $this.DiffOption = [PstuiCellDiffOption]::None
+        $this.Fg = [PsterminalUiColor]::Reset()
+        $this.Bg = [PsterminalUiColor]::Reset()
+        $this.UnderlineColor = [PsterminalUiColor]::Reset()
+        $this.Modifier = [PsterminalUiModifier]::None
+        $this.DiffOption = [PsterminalUiCellDiffOption]::None
         $this.ForcedWidth = 0
         $this.CachedWidth = -1
     }
 
-    [PstuiCell] Clone() {
-        $copy = [PstuiCell]::new()
+    [PsterminalUiCell] Clone() {
+        $copy = [PsterminalUiCell]::new()
         $copy.Symbol = $this.Symbol
         $copy.Fg = $this.Fg
         $copy.Bg = $this.Bg
@@ -47,16 +47,16 @@ class PstuiCell {
 
     [void] Reset() {
         $this.Symbol = ' '
-        $this.Fg = [PstuiColor]::Reset()
-        $this.Bg = [PstuiColor]::Reset()
-        $this.UnderlineColor = [PstuiColor]::Reset()
-        $this.Modifier = [PstuiModifier]::None
-        $this.DiffOption = [PstuiCellDiffOption]::None
+        $this.Fg = [PsterminalUiColor]::Reset()
+        $this.Bg = [PsterminalUiColor]::Reset()
+        $this.UnderlineColor = [PsterminalUiColor]::Reset()
+        $this.Modifier = [PsterminalUiModifier]::None
+        $this.DiffOption = [PsterminalUiCellDiffOption]::None
         $this.ForcedWidth = 0
         $this.CachedWidth = 1
     }
 
-    [void] CopyFrom([PstuiCell]$other) {
+    [void] CopyFrom([PsterminalUiCell]$other) {
         if ($null -eq $other) { return }
         $this.Symbol = $other.Symbol
         $this.Fg = $other.Fg
@@ -68,7 +68,7 @@ class PstuiCell {
         $this.CachedWidth = $other.CachedWidth
     }
 
-    [PstuiCell] SetSymbol([string]$symbol) {
+    [PsterminalUiCell] SetSymbol([string]$symbol) {
         if ([string]::IsNullOrEmpty($symbol)) {
             $this.Symbol = ' '
             $this.CachedWidth = 1
@@ -85,7 +85,7 @@ class PstuiCell {
         return $this
     }
 
-    [PstuiCell] SetChar([char]$ch) {
+    [PsterminalUiCell] SetChar([char]$ch) {
         $this.Symbol = [string]$ch
         $code = [int]$ch
         if ($code -ge 0x20 -and $code -le 0x7E) {
@@ -97,7 +97,7 @@ class PstuiCell {
         return $this
     }
 
-    [PstuiCell] AppendSymbol([string]$zeroWidthSymbol) {
+    [PsterminalUiCell] AppendSymbol([string]$zeroWidthSymbol) {
         if (-not [string]::IsNullOrEmpty($zeroWidthSymbol)) {
             $this.Symbol = $this.Symbol + $zeroWidthSymbol
             $this.CachedWidth = -1
@@ -105,24 +105,24 @@ class PstuiCell {
         return $this
     }
 
-    [PstuiCell] MergeSymbol([string]$symbol, [PstuiMergeStrategy]$strategy) {
-        $merged = [PstuiSymbols]::MergeBoxSymbol($this.Symbol, $symbol, $strategy)
+    [PsterminalUiCell] MergeSymbol([string]$symbol, [PsterminalUiMergeStrategy]$strategy) {
+        $merged = [PsterminalUiSymbols]::MergeBoxSymbol($this.Symbol, $symbol, $strategy)
         return $this.SetSymbol($merged)
     }
 
-    [PstuiCell] SetStyle([PstuiStyle]$style) {
+    [PsterminalUiCell] SetStyle([PsterminalUiStyle]$style) {
         if ($null -eq $style) { return $this }
         if ($style.HasFg) { $this.Fg = $style.Fg }
         if ($style.HasBg) { $this.Bg = $style.Bg }
         if ($style.HasUnderlineColor) { $this.UnderlineColor = $style.UnderlineColor }
         $addBits = [int]$style.AddModifier
         $subBits = [int]$style.SubModifier
-        $this.Modifier = [PstuiModifier](([int]$this.Modifier -band (-bnot $subBits)) -bor $addBits)
+        $this.Modifier = [PsterminalUiModifier](([int]$this.Modifier -band (-bnot $subBits)) -bor $addBits)
         return $this
     }
 
-    [PstuiStyle] GetStyle() {
-        $s = [PstuiStyle]::new()
+    [PsterminalUiStyle] GetStyle() {
+        $s = [PsterminalUiStyle]::new()
         $s.HasFg = $true
         $s.Fg = $this.Fg
         $s.HasBg = $true
@@ -130,21 +130,21 @@ class PstuiCell {
         $s.HasUnderlineColor = $true
         $s.UnderlineColor = $this.UnderlineColor
         $s.AddModifier = $this.Modifier
-        $s.SubModifier = [PstuiModifier]::None
+        $s.SubModifier = [PsterminalUiModifier]::None
         return $s
     }
 
     [int] CellWidth() {
-        if ($this.DiffOption -eq [PstuiCellDiffOption]::ForcedWidth -and $this.ForcedWidth -gt 0) {
+        if ($this.DiffOption -eq [PsterminalUiCellDiffOption]::ForcedWidth -and $this.ForcedWidth -gt 0) {
             return $this.ForcedWidth
         }
         if ($this.CachedWidth -lt 0) {
-            $this.CachedWidth = [PstuiUnicode]::GetDisplayWidth($this.Symbol)
+            $this.CachedWidth = [PsterminalUiUnicode]::GetDisplayWidth($this.Symbol)
         }
         return $this.CachedWidth
     }
 
-    [bool] EqualsCell([PstuiCell]$other) {
+    [bool] EqualsCell([PsterminalUiCell]$other) {
         if ($null -eq $other) { return $false }
         if ($this.Symbol -cne $other.Symbol) { return $false }
         if ($this.Modifier -ne $other.Modifier) { return $false }

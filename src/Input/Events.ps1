@@ -1,45 +1,45 @@
 # Input and lifecycle event types
 
-class PstuiEvent {
-    [PstuiEventKind]$Kind
+class PsterminalUiEvent {
+    [PsterminalUiEventKind]$Kind
     [System.DateTimeOffset]$Timestamp
     [bool]$Handled
 
-    PstuiEvent([PstuiEventKind]$kind) {
+    PsterminalUiEvent([PsterminalUiEventKind]$kind) {
         $this.Kind = $kind
         $this.Timestamp = [System.DateTimeOffset]::UtcNow
         $this.Handled = $false
     }
 }
 
-class PstuiKeyEvent : PstuiEvent {
-    [PstuiKey]$Key
+class PsterminalUiKeyEvent : PsterminalUiEvent {
+    [PsterminalUiKey]$Key
     [string]$Character
-    [PstuiKeyModifiers]$Modifiers
+    [PsterminalUiKeyModifiers]$Modifiers
 
-    PstuiKeyEvent([PstuiKey]$key, [string]$character, [PstuiKeyModifiers]$modifiers) : base([PstuiEventKind]::Key) {
+    PsterminalUiKeyEvent([PsterminalUiKey]$key, [string]$character, [PsterminalUiKeyModifiers]$modifiers) : base([PsterminalUiEventKind]::Key) {
         $this.Key = $key
         $this.Character = if ($null -eq $character) { '' } else { $character }
         $this.Modifiers = $modifiers
     }
 
     [bool] HasCtrl() {
-        return (([int]$this.Modifiers -band [int][PstuiKeyModifiers]::Control) -ne 0)
+        return (([int]$this.Modifiers -band [int][PsterminalUiKeyModifiers]::Control) -ne 0)
     }
 
     [bool] HasAlt() {
-        return (([int]$this.Modifiers -band [int][PstuiKeyModifiers]::Alt) -ne 0)
+        return (([int]$this.Modifiers -band [int][PsterminalUiKeyModifiers]::Alt) -ne 0)
     }
 
     [bool] HasShift() {
-        return (([int]$this.Modifiers -band [int][PstuiKeyModifiers]::Shift) -ne 0)
+        return (([int]$this.Modifiers -band [int][PsterminalUiKeyModifiers]::Shift) -ne 0)
     }
 
     [bool] IsChar([string]$ch) {
-        return $this.Key -eq [PstuiKey]::Character -and $this.Character -eq $ch
+        return $this.Key -eq [PsterminalUiKey]::Character -and $this.Character -eq $ch
     }
 
-    [bool] Matches([PstuiKey]$key, [PstuiKeyModifiers]$modifiers) {
+    [bool] Matches([PsterminalUiKey]$key, [PsterminalUiKeyModifiers]$modifiers) {
         return $this.Key -eq $key -and $this.Modifiers -eq $modifiers
     }
 
@@ -47,9 +47,9 @@ class PstuiKeyEvent : PstuiEvent {
         $parts = [System.Collections.Generic.List[string]]::new()
         if ($this.HasCtrl()) { $parts.Add('Ctrl') }
         if ($this.HasAlt()) { $parts.Add('Alt') }
-        if ($this.HasShift() -and $this.Key -ne [PstuiKey]::Character) { $parts.Add('Shift') }
+        if ($this.HasShift() -and $this.Key -ne [PsterminalUiKey]::Character) { $parts.Add('Shift') }
 
-        $keyName = if ($this.Key -eq [PstuiKey]::Character -and (-not [string]::IsNullOrEmpty($this.Character))) {
+        $keyName = if ($this.Key -eq [PsterminalUiKey]::Character -and (-not [string]::IsNullOrEmpty($this.Character))) {
             $this.Character
         }
         else {
@@ -60,14 +60,14 @@ class PstuiKeyEvent : PstuiEvent {
     }
 }
 
-class PstuiMouseEvent : PstuiEvent {
-    [PstuiMouseAction]$Action
-    [PstuiMouseButton]$Button
+class PsterminalUiMouseEvent : PsterminalUiEvent {
+    [PsterminalUiMouseAction]$Action
+    [PsterminalUiMouseButton]$Button
     [int]$X
     [int]$Y
-    [PstuiKeyModifiers]$Modifiers
+    [PsterminalUiKeyModifiers]$Modifiers
 
-    PstuiMouseEvent([PstuiMouseAction]$action, [PstuiMouseButton]$button, [int]$x, [int]$y, [PstuiKeyModifiers]$modifiers) : base([PstuiEventKind]::Mouse) {
+    PsterminalUiMouseEvent([PsterminalUiMouseAction]$action, [PsterminalUiMouseButton]$button, [int]$x, [int]$y, [PsterminalUiKeyModifiers]$modifiers) : base([PsterminalUiEventKind]::Mouse) {
         $this.Action = $action
         $this.Button = $button
         $this.X = [Math]::Max(0, $x)
@@ -76,30 +76,30 @@ class PstuiMouseEvent : PstuiEvent {
     }
 }
 
-class PstuiResizeEvent : PstuiEvent {
+class PsterminalUiResizeEvent : PsterminalUiEvent {
     [int]$Width
     [int]$Height
 
-    PstuiResizeEvent([int]$width, [int]$height) : base([PstuiEventKind]::Resize) {
+    PsterminalUiResizeEvent([int]$width, [int]$height) : base([PsterminalUiEventKind]::Resize) {
         $this.Width = [Math]::Max(0, $width)
         $this.Height = [Math]::Max(0, $height)
     }
 }
 
-class PstuiTickEvent : PstuiEvent {
+class PsterminalUiTickEvent : PsterminalUiEvent {
     [long]$FrameCount
     [double]$DeltaSeconds
 
-    PstuiTickEvent([long]$frameCount, [double]$deltaSeconds) : base([PstuiEventKind]::Tick) {
+    PsterminalUiTickEvent([long]$frameCount, [double]$deltaSeconds) : base([PsterminalUiEventKind]::Tick) {
         $this.FrameCount = $frameCount
         $this.DeltaSeconds = $deltaSeconds
     }
 }
 
-class PstuiPasteEvent : PstuiEvent {
+class PsterminalUiPasteEvent : PsterminalUiEvent {
     [string]$Text
 
-    PstuiPasteEvent([string]$text) : base([PstuiEventKind]::Paste) {
+    PsterminalUiPasteEvent([string]$text) : base([PsterminalUiEventKind]::Paste) {
         $this.Text = if ($null -eq $text) { '' } else { $text }
     }
 }

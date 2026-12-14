@@ -1,60 +1,60 @@
 # Composable Layout Widgets: Container, Panel, Row, Column, Flex, and Stack
 
-class PstuiContainer : PstuiWidget {
+class PsterminalUiContainer : PsterminalUiWidget {
     [object]$Child
-    [PstuiBlock]$Block
-    [PstuiMargin]$Margin
-    [PstuiPadding]$Padding
+    [PsterminalUiBlock]$Block
+    [PsterminalUiMargin]$Margin
+    [PsterminalUiPadding]$Padding
     [int]$MaxWidth
     [int]$MaxHeight
-    [PstuiAlignment]$HorizontalAlignment
-    [PstuiVerticalAlignment]$VerticalAlignment
+    [PsterminalUiAlignment]$HorizontalAlignment
+    [PsterminalUiVerticalAlignment]$VerticalAlignment
 
-    PstuiContainer() : base() {
+    PsterminalUiContainer() : base() {
         $this.Child = $null
         $this.Block = $null
-        $this.Margin = [PstuiMargin]::new(0, 0)
-        $this.Padding = [PstuiPadding]::new()
+        $this.Margin = [PsterminalUiMargin]::new(0, 0)
+        $this.Padding = [PsterminalUiPadding]::new()
         $this.MaxWidth = 0
         $this.MaxHeight = 0
-        $this.HorizontalAlignment = [PstuiAlignment]::Left
-        $this.VerticalAlignment = [PstuiVerticalAlignment]::Top
+        $this.HorizontalAlignment = [PsterminalUiAlignment]::Left
+        $this.VerticalAlignment = [PsterminalUiVerticalAlignment]::Top
     }
 
-    [PstuiRect] ResolveChildArea([PstuiRect]$area) {
+    [PsterminalUiRect] ResolveChildArea([PsterminalUiRect]$area) {
         $inner = $area.Inner($this.Margin)
         if ($null -ne $this.Block) {
             $inner = $this.Block.Inner($inner)
         }
         $inner = $inner.InnerPadding($this.Padding)
-        if ($inner.IsEmpty()) { return [PstuiRect]::Zero() }
+        if ($inner.IsEmpty()) { return [PsterminalUiRect]::Zero() }
 
         $w = if ($this.MaxWidth -gt 0) { [Math]::Min($inner.Width, $this.MaxWidth) } else { $inner.Width }
         $h = if ($this.MaxHeight -gt 0) { [Math]::Min($inner.Height, $this.MaxHeight) } else { $inner.Height }
 
         $x = switch ($this.HorizontalAlignment) {
-            ([PstuiAlignment]::Center) { $inner.X + [int][Math]::Floor(($inner.Width - $w) / 2.0) }
-            ([PstuiAlignment]::Right) { $inner.Right() - $w }
+            ([PsterminalUiAlignment]::Center) { $inner.X + [int][Math]::Floor(($inner.Width - $w) / 2.0) }
+            ([PsterminalUiAlignment]::Right) { $inner.Right() - $w }
             default { $inner.X }
         }
         $y = switch ($this.VerticalAlignment) {
-            ([PstuiVerticalAlignment]::Middle) { $inner.Y + [int][Math]::Floor(($inner.Height - $h) / 2.0) }
-            ([PstuiVerticalAlignment]::Bottom) { $inner.Bottom() - $h }
+            ([PsterminalUiVerticalAlignment]::Middle) { $inner.Y + [int][Math]::Floor(($inner.Height - $h) / 2.0) }
+            ([PsterminalUiVerticalAlignment]::Bottom) { $inner.Bottom() - $h }
             default { $inner.Y }
         }
-        return [PstuiRect]::new($x, $y, $w, $h)
+        return [PsterminalUiRect]::new($x, $y, $w, $h)
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         $this.RenderInternal($area, $buffer, $null)
     }
 
-    [void] RenderInFrame([PstuiRect]$area, [PstuiFrame]$frame) {
+    [void] RenderInFrame([PsterminalUiRect]$area, [PsterminalUiFrame]$frame) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $frame) { return }
         $this.RenderInternal($area, $frame.Buffer, $frame)
     }
 
-    hidden [void] RenderInternal([PstuiRect]$area, [PstuiBuffer]$buffer, [PstuiFrame]$frame) {
+    hidden [void] RenderInternal([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer, [PsterminalUiFrame]$frame) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
@@ -67,19 +67,19 @@ class PstuiContainer : PstuiWidget {
         }
         $childArea = $this.ResolveChildArea($clipped)
         if (-not $childArea.IsEmpty() -and $null -ne $this.Child) {
-            [PstuiWidgetHelper]::RenderChild($this.Child, $childArea, $buffer, $frame)
+            [PsterminalUiWidgetHelper]::RenderChild($this.Child, $childArea, $buffer, $frame)
         }
     }
 
-    [bool] HandleEvent([PstuiEvent]$event, [object]$context) {
-        return [PstuiWidgetHelper]::DispatchChildEvent($this.Child, $event, $context)
+    [bool] HandleEvent([PsterminalUiEvent]$event, [object]$context) {
+        return [PsterminalUiWidgetHelper]::DispatchChildEvent($this.Child, $event, $context)
     }
 }
 
-class PstuiPanel : PstuiContainer {
-    PstuiPanel([string]$title, [object]$child) : base() {
-        $blk = [PstuiBlock]::Bordered()
-        $blk.BorderType = [PstuiBorderType]::Rounded
+class PsterminalUiPanel : PsterminalUiContainer {
+    PsterminalUiPanel([string]$title, [object]$child) : base() {
+        $blk = [PsterminalUiBlock]::Bordered()
+        $blk.BorderType = [PsterminalUiBorderType]::Rounded
         if (-not [string]::IsNullOrEmpty($title)) {
             $blk.AddTitle($title, $null, $null)
         }
@@ -88,57 +88,57 @@ class PstuiPanel : PstuiContainer {
     }
 }
 
-class PstuiFlexContainer : PstuiWidget {
-    [PstuiDirection]$Direction
+class PsterminalUiFlexContainer : PsterminalUiWidget {
+    [PsterminalUiDirection]$Direction
     [System.Collections.Generic.List[object]]$Children
-    [System.Collections.Generic.List[PstuiConstraint]]$Constraints
+    [System.Collections.Generic.List[PsterminalUiConstraint]]$Constraints
     [int]$Spacing
-    [PstuiFlex]$Flex
-    [PstuiMargin]$Margin
-    [PstuiBlock]$Block
+    [PsterminalUiFlex]$Flex
+    [PsterminalUiMargin]$Margin
+    [PsterminalUiBlock]$Block
 
-    PstuiFlexContainer([PstuiDirection]$direction) : base() {
+    PsterminalUiFlexContainer([PsterminalUiDirection]$direction) : base() {
         $this.Direction = $direction
         $this.Children = [System.Collections.Generic.List[object]]::new()
-        $this.Constraints = [System.Collections.Generic.List[PstuiConstraint]]::new()
+        $this.Constraints = [System.Collections.Generic.List[PsterminalUiConstraint]]::new()
         $this.Spacing = 0
-        $this.Flex = [PstuiFlex]::Start
-        $this.Margin = [PstuiMargin]::new(0, 0)
+        $this.Flex = [PsterminalUiFlex]::Start
+        $this.Margin = [PsterminalUiMargin]::new(0, 0)
         $this.Block = $null
     }
 
-    [void] AddChild([object]$widget, [PstuiConstraint]$constraint) {
+    [void] AddChild([object]$widget, [PsterminalUiConstraint]$constraint) {
         $this.Children.Add($widget)
-        $this.Constraints.Add($(if ($null -ne $constraint) { $constraint } else { [PstuiConstraint]::Fill(1) }))
+        $this.Constraints.Add($(if ($null -ne $constraint) { $constraint } else { [PsterminalUiConstraint]::Fill(1) }))
     }
 
-    hidden [PstuiConstraint[]] ResolveConstraints() {
+    hidden [PsterminalUiConstraint[]] ResolveConstraints() {
         $count = $this.Children.Count
-        $arr = [PstuiConstraint[]]::new($count)
+        $arr = [PsterminalUiConstraint[]]::new($count)
         for ($i = 0; $i -lt $count; $i++) {
             if ($i -lt $this.Constraints.Count -and $null -ne $this.Constraints[$i]) {
                 $arr[$i] = $this.Constraints[$i]
             }
-            elseif ($this.Children[$i] -is [PstuiSpacer]) {
-                $arr[$i] = [PstuiConstraint]::Length($this.Children[$i].Size)
+            elseif ($this.Children[$i] -is [PsterminalUiSpacer]) {
+                $arr[$i] = [PsterminalUiConstraint]::Length($this.Children[$i].Size)
             }
             else {
-                $arr[$i] = [PstuiConstraint]::Fill(1)
+                $arr[$i] = [PsterminalUiConstraint]::Fill(1)
             }
         }
         return $arr
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         $this.RenderInternal($area, $buffer, $null)
     }
 
-    [void] RenderInFrame([PstuiRect]$area, [PstuiFrame]$frame) {
+    [void] RenderInFrame([PsterminalUiRect]$area, [PsterminalUiFrame]$frame) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $frame) { return }
         $this.RenderInternal($area, $frame.Buffer, $frame)
     }
 
-    hidden [void] RenderInternal([PstuiRect]$area, [PstuiBuffer]$buffer, [PstuiFrame]$frame) {
+    hidden [void] RenderInternal([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer, [PsterminalUiFrame]$frame) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
@@ -152,7 +152,7 @@ class PstuiFlexContainer : PstuiWidget {
         }
         if ($inner.IsEmpty() -or $this.Children.Count -eq 0) { return }
 
-        $layout = [PstuiLayout]::new($this.Direction, $this.ResolveConstraints()).
+        $layout = [PsterminalUiLayout]::new($this.Direction, $this.ResolveConstraints()).
             WithMargin($this.Margin.Horizontal, $this.Margin.Vertical).
             WithFlex($this.Flex).
             WithSpacing($this.Spacing)
@@ -160,14 +160,14 @@ class PstuiFlexContainer : PstuiWidget {
         $rects = $layout.Split($inner)
         for ($i = 0; $i -lt $this.Children.Count -and $i -lt $rects.Length; $i++) {
             if (-not $rects[$i].IsEmpty()) {
-                [PstuiWidgetHelper]::RenderChild($this.Children[$i], $rects[$i], $buffer, $frame)
+                [PsterminalUiWidgetHelper]::RenderChild($this.Children[$i], $rects[$i], $buffer, $frame)
             }
         }
     }
 
-    [bool] HandleEvent([PstuiEvent]$event, [object]$context) {
+    [bool] HandleEvent([PsterminalUiEvent]$event, [object]$context) {
         foreach ($child in $this.Children) {
-            if ([PstuiWidgetHelper]::DispatchChildEvent($child, $event, $context)) {
+            if ([PsterminalUiWidgetHelper]::DispatchChildEvent($child, $event, $context)) {
                 return $true
             }
         }
@@ -175,33 +175,33 @@ class PstuiFlexContainer : PstuiWidget {
     }
 }
 
-class PstuiRow : PstuiFlexContainer {
-    PstuiRow() : base([PstuiDirection]::Horizontal) {}
+class PsterminalUiRow : PsterminalUiFlexContainer {
+    PsterminalUiRow() : base([PsterminalUiDirection]::Horizontal) {}
 }
 
-class PstuiColumn : PstuiFlexContainer {
-    PstuiColumn() : base([PstuiDirection]::Vertical) {}
+class PsterminalUiColumn : PsterminalUiFlexContainer {
+    PsterminalUiColumn() : base([PsterminalUiDirection]::Vertical) {}
 }
 
-class PstuiStack : PstuiWidget {
+class PsterminalUiStack : PsterminalUiWidget {
     [System.Collections.Generic.List[object]]$Children
-    [PstuiPadding]$Padding
+    [PsterminalUiPadding]$Padding
 
-    PstuiStack() : base() {
+    PsterminalUiStack() : base() {
         $this.Children = [System.Collections.Generic.List[object]]::new()
-        $this.Padding = [PstuiPadding]::new()
+        $this.Padding = [PsterminalUiPadding]::new()
     }
 
-    [void] Render([PstuiRect]$area, [PstuiBuffer]$buffer) {
+    [void] Render([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer) {
         $this.RenderInternal($area, $buffer, $null)
     }
 
-    [void] RenderInFrame([PstuiRect]$area, [PstuiFrame]$frame) {
+    [void] RenderInFrame([PsterminalUiRect]$area, [PsterminalUiFrame]$frame) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $frame) { return }
         $this.RenderInternal($area, $frame.Buffer, $frame)
     }
 
-    hidden [void] RenderInternal([PstuiRect]$area, [PstuiBuffer]$buffer, [PstuiFrame]$frame) {
+    hidden [void] RenderInternal([PsterminalUiRect]$area, [PsterminalUiBuffer]$buffer, [PsterminalUiFrame]$frame) {
         if (-not $this.Visible -or $null -eq $area -or $null -eq $buffer) { return }
         $clipped = $buffer.Area.Intersection($area)
         $this.LastRenderedArea = $clipped
@@ -211,14 +211,14 @@ class PstuiStack : PstuiWidget {
         if ($inner.IsEmpty()) { return }
 
         foreach ($child in $this.Children) {
-            [PstuiWidgetHelper]::RenderChild($child, $inner, $buffer, $frame)
+            [PsterminalUiWidgetHelper]::RenderChild($child, $inner, $buffer, $frame)
         }
     }
 
-    [bool] HandleEvent([PstuiEvent]$event, [object]$context) {
+    [bool] HandleEvent([PsterminalUiEvent]$event, [object]$context) {
         # Dispatch top-most (last rendered) layer first
         for ($i = $this.Children.Count - 1; $i -ge 0; $i--) {
-            if ([PstuiWidgetHelper]::DispatchChildEvent($this.Children[$i], $event, $context)) {
+            if ([PsterminalUiWidgetHelper]::DispatchChildEvent($this.Children[$i], $event, $context)) {
                 return $true
             }
         }
