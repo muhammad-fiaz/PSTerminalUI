@@ -15,6 +15,7 @@
 <a href="https://github.com/muhammad-fiaz/PSTerminalUI/actions/workflows/docs.yml"><img src="https://github.com/muhammad-fiaz/PSTerminalUI/actions/workflows/docs.yml/badge.svg" alt="Docs Build"></a>
 <img src="https://img.shields.io/badge/Platforms-Windows%20%7C%20Linux%20%7C%20macOS-475569?style=flat-square" alt="Supported Platforms">
 <a href="https://github.com/muhammad-fiaz/PSTerminalUI/releases/latest"><img src="https://img.shields.io/github/v/release/muhammad-fiaz/PSTerminalUI?label=Latest%20Release&style=flat-square" alt="Latest Release"></a>
+<a href="https://github.com/sponsors/muhammad-fiaz"><img src="https://img.shields.io/badge/GitHub%20Sponsors-Sponsor-181717?logo=github" alt="GitHub Sponsors"></a>
 <img src="https://visitor-badge.laobi.icu/badge?page_id=muhammad-fiaz.PSTerminalUI" alt="Visitors">
 
 <p><em>Build beautiful, interactive terminal applications with PowerShell.</em></p>
@@ -23,7 +24,6 @@
 <a href="https://muhammad-fiaz.github.io/PSTerminalUI/api/">API Reference</a> |
 <a href="#quick-start">Quick Start</a> |
 <a href="CONTRIBUTING.md">Contributing</a></b>
-<a href="https://github.com/sponsors/muhammad-fiaz"><img src="https://img.shields.io/badge/GitHub%20Sponsors-Sponsor-181717?logo=github" alt="GitHub Sponsors"></a>
 
 </div>
 
