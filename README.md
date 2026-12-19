@@ -15,8 +15,6 @@
 <a href="https://github.com/muhammad-fiaz/PSTerminalUI/actions/workflows/docs.yml"><img src="https://github.com/muhammad-fiaz/PSTerminalUI/actions/workflows/docs.yml/badge.svg" alt="Docs Build"></a>
 <img src="https://img.shields.io/badge/Platforms-Windows%20%7C%20Linux%20%7C%20macOS-475569?style=flat-square" alt="Supported Platforms">
 <a href="https://github.com/muhammad-fiaz/PSTerminalUI/releases/latest"><img src="https://img.shields.io/github/v/release/muhammad-fiaz/PSTerminalUI?label=Latest%20Release&style=flat-square" alt="Latest Release"></a>
-<a href="https://pay.muhammadfiaz.com"><img src="https://img.shields.io/badge/Sponsor-pay.muhammadfiaz.com-2563eb?style=flat-square" alt="Sponsor"></a>
-<a href="https://github.com/sponsors/muhammad-fiaz"><img src="https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?style=flat-square&logo=githubsponsors" alt="GitHub Sponsors"></a>
 <img src="https://visitor-badge.laobi.icu/badge?page_id=muhammad-fiaz.PSTerminalUI" alt="Visitors">
 
 <p><em>Build beautiful, interactive terminal applications with PowerShell.</em></p>
@@ -25,6 +23,7 @@
 <a href="https://muhammad-fiaz.github.io/PSTerminalUI/api/">API Reference</a> |
 <a href="#quick-start">Quick Start</a> |
 <a href="CONTRIBUTING.md">Contributing</a></b>
+<a href="https://github.com/sponsors/muhammad-fiaz"><img src="https://img.shields.io/badge/GitHub%20Sponsors-Sponsor-181717?logo=github" alt="GitHub Sponsors"></a>
 
 </div>
 
@@ -172,26 +171,26 @@ Create a clean interactive PSTerminalUI application using exported cmdlets:
 Import-Module .\PSTerminalUI.psd1 -Force
 
 $app = New-PSTerminalUIApplication -Title 'Quick Start' -Update {
-    param($state, $event, $application)
-    # Return 'Quit' to stop cleanly and restore the user's terminal
-    if ($event -is [PsterminalUiKeyEvent] -and ($event.Character -eq 'q' -or $event.Key -eq [PsterminalUiKey]::Escape)) {
-        return 'Quit'
-    }
+ param($state, $event, $application)
+ # Return 'Quit' to stop cleanly and restore the user's terminal
+ if ($event -is [PsterminalUiKeyEvent] -and ($event.Character -eq 'q' -or $event.Key -eq [PsterminalUiKey]::Escape)) {
+ return 'Quit'
+ }
 } -View {
-    param($frame, $state, $application)
-    $block = New-PSTerminalUIBlock `
-        -Title ' PSTerminalUI Quick Start ' `
-        -BottomTitle ' Press q or Esc to quit ' `
-        -BorderType Rounded `
-        -TitleAlignment Center
+ param($frame, $state, $application)
+ $block = New-PSTerminalUIBlock `
+ -Title ' PSTerminalUI Quick Start ' `
+ -BottomTitle ' Press q or Esc to quit ' `
+ -BorderType Rounded `
+ -TitleAlignment Center
 
-    $content = New-PSTerminalUIParagraph `
-        -Text "Hello from PSTerminalUI!`nViewport: $($frame.Area.Width)x$($frame.Area.Height)" `
-        -Alignment Center `
-        -Wrap `
-        -Block $block
+ $content = New-PSTerminalUIParagraph `
+ -Text "Hello from PSTerminalUI!`nViewport: $($frame.Area.Width)x$($frame.Area.Height)" `
+ -Alignment Center `
+ -Wrap `
+ -Block $block
 
-    $frame.RenderWidget($content, $frame.Area)
+ $frame.RenderWidget($content, $frame.Area)
 }
 
 Start-PSTerminalUIApplication -Application $app
@@ -272,3 +271,7 @@ Contributions, bug reports, feature suggestions, and documentation improvements 
 ## License
 
 Copyright (c) 2026 [Muhammad Fiaz](https://github.com/muhammad-fiaz). Released under the [MIT License](./LICENSE).
+
+## Support
+
+If this project helps you, support its development through [GitHub Sponsors](https://github.com/sponsors/muhammad-fiaz).
